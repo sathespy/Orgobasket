@@ -1,5 +1,3 @@
-"use client"
-
 import { useState } from "react"
 import Header from "@/components/header"
 import PromoBanners from "@/components/promo-banners"
@@ -13,15 +11,15 @@ import {
   freshDealsProducts,
 } from "@/components/products-data"
 
-export default function Home() {
+function App() {
   const [selectedCategory, setSelectedCategory] = useState("all")
 
   return (
     <main className="min-h-screen bg-background">
       <Header />
-      <PromoBanners />
       <div className="container mx-auto px-4 py-8">
         <CategoryIcons selectedCategory={selectedCategory} onSelectCategory={setSelectedCategory} />
+        <PromoBanners />
 
         <ProductSection title="Top Selling Products" products={topSellingProducts} />
         <ProductSection title="Daily Supply Products" products={dailySupplyProducts} />
@@ -32,3 +30,5 @@ export default function Home() {
     </main>
   )
 }
+
+export default App

@@ -1,5 +1,3 @@
-"use client"
-
 import { Apple, Leaf, Milk, Egg, Utensils, Coffee, Wine, Zap } from "lucide-react"
 
 const categories = [
@@ -9,8 +7,8 @@ const categories = [
   { id: "eggs", name: "Eggs & Meat", icon: Egg, color: "text-yellow-600" },
   { id: "bakery", name: "Bakery", icon: Utensils, color: "text-orange-500" },
   { id: "beverages", name: "Beverages", icon: Coffee, color: "text-amber-700" },
-  { id: "alcohol", name: "Alcohol", icon: Wine, color: "text-purple-600" },
-  { id: "snacks", name: "Snacks", icon: Zap, color: "text-pink-500" },
+  // { id: "alcohol", name: "Alcohol", icon: Wine, color: "text-purple-600" },
+  // { id: "snacks", name: "Snacks", icon: Zap, color: "text-pink-500" },
 ]
 
 interface CategoryIconsProps {
