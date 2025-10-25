@@ -1,31 +1,9 @@
 import { useState, useEffect } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-
-const banners = [
-  {
-    id: 1,
-    title: "Fresh Fruits & Vegetables",
-    subtitle: "Get 30% OFF on all fresh produce",
-    color: "from-green-400 to-green-600",
-    image: "/fresh-fruits-vegetables-banner.jpg",
-  },
-  {
-    id: 2,
-    title: "Organic Essentials",
-    subtitle: "Premium quality at best prices",
-    color: "from-orange-400 to-orange-600",
-    image: "/organic-products-banner.jpg",
-  },
-  {
-    id: 3,
-    title: "Dairy & Milk Products",
-    subtitle: "Fresh daily deliveries",
-    color: "from-blue-400 to-blue-600",
-    image: "/dairy-milk-products-banner.jpg",
-  },
-]
+import { getActiveBanners } from "./banners-data"
 
 export default function PromoBanners() {
+  const banners = getActiveBanners()
   const [currentBanner, setCurrentBanner] = useState(0)
 
   useEffect(() => {
@@ -51,8 +29,22 @@ export default function PromoBanners() {
                   index === currentBanner ? "opacity-100" : "opacity-0"
                 }`}
               >
-                <div className={`w-full h-full bg-gradient-to-r ${banner.color} flex items-center justify-center`}>
-                  <div className="text-center text-white z-10">
+                <div className={`w-full h-full bg-gradient-to-r ${banner.color} flex items-center justify-center relative overflow-hidden`}>
+                  {/* Background Image */}
+                  {banner.image && (
+                    <div 
+                      className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+                      style={{
+                        backgroundImage: banner.image.startsWith('data:') || banner.image.startsWith('http') 
+                          ? `url(${banner.image})` 
+                          : `url(${banner.image})`
+                      }}
+                    />
+                  )}
+                  {/* Overlay for better text readability */}
+                  <div className="absolute inset-0 bg-black bg-opacity-30" />
+                  {/* Content */}
+                  <div className="text-center text-white z-10 relative">
                     <h2 className="text-3xl md:text-4xl font-bold mb-2">{banner.title}</h2>
                     <p className="text-lg md:text-xl mb-4">{banner.subtitle}</p>
                     <button className="bg-white text-primary px-6 py-2 rounded-full font-semibold hover:shadow-lg transition">

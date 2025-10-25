@@ -13,7 +13,7 @@ export default function Header() {
             <MapPin size={16} />
             <span>Deliver to: Select Location</span>
           </div>
-          <span>Free Delivery on orders above ₹500</span>
+          <span>Delivery in 10 minutes</span>
         </div>
       </div>
 
