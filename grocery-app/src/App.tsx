@@ -1,37 +1,72 @@
-import { useState } from "react"
-import Header from "@/components/header"
-import PromoBanners from "@/components/promo-banners"
-import CategoryIcons from "@/components/category-icons"
-import ProductSection from "@/components/product-section"
-import CategorySection from "./components/CategorySection"
-import Footer from "@/components/footer"
+import { Routes, Route, Navigate } from "react-router-dom";
+import { useState } from "react";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
+import Header from "@/components/header";
+import PromoBanners from "@/components/promo-banners";
+import CategoryIcons from "@/components/category-icons";
+import ProductSection from "@/components/product-section";
+import CategorySection from "./components/CategorySection";
+import Footer from "@/components/footer";
 import {
   categories,
   topSellingProducts,
   dailySupplyProducts,
   bestDealsProducts,
   freshDealsProducts,
-} from "@/components/products-data"
+} from "@/components/products-data";
+import Login from "@/components/Login";
+import Register from "./components/Register";
 
-function App() {
-  const [selectedCategory, setSelectedCategory] = useState("all")
+function HomePage() {
+  const [selectedCategory, setSelectedCategory] = useState("all");
 
   return (
-    <main className="min-h-screen bg-background">
+    <>
       <Header />
-      <div className="container mx-auto px-4 ">
+      <div className="container mx-auto px-4">
         <CategoryIcons selectedCategory={selectedCategory} onSelectCategory={setSelectedCategory} />
         <PromoBanners />
-<CategorySection title="Categories" categories={categories} />
-        {/* <ProductSection title="Categories" products={categories} /> */}
+        <CategorySection title="Categories" categories={categories} />
         <ProductSection title="Top Selling Products" products={topSellingProducts} />
         <ProductSection title="Daily Supply Products" products={dailySupplyProducts} />
         <ProductSection title="Best Deals" products={bestDealsProducts} />
         <ProductSection title="Fresh Deals" products={freshDealsProducts} />
       </div>
       <Footer />
-    </main>
-  )
+    </>
+  );
 }
 
-export default App
+// Protected Route
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
+  return user ? children : <Navigate to="/login" replace />;
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route
+          path="/account"
+          element={
+            <ProtectedRoute>
+              <h2 className="text-center mt-10">Welcome to your account</h2>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/cart"
+          element={
+            <ProtectedRoute>
+              <h2 className="text-center mt-10">Your shopping cart</h2>
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
+    </AuthProvider>
+  );
+}
