@@ -1,4 +1,3 @@
-// src/components/ProductManagement.tsx
 import React, { useState, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -34,7 +33,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Plus, Edit, Trash2, Search } from "lucide-react"
+import { Plus, Edit, Trash2, Search, Upload, X } from "lucide-react"
 import {
   topSellingProducts,
   dailySupplyProducts,
@@ -74,10 +73,8 @@ type FormDataType = {
 const ProductManagement: React.FC = () => {
   const allProducts = [...topSellingProducts, ...dailySupplyProducts, ...bestDealsProducts, ...freshDealsProducts]
 
-  // Build initial products list using product objects and adding missing fields
   const initialProducts: Product[] = allProducts.map((p, idx) => ({
     ...p,
-    // ensure ID unique and numeric
     id: p.id ?? idx + 1,
     description: p.description ?? `Fresh ${p.name.toLowerCase()} delivered daily`,
     stock: Math.floor(Math.random() * 50) + 10,
@@ -105,8 +102,8 @@ const ProductManagement: React.FC = () => {
   })
 
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+  const [isUploading, setIsUploading] = useState(false)
 
-  // Filter products
   const filteredProducts = productsList.filter((product) => {
     const matchesSearch =
       product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -115,7 +112,6 @@ const ProductManagement: React.FC = () => {
     return matchesSearch && matchesCategory
   })
 
-  // Utility: revoke blob URL if it's a blob object URL
   const revokeIfBlob = (url?: string) => {
     try {
       if (url && url.startsWith("blob:")) {
@@ -126,7 +122,6 @@ const ProductManagement: React.FC = () => {
     }
   }
 
-  // Reset form and revoke preview if blob
   const resetForm = () => {
     revokeIfBlob(formData.imagePreview)
     setFormData({
@@ -147,13 +142,10 @@ const ProductManagement: React.FC = () => {
     if (fileInputRef.current) fileInputRef.current.value = ""
   }
 
-  // Handle Add/Edit submit
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
 
-    // Basic validation
     if (!formData.name || !formData.price || !formData.rating || !formData.stock || !formData.category) {
-      // You can show a toast or validation UI here
       alert("Please fill required fields: name, category, price, rating, stock")
       return
     }
@@ -173,7 +165,6 @@ const ProductManagement: React.FC = () => {
     }
 
     if (editingProduct) {
-      // If replacing an existing blob image with a new blob, revoke the old blob URL
       if (editingProduct.image && editingProduct.image.startsWith("blob:") && editingProduct.image !== preparedProduct.image) {
         revokeIfBlob(editingProduct.image)
       }
@@ -185,9 +176,7 @@ const ProductManagement: React.FC = () => {
     resetForm()
   }
 
-  // Edit handler
   const handleEdit = (product: Product) => {
-    // If the current image is present, show it as preview (works for external URLs and blob URLs)
     setFormData({
       name: product.name,
       category: product.category,
@@ -206,7 +195,6 @@ const ProductManagement: React.FC = () => {
     if (fileInputRef.current) fileInputRef.current.value = ""
   }
 
-  // Delete handler (revokes blob urls if necessary)
   const handleDelete = (id: number) => {
     const prodToDelete = productsList.find((p) => p.id === id)
     if (prodToDelete?.image && prodToDelete.image.startsWith("blob:")) {
@@ -215,19 +203,26 @@ const ProductManagement: React.FC = () => {
     setProductsList((prev) => prev.filter((p) => p.id !== id))
   }
 
-  // Handle file selection and create preview
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] ?? null
     if (!file) return
 
-    // revoke previous preview blob if any
+    setIsUploading(true)
     revokeIfBlob(formData.imagePreview)
 
     const previewUrl = URL.createObjectURL(file)
     setFormData((prev) => ({ ...prev, imageFile: file, imagePreview: previewUrl }))
+    setIsUploading(false)
   }
 
-  // Helper: get category name from slug for display
+  const handleRemoveImage = () => {
+    revokeIfBlob(formData.imagePreview)
+    setFormData((prev) => ({ ...prev, imageFile: null, imagePreview: "" }))
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ""
+    }
+  }
+
   const getCategoryName = (slug: string) => {
     const found = categories.find((c) => c.slug === slug || c.name.toLowerCase() === slug)
     return found ? found.name : slug
@@ -339,19 +334,49 @@ const ProductManagement: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="image">Product Image (choose file)</Label>
-                  <input
-                    id="image"
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileChange}
-                    className="w-full object-cover rounded"
-                    required={!editingProduct}
-                  />
-                  {formData.imagePreview && (
-                    <img src={formData.imagePreview} alt="Preview" className="mt-2 w-32 h-32 object-cover rounded border" />
-                  )}
+                  <Label htmlFor="image">Product Image</Label>
+                  
+                  <div className="space-y-3">
+                    <div className="flex items-center space-x-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={isUploading}
+                      >
+                        <Upload className="mr-2 h-4 w-4" />
+                        {isUploading ? "Uploading..." : "Select Image"}
+                      </Button>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleFileChange}
+                        className="hidden"
+                        required={!editingProduct}
+                      />
+                      {formData.imagePreview && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleRemoveImage}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      )}
+                    </div>
+                    
+                    {formData.imagePreview && (
+                      <div className="border rounded-lg p-2">
+                        <img
+                          src={formData.imagePreview}
+                          alt="Product preview"
+                          className="w-full h-32 object-cover rounded"
+                        />
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 <div className="space-y-2">
@@ -459,7 +484,7 @@ const ProductManagement: React.FC = () => {
                         alt={product.name}
                         className="w-12 h-12 object-cover rounded"
                         onError={(e) => {
-                          ;(e.currentTarget as HTMLImageElement).src = "/placeholder.jpg"
+                          (e.currentTarget as HTMLImageElement).src = "/placeholder.jpg"
                         }}
                       />
                       <div>

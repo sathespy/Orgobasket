@@ -132,3 +132,115 @@
 .hide-scrollbar::-webkit-scrollbar {
   display: none; /* Chrome, Safari, Opera */
 }
+
+/* Print styles for bills */
+@media print {
+  @page {
+    margin: 0.5cm;
+    size: A4;
+  }
+  
+  body {
+    margin: 0;
+    padding: 0;
+  }
+  
+  /* Hide everything except the bill dialog */
+  body > *:not([role="dialog"]) {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  
+  /* Show dialog and its content */
+  [role="dialog"],
+  [role="dialog"] * {
+    visibility: visible !important;
+  }
+  
+  /* Make dialog static and full width */
+  [role="dialog"] {
+    position: static !important;
+    margin: 0 !important;
+    padding: 1rem !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    height: auto !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: white !important;
+    transform: none !important;
+  }
+  
+  /* Hide dialog overlay */
+  [data-radix-dialog-overlay] {
+    display: none !important;
+  }
+  
+  /* Hide buttons, print:hidden class, and no-print class elements */
+  button,
+  .print\\:hidden,
+  .no-print,
+  [role="dialog"] button {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  
+  /* Show bill content */
+  #bill-content {
+    display: block !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 1rem !important;
+    width: 100% !important;
+    page-break-inside: avoid;
+    color: #000 !important;
+    background: white !important;
+  }
+  
+  /* Hide product images */
+  .no-print,
+  #bill-content img {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  
+  /* Ensure text colors - make sure everything in bill-content is visible and black */
+  #bill-content *:not(.no-print):not(img) {
+    color: #000 !important;
+    background: transparent !important;
+  }
+  
+  #bill-content .text-gray-600 {
+    color: #666 !important;
+  }
+  
+  /* Ensure all text in bill-content is visible */
+  #bill-content,
+  #bill-content *:not(.no-print) {
+    visibility: visible !important;
+  }
+  
+  /* Style borders for print */
+  #bill-content .border-b,
+  #bill-content .border-t {
+    border-color: #000 !important;
+  }
+  
+  /* Style headings */
+  #bill-content h1 {
+    font-size: 1.5rem !important;
+    font-weight: bold !important;
+    color: #000 !important;
+  }
+  
+  #bill-content h3 {
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    color: #000 !important;
+  }
+  
+  /* Prevent page breaks inside sections */
+  #bill-content > div {
+    page-break-inside: avoid;
+  }
+}

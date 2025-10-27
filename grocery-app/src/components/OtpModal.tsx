@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import api from "../api";
+import axiosInstance from "@/Service/axiosInstance";
 
 type Props = {
   visible: boolean;
@@ -28,7 +28,7 @@ export default function OtpModal({ visible, serverOtp, emailOrPhone, onClose }: 
     }
     setVerifying(true);
     try {
-      const res = await api.post("/verify-otp", { emailOrPhone, otp: entered });
+      const res = await axiosInstance.post("/api/auth/verify-otp", { emailOrPhone, otp: entered });
       if (res.data.success) {
         setMsg("Verified ✅");
         setTimeout(() => onClose(), 900);

@@ -30,7 +30,6 @@ function HomePage() {
         <CategoryIcons selectedCategory={selectedCategory} onSelectCategory={setSelectedCategory} />
         <PromoBanners />
         <CategorySection title="Categories" categories={categories} />
-        {/* <ProductSection title="Categories" products={categories} /> */}
         <ProductSection title="Top Selling Products" products={topSellingProducts} />
         <ProductSection title="Daily Supply Products" products={dailySupplyProducts} />
         <ProductSection title="Best Deals" products={bestDealsProducts} />

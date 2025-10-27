@@ -6,7 +6,6 @@ import lombok.*;
 
 @Getter
 @Setter
-@NoArgsConstructor
 @Entity
 @Data
 @Table(name = "users", indexes = {
@@ -33,6 +32,7 @@ public class User {
     // Keep address as a single field (can store multiple as comma-separated or JSON string if needed)
     @Column(length = 1000)
     private String address;
+
 
     private Double walletBalance ;
 }

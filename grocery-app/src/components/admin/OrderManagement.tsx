@@ -5,7 +5,8 @@ import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Search, Eye, Package, Truck, CheckCircle, Clock, XCircle } from "lucide-react"
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
+import { Search, Eye, Package, Truck, CheckCircle, Clock, XCircle, Coins, Receipt, Printer } from "lucide-react"
 
 interface OrderItem {
   id: number
@@ -28,9 +29,27 @@ interface Order {
   address: string
   paymentMethod: string
   paymentStatus: "pending" | "paid" | "failed"
+  refundCoins?: number
+  refundedBy?: string
+  billGenerated?: boolean
+  confirmedAt?: string
+}
+
+interface UserCoins {
+  userId: number
+  userName: string
+  userEmail: string
+  coinBalance: number
 }
 
 const OrderManagement = () => {
+  const [userCoins, setUserCoins] = useState<UserCoins[]>([
+    { userId: 1, userName: "John Doe", userEmail: "john@example.com", coinBalance: 0 },
+    { userId: 2, userName: "Jane Smith", userEmail: "jane@example.com", coinBalance: 0 },
+    { userId: 3, userName: "Mike Johnson", userEmail: "mike@example.com", coinBalance: 0 },
+    { userId: 4, userName: "Sarah Wilson", userEmail: "sarah@example.com", coinBalance: 0 },
+  ])
+
   const [orders, setOrders] = useState<Order[]>([
     {
       id: 1,
@@ -102,6 +121,8 @@ const OrderManagement = () => {
 
   const [statusFilter, setStatusFilter] = useState("all")
   const [searchTerm, setSearchTerm] = useState("")
+  const [selectedBillOrder, setSelectedBillOrder] = useState<Order | null>(null)
+  const [isBillDialogOpen, setIsBillDialogOpen] = useState(false)
 
   const filteredOrders = orders.filter(order => {
     const matchesSearch = order.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -112,11 +133,61 @@ const OrderManagement = () => {
   })
 
   const handleStatusUpdate = (orderId: number, newStatus: Order["status"]) => {
-    setOrders(prev => prev.map(order => 
-      order.id === orderId 
-        ? { ...order, status: newStatus }
-        : order
-    ))
+    if (newStatus === "cancelled") {
+      const order = orders.find(o => o.id === orderId)
+      if (order && order.status !== "cancelled" && order.paymentStatus === "paid") {
+        setOrders(prev => prev.map(o => 
+          o.id === orderId 
+            ? { 
+                ...o, 
+                status: newStatus,
+                refundCoins: o.totalAmount,
+                refundedBy: "system"
+              }
+            : o
+        ))
+        
+        const userId = order.customerEmail === "john@example.com" ? 1 :
+                      order.customerEmail === "jane@example.com" ? 2 :
+                      order.customerEmail === "mike@example.com" ? 3 : 4
+        
+        setUserCoins(prev => prev.map(uc => 
+          uc.userId === userId 
+            ? { ...uc, coinBalance: uc.coinBalance + order.totalAmount }
+            : uc
+        ))
+      } else {
+        setOrders(prev => prev.map(o => 
+          o.id === orderId ? { ...o, status: newStatus } : o
+        ))
+      }
+    } else if (newStatus === "confirmed") {
+      setOrders(prev => prev.map(order => 
+        order.id === orderId 
+          ? { 
+              ...order, 
+              status: newStatus,
+              billGenerated: true,
+              confirmedAt: new Date().toISOString()
+            }
+          : order
+      ))
+    } else {
+      setOrders(prev => prev.map(order => 
+        order.id === orderId 
+          ? { ...order, status: newStatus }
+          : order
+      ))
+    }
+  }
+
+  const handlePrintBill = () => {
+    window.print()
+  }
+
+  const handleViewBill = (order: Order) => {
+    setSelectedBillOrder(order)
+    setIsBillDialogOpen(true)
   }
 
   const getStatusIcon = (status: Order["status"]) => {
@@ -204,19 +275,22 @@ const OrderManagement = () => {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              ₹{orders.reduce((sum, order) => sum + order.totalAmount, 0)}
+              ₹{orders.filter(o => o.status !== "cancelled").reduce((sum, order) => sum + order.totalAmount, 0)}
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Delivered Orders</CardTitle>
-            <Truck className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Coins Refunded</CardTitle>
+            <Coins className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {orders.filter(o => o.status === "delivered").length}
+              {orders.filter(o => o.refundCoins).reduce((sum, order) => sum + (order.refundCoins || 0), 0)}
             </div>
+            <p className="text-xs text-muted-foreground mt-1">
+              Total coins issued as refunds
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -276,6 +350,7 @@ const OrderManagement = () => {
                 <TableHead>Status</TableHead>
                 <TableHead>Payment</TableHead>
                 <TableHead>Date</TableHead>
+                <TableHead>Bill</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -328,6 +403,20 @@ const OrderManagement = () => {
                     </div>
                   </TableCell>
                   <TableCell>
+                    {order.status === "confirmed" || order.status === "shipped" || order.status === "delivered" ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleViewBill(order)}
+                      >
+                        <Receipt className="h-4 w-4 mr-1" />
+                        View Bill
+                      </Button>
+                    ) : (
+                      <span className="text-sm text-gray-400">N/A</span>
+                    )}
+                  </TableCell>
+                  <TableCell>
                     <div className="flex space-x-2">
                       <Dialog>
                         <DialogTrigger asChild>
@@ -360,6 +449,14 @@ const OrderManagement = () => {
                                   <div><strong>Delivery Date:</strong> {order.deliveryDate || "Not delivered"}</div>
                                   <div><strong>Payment Method:</strong> {order.paymentMethod}</div>
                                   <div><strong>Total Amount:</strong> ₹{order.totalAmount}</div>
+                                  {order.refundCoins && (
+                                    <div className="mt-2 p-2 bg-yellow-50 rounded">
+                                      <div className="flex items-center space-x-2 text-yellow-800">
+                                        <Coins className="h-4 w-4" />
+                                        <strong>Refund Issued:</strong> {order.refundCoins} coins
+                                      </div>
+                                    </div>
+                                  )}
                                 </div>
                               </div>
                             </div>
@@ -390,21 +487,50 @@ const OrderManagement = () => {
                           </div>
                         </DialogContent>
                       </Dialog>
-                      <Select
-                        value={order.status}
-                        onValueChange={(value: Order["status"]) => handleStatusUpdate(order.id, value)}
-                      >
-                        <SelectTrigger className="w-32">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="pending">Pending</SelectItem>
-                          <SelectItem value="confirmed">Confirmed</SelectItem>
-                          <SelectItem value="shipped">Shipped</SelectItem>
-                          <SelectItem value="delivered">Delivered</SelectItem>
-                          <SelectItem value="cancelled">Cancelled</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button variant="outline" size="sm">
+                            Update Status
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Update Order Status</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              {order.paymentStatus === "paid" && (
+                                <div className="mt-2 p-2 bg-blue-50 rounded">
+                                  <div className="flex items-center space-x-2 text-blue-800">
+                                    <Coins className="h-4 w-4" />
+                                    <span className="text-sm">
+                                      Cancelling this order will automatically refund {order.totalAmount} coins to the customer.
+                                    </span>
+                                  </div>
+                                </div>
+                              )}
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <div className="py-4">
+                            <Select
+                              value={order.status}
+                              onValueChange={(value: Order["status"]) => handleStatusUpdate(order.id, value)}
+                            >
+                              <SelectTrigger className="w-full">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="pending">Pending</SelectItem>
+                                <SelectItem value="confirmed">Confirmed</SelectItem>
+                                <SelectItem value="shipped">Shipped</SelectItem>
+                                <SelectItem value="delivered">Delivered</SelectItem>
+                                <SelectItem value="cancelled">Cancelled</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Close</AlertDialogCancel>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -413,6 +539,114 @@ const OrderManagement = () => {
           </Table>
         </CardContent>
       </Card>
+
+      {/* Bill View Dialog */}
+      <Dialog open={isBillDialogOpen} onOpenChange={setIsBillDialogOpen}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          {selectedBillOrder && (
+            <div>
+              <div className="flex justify-between items-center mb-6 no-print print:hidden">
+                <DialogHeader>
+                  <DialogTitle className="text-2xl font-bold">Bill</DialogTitle>
+                  <DialogDescription>Order Invoice</DialogDescription>
+                </DialogHeader>
+                <Button onClick={handlePrintBill} className="gap-2">
+                  <Printer className="h-4 w-4" />
+                  Print Bill
+                </Button>
+              </div>
+
+              {/* Bill Content */}
+              <div id="bill-content" className="space-y-6">
+                {/* Header */}
+                <div className="border-b pb-4">
+                  <h1 className="text-2xl font-bold">FreshBasket</h1>
+                  <p className="text-sm text-gray-600">Your Trusted Online Grocery Store</p>
+                </div>
+
+                {/* Order Details */}
+                <div className="grid grid-cols-2 gap-6">
+                  <div>
+                    <h3 className="font-semibold mb-2">Billing Details</h3>
+                    <p className="text-sm">{selectedBillOrder.customerName}</p>
+                    <p className="text-sm text-gray-600">{selectedBillOrder.customerEmail}</p>
+                    <p className="text-sm text-gray-600">{selectedBillOrder.customerPhone}</p>
+                    <p className="text-sm text-gray-600 mt-2">{selectedBillOrder.address}</p>
+                  </div>
+                  <div className="text-right">
+                    <h3 className="font-semibold mb-2">Order Information</h3>
+                    <p className="text-sm"><strong>Order ID:</strong> #{selectedBillOrder.id}</p>
+                    <p className="text-sm"><strong>Order Date:</strong> {selectedBillOrder.orderDate}</p>
+                    {selectedBillOrder.confirmedAt && (
+                      <p className="text-sm"><strong>Confirmed:</strong> {new Date(selectedBillOrder.confirmedAt).toLocaleDateString()}</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Items Table */}
+                <div className="border-t pt-4">
+                  <h3 className="font-semibold mb-3">Order Items</h3>
+                  <div className="space-y-3">
+                    {selectedBillOrder.items.map((item) => (
+                      <div key={item.id} className="flex justify-between py-2 border-b">
+                        <div className="flex items-center space-x-3">
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            className="w-12 h-12 object-cover rounded no-print"
+                            onError={(e) => {
+                              e.currentTarget.src = '/placeholder.jpg'
+                            }}
+                          />
+                          <div>
+                            <p className="font-medium">{item.name}</p>
+                            <p className="text-sm text-gray-600">Qty: {item.quantity}</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-medium">₹{item.price * item.quantity}</p>
+                          <p className="text-sm text-gray-600">₹{item.price} each</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Total */}
+                <div className="border-t pt-4">
+                  <div className="flex justify-between items-center text-lg font-bold">
+                    <span>Total Amount:</span>
+                    <span>₹{selectedBillOrder.totalAmount}</span>
+                  </div>
+                </div>
+
+                {/* Payment Info */}
+                <div className="border-t pt-4">
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <p><strong>Payment Method:</strong> {selectedBillOrder.paymentMethod}</p>
+                      <p><strong>Payment Status:</strong> {selectedBillOrder.paymentStatus}</p>
+                    </div>
+                    <div>
+                      {selectedBillOrder.refundCoins && (
+                        <p className="text-yellow-600">
+                          <strong>Refund Issued:</strong> {selectedBillOrder.refundCoins} coins
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Footer */}
+                <div className="border-t pt-4 text-center text-sm text-gray-600">
+                  <p>Thank you for shopping with FreshBasket!</p>
+                  <p className="mt-2">For any queries, contact Admin</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

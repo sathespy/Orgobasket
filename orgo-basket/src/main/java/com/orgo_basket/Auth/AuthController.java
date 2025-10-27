@@ -5,8 +5,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import com.orgo_basket.Auth.dto.*;
 
 @RestController
+@CrossOrigin("*")
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "http://localhost:3000")
 public class AuthController {
 
     private final UserService userService;

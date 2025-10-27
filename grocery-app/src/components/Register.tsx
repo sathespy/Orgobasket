@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import api from "../api"; 
 import OtpModal from "./OtpModal";
 import { useNavigate } from "react-router-dom";
+import axiosInstance from "@/Service/axiosInstance";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -31,7 +31,7 @@ export default function Register() {
     }
     setLoading(true);
     try {
-      const res = await api.post("/register", form);
+      const res = await axiosInstance.post("/api/auth/register", form);
       if (res.data.success) {
         // For demo backend returns OTP in data. Show modal.
         setOtpFromServer(res.data.data || null);

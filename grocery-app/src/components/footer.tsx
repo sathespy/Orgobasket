@@ -1,4 +1,6 @@
-import { Facebook, Twitter, Instagram, Linkedin } from "lucide-react"
+import { Facebook, Twitter, Instagram, Linkedin, Lock } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Link } from "react-router-dom"
 
 export default function Footer() {
   return (
@@ -11,6 +13,15 @@ export default function Footer() {
             <p className="text-sm opacity-90">
               Your trusted online grocery store delivering fresh products to your doorstep with quality assurance.
             </p>
+            <Link to="/admin">
+              <Button 
+                variant="secondary" 
+                className="bg-white/10 mt-5 hover:bg-white/20 text-primary-foreground border border-white/20 shadow-lg"
+              >
+                <Lock className="mr-2 h-4 w-4" />
+                Admin Login
+              </Button>
+            </Link>
           </div>
 
           {/* Quick Links */}
@@ -89,7 +100,9 @@ export default function Footer() {
 
         {/* Bottom */}
         <div className="border-t border-primary-foreground/20 pt-8 text-center text-sm opacity-90">
-          <p>&copy; 2025 FreshBasket. All rights reserved.</p>
+          <div className="flex flex-col gap-4 items-center">
+            <p>&copy; 2025 FreshBasket. All rights reserved.</p>
+          </div>
         </div>
       </div>
     </footer>
