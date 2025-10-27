@@ -1,7 +1,7 @@
 import { ShoppingCart, Search, MapPin, User ,Clock} from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "../context/AuthContext";
 
 export default function Header() {
   const [searchQuery, setSearchQuery] = useState("");

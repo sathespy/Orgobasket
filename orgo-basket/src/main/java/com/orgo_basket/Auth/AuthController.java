@@ -1,16 +1,8 @@
 package com.orgo_basket.Auth;
 
+import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import com.orgo_basket.Auth.dto.ApiResponse;
-import com.orgo_basket.Auth.dto.LoginRequest;
-import com.orgo_basket.Auth.dto.OtpVerifyRequest;
-import com.orgo_basket.Auth.dto.RegisterRequest;
+import com.orgo_basket.Auth.dto.*;
 
 @RestController
 @CrossOrigin("*")
@@ -34,5 +26,33 @@ public class AuthController {
     @PostMapping("/login")
     public ApiResponse login(@RequestBody LoginRequest req) {
         return userService.login(req);
+    }
+
+    // Profile APIs
+    @GetMapping("/profile/{userId}")
+    public ApiResponse getProfile(@PathVariable Long userId) {
+        return userService.getUserProfile(userId);
+    }
+
+    @PutMapping("/profile/{userId}")
+    public ApiResponse updateProfile(@PathVariable Long userId, @RequestBody UserProfileResponse req) {
+        return userService.updateUserProfile(userId, req);
+    }
+
+    // Wallet update API
+    @PutMapping("/wallet/{userId}/add")
+    public ApiResponse addWalletBalance(@PathVariable Long userId, @RequestParam Double amount) {
+        return userService.addWalletBalance(userId, amount);
+    }
+
+    // Address management APIs
+    @PutMapping("/address/{userId}")
+    public ApiResponse updateAddress(@PathVariable Long userId, @RequestBody String newAddress) {
+        return userService.updateAddress(userId, newAddress);
+    }
+
+    @DeleteMapping("/address/{userId}")
+    public ApiResponse deleteAddress(@PathVariable Long userId) {
+        return userService.deleteAddress(userId);
     }
 }

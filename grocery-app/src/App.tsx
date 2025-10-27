@@ -18,6 +18,7 @@ import {
 } from "@/components/products-data";
 import Login from "@/components/Login";
 import Register from "./components/Register";
+import AccountPage from "./components/account"
 
 function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState("all")
@@ -54,13 +55,14 @@ export default function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/admin/*" element={<AdminDashboard />} />
         <Route
-          path="/account"
-          element={
-            <ProtectedRoute>
-              <h2 className="text-center mt-10">Welcome to your account</h2>
-            </ProtectedRoute>
-          }
+        path="/account"
+        element={
+        <ProtectedRoute>
+        <AccountPage />
+        </ProtectedRoute>
+        }
         />
+
         <Route
           path="/cart"
           element={
