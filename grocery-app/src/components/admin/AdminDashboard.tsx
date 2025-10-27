@@ -8,7 +8,6 @@ import {
   ShoppingCart, 
   Users, 
   Settings,
-  BarChart3,
   LogOut,
   Menu,
   X,
@@ -19,7 +18,6 @@ import ProductManagement from "./ProductManagement"
 import OrderManagement from "./OrderManagement"
 import CustomerManagement from "./CustomerManagement"
 import AdminUserManagement from "./AdminUserManagement"
-import CoinManagement from "./CoinManagement"
 import BannerManagement from "./BannerManagement"
 import AdminLogin from "./AdminLogin"
 
@@ -34,7 +32,6 @@ const AdminDashboard = () => {
     { name: "Products", href: "/admin/products", icon: Package },
     { name: "Orders", href: "/admin/orders", icon: ShoppingCart },
     { name: "Customers", href: "/admin/customers", icon: Users },
-    { name: "Coins", href: "/admin/coins", icon: BarChart3 },
     { name: "Banners", href: "/admin/banners", icon: Image },
     { name: "Admin Users", href: "/admin/users", icon: Settings },
   ]
@@ -169,7 +166,6 @@ const AdminDashboard = () => {
               <Route path="/products" element={<ProductManagement />} />
               <Route path="/orders" element={<OrderManagement />} />
               <Route path="/customers" element={<CustomerManagement />} />
-              <Route path="/coins" element={<CoinManagement />} />
               <Route path="/banners" element={<BannerManagement />} />
               <Route path="/users" element={<AdminUserManagement />} />
             </Routes>
@@ -196,7 +192,7 @@ const DashboardHome = ({ stats }: { stats: any[] }) => {
           <Card key={stat.name}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">{stat.name}</CardTitle>
-              <BarChart3 className="h-4 w-4 text-muted-foreground" />
+              <ShoppingCart className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{stat.value}</div>

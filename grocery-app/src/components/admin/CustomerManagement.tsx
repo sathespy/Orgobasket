@@ -373,7 +373,7 @@ const CustomerManagement = () => {
                 <TableHead>Customer</TableHead>
                 <TableHead>Contact</TableHead>
                 <TableHead>Orders</TableHead>
-                <TableHead>Total Spent</TableHead>
+                {/* <TableHead>Total Spent</TableHead> */}
                 <TableHead>Coin Balance</TableHead>
                 <TableHead>Join Date</TableHead>
                 <TableHead>Status</TableHead>
@@ -415,9 +415,9 @@ const CustomerManagement = () => {
                       )}
                     </div>
                   </TableCell>
-                  <TableCell>
+                  {/* <TableCell>
                     <div className="font-medium">₹{customer.totalSpent}</div>
-                  </TableCell>
+                  </TableCell> */}
                   <TableCell>
                     <div className="flex items-center">
                       <Coins className="mr-2 h-4 w-4 text-yellow-500" />
