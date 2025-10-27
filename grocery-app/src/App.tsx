@@ -1,12 +1,14 @@
-import { Routes, Route, Navigate } from "react-router-dom";
-import { useState } from "react";
+import { useState } from "react"
+import { Routes, Route,Navigate } from "react-router-dom"
+import Header from "@/components/header"
+import PromoBanners from "@/components/promo-banners"
+import CategoryIcons from "@/components/category-icons"
+import ProductSection from "@/components/product-section"
+import CategorySection from "./components/CategorySection"
+import Footer from "@/components/footer"
+import AdminDashboard from "@/components/admin/AdminDashboard"
 import { AuthProvider, useAuth } from "@/context/AuthContext";
-import Header from "@/components/header";
-import PromoBanners from "@/components/promo-banners";
-import CategoryIcons from "@/components/category-icons";
-import ProductSection from "@/components/product-section";
-import CategorySection from "./components/CategorySection";
-import Footer from "@/components/footer";
+
 import {
   categories,
   topSellingProducts,
@@ -18,7 +20,7 @@ import Login from "@/components/Login";
 import Register from "./components/Register";
 
 function HomePage() {
-  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedCategory, setSelectedCategory] = useState("all")
 
   return (
     <>
@@ -27,6 +29,7 @@ function HomePage() {
         <CategoryIcons selectedCategory={selectedCategory} onSelectCategory={setSelectedCategory} />
         <PromoBanners />
         <CategorySection title="Categories" categories={categories} />
+        {/* <ProductSection title="Categories" products={categories} /> */}
         <ProductSection title="Top Selling Products" products={topSellingProducts} />
         <ProductSection title="Daily Supply Products" products={dailySupplyProducts} />
         <ProductSection title="Best Deals" products={bestDealsProducts} />
@@ -50,6 +53,7 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/admin/*" element={<AdminDashboard />} />
         <Route
           path="/account"
           element={
