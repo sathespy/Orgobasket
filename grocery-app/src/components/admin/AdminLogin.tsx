@@ -25,7 +25,7 @@ const AdminLogin = ({ onLogin }: AdminLoginProps) => {
 
     // Simple authentication - in a real app, this would be an API call
     setTimeout(() => {
-      if (credentials.username === "admin" && credentials.password === "admin123") {
+      if (credentials.username === "saurabh" && credentials.password === "saurabh123") {
         onLogin()
       } else {
         setError("Invalid username or password")
@@ -104,8 +104,8 @@ const AdminLogin = ({ onLogin }: AdminLoginProps) => {
             <div className="mt-6 p-4 bg-gray-50 rounded-md">
               <p className="text-xs text-gray-600 text-center">
                 <strong>Demo Credentials:</strong><br />
-                Username: admin<br />
-                Password: admin123
+                Username: saurabh<br />
+                Password: saurabh123
               </p>
             </div>
           </CardContent>

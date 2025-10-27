@@ -1,8 +1,22 @@
-import { ShoppingCart, Search, MapPin, User } from "lucide-react"
-import { useState } from "react"
+import { ShoppingCart, Search, MapPin, User } from "lucide-react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext";
 
 export default function Header() {
-  const [searchQuery, setSearchQuery] = useState("")
+  const [searchQuery, setSearchQuery] = useState("");
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
+  const handleAccountClick = () => {
+    if (!user) navigate("/login");
+    else navigate("/account");
+  };
+
+  const handleCartClick = () => {
+    if (!user) navigate("/login");
+    else navigate("/cart");
+  };
 
   return (
     <header className="sticky top-0 z-50 bg-white shadow-md border-b border-border">
@@ -21,7 +35,7 @@ export default function Header() {
       <div className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between gap-4">
           {/* Logo */}
-          <div className="flex-shrink-0">
+          <div className="flex-shrink-0 cursor-pointer" onClick={() => navigate("/")}>
             <h1 className="text-2xl font-bold text-primary">
               <span className="text-accent">Fresh</span>Basket
             </h1>
@@ -43,11 +57,19 @@ export default function Header() {
 
           {/* Right Actions */}
           <div className="flex items-center gap-6">
-            <button className="flex items-center gap-2 hover:text-accent transition">
+            <button
+              onClick={handleAccountClick}
+              className="flex items-center gap-2 hover:text-accent transition"
+            >
               <User size={24} />
-              <span className="hidden sm:inline text-sm">Account</span>
+              <span className="hidden sm:inline text-sm">
+                {user ? user.name || "Account" : "Login"}
+              </span>
             </button>
-            <button className="relative flex items-center gap-2 hover:text-accent transition">
+            <button
+              onClick={handleCartClick}
+              className="relative flex items-center gap-2 hover:text-accent transition"
+            >
               <ShoppingCart size={24} />
               <span className="hidden sm:inline text-sm">Cart</span>
               <span className="absolute -top-2 -right-2 bg-accent text-accent-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center">
@@ -58,5 +80,5 @@ export default function Header() {
         </div>
       </div>
     </header>
-  )
+  );
 }
