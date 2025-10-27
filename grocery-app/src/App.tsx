@@ -5,8 +5,10 @@ import Header from "@/components/header";
 import PromoBanners from "@/components/promo-banners";
 import CategoryIcons from "@/components/category-icons";
 import ProductSection from "@/components/product-section";
-import CategorySection from "./components/CategorySection";
+import CategorySection from "@/components/CategorySection";
 import Footer from "@/components/footer";
+import AccountPage from "./components/account";
+
 import {
   categories,
   topSellingProducts,
@@ -51,13 +53,14 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route
-          path="/account"
-          element={
-            <ProtectedRoute>
-              <h2 className="text-center mt-10">Welcome to your account</h2>
-            </ProtectedRoute>
-          }
+        path="/account"
+        element={
+        <ProtectedRoute>
+        <AccountPage />
+        </ProtectedRoute>
+        }
         />
+
         <Route
           path="/cart"
           element={

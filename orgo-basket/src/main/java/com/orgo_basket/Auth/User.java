@@ -1,12 +1,8 @@
 package com.orgo_basket.Auth;
 
 import jakarta.persistence.*;
-
 import java.time.LocalDateTime;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Getter
 @Setter
@@ -23,17 +19,20 @@ public class User {
     private Long id;
 
     private String name;
-    private String email;   // nullable if registering by phone? but we'll require email in this design
+    private String email;
     private String phone;
-    private String password; // BCrypt hashed
+    private String password;
 
-    private boolean verified = false; // becomes true after OTP verify
+    private boolean verified = false;
 
-    private String otp; // store current OTP (hashed optional). For simplicity stored plain here (short-lived)
+    private String otp;
     private LocalDateTime otpExpiry;
 
-    private String dob; // store as String or LocalDate depending on preference
+    private String dob;
 
-    // getters & setters (or Lombok @Data)
-    // constructors ...
+    // Keep address as a single field (can store multiple as comma-separated or JSON string if needed)
+    @Column(length = 1000)
+    private String address;
+
+    private Double walletBalance ;
 }
