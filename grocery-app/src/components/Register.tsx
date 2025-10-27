@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import api from "../api";
+import api from "../api"; 
 import OtpModal from "./OtpModal";
 import { useNavigate } from "react-router-dom";
 
