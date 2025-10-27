@@ -1,122 +1,146 @@
-import { useState, useRef, useEffect } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog"
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Plus, Edit, Trash2, Search, Upload, X } from "lucide-react"
-import { fetchCategories, createCategory, updateCategory, deleteCategory } from "@/api/categories"
-import { Category } from "@/api/categories"
+import { useState, useRef, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogDescription
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger
+} from "@/components/ui/alert-dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Plus, Edit, Trash2, Search, Upload, X } from "lucide-react";
+import { fetchCategories, createCategory, updateCategory, deleteCategory } from "@/api/categories";
+import { Category } from "@/api/categories";
 
 const CategoryManagement = () => {
-  const [categoriesList, setCategoriesList] = useState<Category[]>([])
-  const [searchTerm, setSearchTerm] = useState("")
-  const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [editingCategory, setEditingCategory] = useState<Category | null>(null)
-  const [uploadedImage, setUploadedImage] = useState<string | null>(null)
-  const [isUploading, setIsUploading] = useState(false)
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [categoriesList, setCategoriesList] = useState<Category[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [formData, setFormData] = useState({
     name: "",
-    image: "",
     description: ""
-  })
+  });
 
-  // Fetch categories from API
+  // Fetch categories on mount
   useEffect(() => {
-  const loadCategories = async () => {
-    try {
-      const data = await fetchCategories(); // Axios call
-      setCategoriesList(data);
-    } catch (error: any) {
-      console.error("Failed to fetch categories:", error.message || error);
-      alert("Failed to fetch categories. Make sure the backend is running.");
-    }
-  };
-
-  loadCategories();
-}, []);
-
+    const loadCategories = async () => {
+      try {
+        const data = await fetchCategories();
+        setCategoriesList(data);
+      } catch (error: any) {
+        console.error("Failed to fetch categories:", error.message || error);
+        alert("Failed to fetch categories. Make sure the backend is running.");
+      }
+    };
+    loadCategories();
+  }, []);
 
   const filteredCategories = categoriesList.filter(category =>
     category.name.toLowerCase().includes(searchTerm.toLowerCase())
-  )
+  );
 
+  // Handle file selection & preview
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
+    const file = event.target.files?.[0];
     if (file) {
-      setIsUploading(true)
-      const reader = new FileReader()
+      setIsUploading(true);
+      const reader = new FileReader();
       reader.onload = (e) => {
-        const result = e.target?.result as string
-        setUploadedImage(result)
-        setFormData(prev => ({ ...prev, image: result }))
-        setIsUploading(false)
-      }
-      reader.readAsDataURL(file)
+        const result = e.target?.result as string;
+        setUploadedImage(result); // preview
+        setIsUploading(false);
+      };
+      reader.readAsDataURL(file);
     }
-  }
+  };
 
   const handleRemoveImage = () => {
-    setUploadedImage(null)
-    setFormData(prev => ({ ...prev, image: "" }))
-    if (fileInputRef.current) fileInputRef.current.value = ""
-  }
+    setUploadedImage(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
+  // Submit form with FormData
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
 
     try {
+      const data = new FormData();
+      data.append("name", formData.name);
+      data.append("description", formData.description);
+
+      // Append file if selected
+      if (fileInputRef.current?.files?.[0]) {
+        data.append("file", fileInputRef.current.files[0]);
+      }
+
       if (editingCategory) {
-        const updated = await updateCategory(editingCategory.id, formData)
+        const updated = await updateCategory(editingCategory.id, data);
         setCategoriesList(prev =>
           prev.map(cat => (cat.id === editingCategory.id ? updated : cat))
-        )
+        );
       } else {
-        const newCategory = await createCategory(formData)
-        setCategoriesList(prev => [...prev, newCategory])
+        const newCategory = await createCategory(data);
+        setCategoriesList(prev => [...prev, newCategory]);
       }
-      resetForm()
+
+      resetForm();
     } catch (error: any) {
-      console.error("Failed to submit category:", error.message || error)
-      alert("Error: " + (error.message || "Something went wrong"))
+      console.error("Failed to submit category:", error.message || error);
+      alert("Error: " + (error.message || "Something went wrong"));
     }
-  }
+  };
 
   const handleEdit = (category: Category) => {
-    setEditingCategory(category)
+    setEditingCategory(category);
     setFormData({
       name: category.name,
-      image: category.image,
       description: category.description || ""
-    })
-    setUploadedImage(category.image.startsWith("data:") ? category.image : null)
-    setIsDialogOpen(true)
-  }
+    });
+    setUploadedImage(category.image.startsWith("data:") ? category.image : null);
+    setIsDialogOpen(true);
+  };
 
   const handleDelete = async (id: number) => {
     try {
-      await deleteCategory(id)
-      setCategoriesList(prev => prev.filter(cat => cat.id !== id))
+      await deleteCategory(id);
+      setCategoriesList(prev => prev.filter(cat => cat.id !== id));
     } catch (error) {
-      console.error("Failed to delete category:", error)
-      alert("Failed to delete category")
+      console.error("Failed to delete category:", error);
+      alert("Failed to delete category");
     }
-  }
+  };
 
   const resetForm = () => {
-    setFormData({ name: "", image: "", description: "" })
-    setEditingCategory(null)
-    setUploadedImage(null)
-    setIsDialogOpen(false)
-    if (fileInputRef.current) fileInputRef.current.value = ""
-  }
+    setFormData({ name: "", description: "" });
+    setEditingCategory(null);
+    setUploadedImage(null);
+    setIsDialogOpen(false);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
   return (
     <div className="space-y-6">
-      {/* Header + Add Category Button */}
+      {/* Header + Add Category */}
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Category Management</h1>
@@ -154,11 +178,22 @@ const CategoryManagement = () => {
                 <Label htmlFor="image">Category Image</Label>
                 <div className="space-y-3">
                   <div className="flex items-center space-x-2">
-                    <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={isUploading}
+                    >
                       <Upload className="mr-2 h-4 w-4" />
                       {isUploading ? "Uploading..." : "Select Image"}
                     </Button>
-                    <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileUpload}
+                      className="hidden"
+                    />
                     {uploadedImage && (
                       <Button type="button" variant="outline" size="sm" onClick={handleRemoveImage}>
                         <X className="h-4 w-4" />
@@ -192,7 +227,12 @@ const CategoryManagement = () => {
         <CardContent>
           <div className="relative">
             <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-            <Input placeholder="Search categories..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="pl-10" />
+            <Input
+              placeholder="Search categories..."
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+              className="pl-10"
+            />
           </div>
         </CardContent>
       </Card>
@@ -216,14 +256,28 @@ const CategoryManagement = () => {
               {filteredCategories.map(category => (
                 <TableRow key={category.id}>
                   <TableCell className="font-medium">{category.name}</TableCell>
-                  <TableCell>
-                    <img
-                      src={category.image}
-                      alt={category.name}
-                      className="w-12 h-12 object-cover rounded"
-                      onError={e => (e.currentTarget.src = "/placeholder.jpg")}
-                    />
-                  </TableCell>
+                 <TableCell>
+  {category.image ? (
+    <img
+      src={
+        category.image.startsWith("http")
+          ? category.image
+          : `http://localhost:8181/backend/file/view/${category.image.replace(/^\/uploads\//, "")}`
+      }
+      alt={category.name}
+      className="w-12 h-12 object-cover rounded"
+      onError={e => (e.currentTarget.src = "/placeholder.jpg")}
+    />
+  ) : (
+    <img
+      src="/placeholder.jpg"
+      alt="No Image"
+      className="w-12 h-12 object-cover rounded"
+    />
+  )}
+</TableCell>
+
+
                   <TableCell>
                     <div className="flex space-x-2">
                       <Button variant="outline" size="sm" onClick={() => handleEdit(category)}>
@@ -244,9 +298,7 @@ const CategoryManagement = () => {
                           </AlertDialogHeader>
                           <AlertDialogFooter>
                             <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => handleDelete(category.id)} className="bg-red-600 hover:bg-red-700">
-                              Delete
-                            </AlertDialogAction>
+                            <AlertDialogAction onClick={() => handleDelete(category.id)}>Delete</AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
                       </AlertDialog>
@@ -259,7 +311,7 @@ const CategoryManagement = () => {
         </CardContent>
       </Card>
     </div>
-  )
-}
+  );
+};
 
-export default CategoryManagement
+export default CategoryManagement;

@@ -9,6 +9,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.orgo_basket.service.FileStorageService;
 
 @RestController
+@CrossOrigin("*")
 @RequestMapping("/backend/file")
 public class FileController {
 
@@ -63,6 +65,24 @@ public class FileController {
     // }
 
     // You can add more methods as needed for your application
+
+    
+    @GetMapping("/view/{fileName:.+}")
+    public ResponseEntity<Resource> viewFile(@PathVariable String fileName) {
+        Resource resource = fileStorageService.loadFileAsResource(fileName);
+
+        String contentType = "application/octet-stream";
+        try {
+            Path path = resource.getFile().toPath();
+            contentType = Files.probeContentType(path);
+        } catch (IOException ex) {
+            System.err.println("Could not determine file type for " + fileName + ": " + ex.getMessage());
+        }
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(contentType))
+                .body(resource); // No attachment -> will display in browser if supported
+    }
 
 
 }

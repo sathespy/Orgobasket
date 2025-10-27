@@ -17,15 +17,15 @@ export const fetchCategories = async (): Promise<Category[]> => {
   return response.data;
 };
 
-// Create a category
-export const createCategory = async (category: Omit<Category, "id">): Promise<Category> => {
-  const response = await axios.post<Category>(API_URL, category);
+// Create a category with FormData
+export const createCategory = async (data: FormData): Promise<Category> => {
+  const response = await axios.post<Category>(API_URL, data);
   return response.data;
 };
 
-// Update a category
-export const updateCategory = async (id: number, category: Partial<Category>): Promise<Category> => {
-  const response = await axios.put<Category>(`${API_URL}/${id}`, category);
+// Update a category with FormData
+export const updateCategory = async (id: number, data: FormData): Promise<Category> => {
+  const response = await axios.put<Category>(`${API_URL}/${id}`, data);
   return response.data;
 };
 

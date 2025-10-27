@@ -15,7 +15,7 @@ import { useAuth } from "@/context/AuthContext";
 const ProductList: React.FC = () => {
     const [searchParams] = useSearchParams();
     const categoryName = searchParams.get("name") || "all";
-    const { addToCart ,cart } = useAuth();
+    const { addToCart, cart } = useAuth();
 
     // Combine all product arrays
     const allProducts: Product[] = [
@@ -25,8 +25,8 @@ const ProductList: React.FC = () => {
         ...freshDealsProducts,
     ];
 
-    useEffect(()=>{
-        console.log("Contxt",cart);
+    useEffect(() => {
+        console.log("Contxt", cart);
     });
     // Filter products based on category name
     const filteredProducts =
@@ -84,10 +84,11 @@ const ProductList: React.FC = () => {
                                     </div>
 
                                     {/* ✅ Action Buttons */}
-                                    <div className="mt-4 flex items-center justify-between">
+                                    {/* ✅ Full-width Add to Cart button pinned at bottom */}
+                                    <div className="mt-auto">
                                         <button
                                             onClick={() => addToCart({ ...product, quantity: 1 })}
-                                            className="flex items-center gap-2 bg-blue-600 text-white text-sm px-3 py-2 rounded-md hover:bg-blue-700 transition"
+                                            className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white text-sm py-3 rounded-b-xl hover:bg-blue-700 transition"
                                         >
                                             <svg
                                                 xmlns="http://www.w3.org/2000/svg"
@@ -104,10 +105,6 @@ const ProductList: React.FC = () => {
                                                 />
                                             </svg>
                                             Add to Cart
-                                        </button>
-
-                                        <button className="bg-green-600 text-white text-sm px-3 py-2 rounded-md hover:bg-green-700 transition">
-                                            Buy Now
                                         </button>
                                     </div>
                                 </div>
