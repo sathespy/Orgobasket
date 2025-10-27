@@ -15,8 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.orgo_basket.CatergorySection.entity.Category;
 import com.orgo_basket.CatergorySection.repository.CategoryRepository;
 
-//@CrossOrigin(origins = "http://localhost:3000") // React frontend
 @RestController
+@CrossOrigin("*")
 @RequestMapping("/api/categories")
 public class CategoryController {
 

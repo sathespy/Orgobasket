@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate, Link } from "react-router-dom";
-import api from "../api";
+
 import { useAuth } from "../context/AuthContext";
+import axiosInstance from "@/Service/axiosInstance";
 
 export default function Login() {
   const { login } = useAuth();
@@ -19,7 +20,7 @@ export default function Login() {
     setMsg(null);
     setLoading(true);
     try {
-      const res = await api.post("/login", form);
+      const res = await axiosInstance.post("/api/auth/login", form);
       setMsg(res.data.message);
       if (res.data.success) {
         // example: res.data.data might contain user object or id

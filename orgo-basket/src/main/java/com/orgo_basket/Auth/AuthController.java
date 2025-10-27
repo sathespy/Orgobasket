@@ -13,8 +13,8 @@ import com.orgo_basket.Auth.dto.OtpVerifyRequest;
 import com.orgo_basket.Auth.dto.RegisterRequest;
 
 @RestController
+@CrossOrigin("*")
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "http://localhost:3000") // allow React dev server
 public class AuthController {
 
     private final UserService userService;

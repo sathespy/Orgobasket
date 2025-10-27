@@ -42,7 +42,7 @@ export default function Header() {
           {/* Logo */}
           <div className="flex-shrink-0 cursor-pointer" onClick={() => navigate("/")}>
             <h1 className="text-2xl font-bold text-primary">
-              <span className="text-accent">Fresh</span>Basket
+              <span className="text-accent">Orgo</span>Basket
             </h1>
           </div>
 
