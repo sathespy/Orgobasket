@@ -1,4 +1,4 @@
-import { ShoppingCart, Search, MapPin, User } from "lucide-react";
+import { ShoppingCart, Search, MapPin, User ,Clock} from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -27,7 +27,12 @@ export default function Header() {
             <MapPin size={16} />
             <span>Deliver to: Select Location</span>
           </div>
-          <span>Free Delivery on orders above ₹500</span>
+
+          {/* Delivery with icon */}
+          <div className="flex items-center gap-1">
+            <Clock size={16} />  {/* Icon before text */}
+            <span>Delivery in 10 min</span>
+          </div>
         </div>
       </div>
 

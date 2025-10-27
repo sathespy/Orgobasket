@@ -6,9 +6,9 @@ import lombok.*;
 
 @Getter
 @Setter
-@AllArgsConstructor
 @NoArgsConstructor
 @Entity
+@Data
 @Table(name = "users", indexes = {
     @Index(columnList = "email", name = "idx_users_email"),
     @Index(columnList = "phone", name = "idx_users_phone")
