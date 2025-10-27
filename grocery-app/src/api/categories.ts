@@ -1,4 +1,5 @@
-import axios from "axios";
+// api/categories.ts
+import axiosInstance from "@/Service/axiosInstance"; // make sure this exports your configured axios instance
 
 export interface Category {
   id: number;
@@ -8,29 +9,35 @@ export interface Category {
   link?: string;
 }
 
-// Full backend URL each time
-const API_URL = "http://localhost:8181/api/categories";
+const API_URL = "/api/categories"; // axiosInstance already has baseURL
 
-// Get all categories
-export const fetchCategories = async (): Promise<Category[]> => {
-  const response = await axios.get<Category[]>(API_URL);
-  return response.data;
-};
-
-// Create a category with FormData
+// Create a category
 export const createCategory = async (data: FormData): Promise<Category> => {
-  const response = await axios.post<Category>(API_URL, data);
+  const response = await axiosInstance.post(API_URL, data, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
   return response.data;
 };
 
-// Update a category with FormData
+// Fetch all categories
+export const fetchCategories = async (): Promise<Category[]> => {
+  const response = await axiosInstance.get(API_URL);
+  // Ensure we always return an array
+  if (Array.isArray(response.data)) return response.data;
+  if (response.data?.categories && Array.isArray(response.data.categories)) return response.data.categories;
+  return [];
+};
+
+// Update a category
 export const updateCategory = async (id: number, data: FormData): Promise<Category> => {
-  const response = await axios.put<Category>(`${API_URL}/${id}`, data);
+  const response = await axiosInstance.put(`${API_URL}/${id}`, data, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
   return response.data;
 };
 
 // Delete a category
 export const deleteCategory = async (id: number): Promise<boolean> => {
-  await axios.delete(`${API_URL}/${id}`);
+  await axiosInstance.delete(`${API_URL}/${id}`);
   return true;
 };
