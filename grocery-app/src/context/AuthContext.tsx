@@ -1,44 +1,132 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect } from "react";
 
-interface AuthContextType {
-  user: any; // You might want to define a more specific type for user
-  login: (userData: any) => void;
-  logout: () => void;
+interface Product {
+  id: number;
+  name: string;
+  price: number;
+  image: string;
+  category: string;
+  originalPrice?: number;
+  badge?: string;
+  quantity: number;
 }
 
-const AuthContext = createContext<AuthContextType | null>(null);
+interface AuthContextType {
+  user: any;
+  login: (userData: any) => void;
+  logout: () => void;
+  selectedCategory: string;
+  setSelectedCategory: React.Dispatch<React.SetStateAction<string>>;
+  cart: Product[];
+  addToCart: (product: Product) => void;
+  removeFromCart: (id: number) => void;
+  clearCart: () => void;
+  increaseQuantity: (id: number) => void;
+  decreaseQuantity: (id: number) => void;
+}
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState(null);
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-  // Optional: load from localStorage to persist login
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [user, setUser] = useState<any>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [cart, setCart] = useState<Product[]>([]);
+
+  // Load saved user & cart on mount
   useEffect(() => {
     const savedUser = localStorage.getItem("user");
+    const savedCart = localStorage.getItem("cart");
     if (savedUser) setUser(JSON.parse(savedUser));
+    if (savedCart) setCart(JSON.parse(savedCart));
   }, []);
 
+  // Save cart to localStorage whenever it changes
+  useEffect(() => {
+    localStorage.setItem("cart", JSON.stringify(cart));
+  }, [cart]);
+
+  // ✅ Login & Logout
   const login = (userData: any) => {
     setUser(userData);
     localStorage.setItem("user", JSON.stringify(userData));
   };
 
   const logout = () => {
-  setUser(null);
-  localStorage.removeItem("user");
-  window.location.href = "/"; // ✅ full reload ensures everything resets
-};
+    setUser(null);
+    localStorage.removeItem("user");
+    window.location.href = "/";
+  };
 
+  // ✅ Add to cart (with quantity handling)
+  const addToCart = (product: Product) => {
+    setCart((prevCart) => {
+      const existingProduct = prevCart.find((item) => item.id === product.id);
+
+      if (existingProduct) {
+        return prevCart.map((item) =>
+          item.id === product.id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      }
+      return [...prevCart, { ...product, quantity: 1 }];
+    });
+  };
+
+  // ✅ Remove specific product
+  const removeFromCart = (id: number) => {
+    setCart((prevCart) => prevCart.filter((item) => item.id !== id));
+  };
+
+  // ✅ Clear entire cart
+  const clearCart = () => setCart([]);
+
+  // ✅ Increase quantity of a specific product
+  const increaseQuantity = (id: number) => {
+    setCart((prevCart) =>
+      prevCart.map((item) =>
+        item.id === id ? { ...item, quantity: item.quantity + 1 } : item
+      )
+    );
+  };
+
+  // ✅ Decrease quantity (remove item if quantity = 1)
+  const decreaseQuantity = (id: number) => {
+    setCart((prevCart) =>
+      prevCart
+        .map((item) =>
+          item.id === id
+            ? { ...item, quantity: item.quantity - 1 }
+            : item
+        )
+        .filter((item) => item.quantity > 0) // remove when quantity becomes 0
+    );
+  };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        login,
+        logout,
+        selectedCategory,
+        setSelectedCategory,
+        cart,
+        addToCart,
+        removeFromCart,
+        clearCart,
+        increaseQuantity,
+        decreaseQuantity,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
-}
+};
 
-export const useAuth = () => {
+export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
-  if (context === null) {
+  if (!context) {
     throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
