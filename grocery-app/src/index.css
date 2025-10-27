@@ -119,19 +119,50 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
 }
-/* Hide scrollbar for all browsers */
-.hide-scrollbar {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
+
+/* Hide scrollbar for Chrome, Safari, Edge, and Opera */
+.hide-scrollbar::-webkit-scrollbar {
+  width: 0px;
+  height: 0px;
 }
 
-.hide-scrollbar::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
+/* Hide scrollbar for Firefox */
+.hide-scrollbar {
+  scrollbar-width: none;
+  /* Firefox */
+  -ms-overflow-style: none;
+  /* IE and Edge */
 }
+
+/* Hide scrollbar for all modern browsers */
+.hide-scrollbar {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable both-edges;
+}
+
+/* ✅ Hide scrollbar but allow scrolling (cross-browser safe) */
+html,
+body {
+  scrollbar-width: none;
+  /* Firefox */
+  -ms-overflow-style: none;
+  /* IE and Edge */
+  overflow-y: scroll;
+  /* Ensure layout doesn't jump */
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  /* Chrome, Safari, Edge */
+}
+
 
 /* Print styles for bills */
 @media print {
@@ -139,24 +170,24 @@
     margin: 0.5cm;
     size: A4;
   }
-  
+
   body {
     margin: 0;
     padding: 0;
   }
-  
+
   /* Hide everything except the bill dialog */
-  body > *:not([role="dialog"]) {
+  body>*:not([role="dialog"]) {
     display: none !important;
     visibility: hidden !important;
   }
-  
+
   /* Show dialog and its content */
   [role="dialog"],
   [role="dialog"] * {
     visibility: visible !important;
   }
-  
+
   /* Make dialog static and full width */
   [role="dialog"] {
     position: static !important;
@@ -170,12 +201,12 @@
     background: white !important;
     transform: none !important;
   }
-  
+
   /* Hide dialog overlay */
   [data-radix-dialog-overlay] {
     display: none !important;
   }
-  
+
   /* Hide buttons, print:hidden class, and no-print class elements */
   button,
   .print\\:hidden,
@@ -184,7 +215,7 @@
     display: none !important;
     visibility: hidden !important;
   }
-  
+
   /* Show bill content */
   #bill-content {
     display: block !important;
@@ -196,51 +227,51 @@
     color: #000 !important;
     background: white !important;
   }
-  
+
   /* Hide product images */
   .no-print,
   #bill-content img {
     display: none !important;
     visibility: hidden !important;
   }
-  
+
   /* Ensure text colors - make sure everything in bill-content is visible and black */
   #bill-content *:not(.no-print):not(img) {
     color: #000 !important;
     background: transparent !important;
   }
-  
+
   #bill-content .text-gray-600 {
     color: #666 !important;
   }
-  
+
   /* Ensure all text in bill-content is visible */
   #bill-content,
   #bill-content *:not(.no-print) {
     visibility: visible !important;
   }
-  
+
   /* Style borders for print */
   #bill-content .border-b,
   #bill-content .border-t {
     border-color: #000 !important;
   }
-  
+
   /* Style headings */
   #bill-content h1 {
     font-size: 1.5rem !important;
     font-weight: bold !important;
     color: #000 !important;
   }
-  
+
   #bill-content h3 {
     font-size: 1rem !important;
     font-weight: 600 !important;
     color: #000 !important;
   }
-  
+
   /* Prevent page breaks inside sections */
-  #bill-content > div {
+  #bill-content>div {
     page-break-inside: avoid;
   }
 }

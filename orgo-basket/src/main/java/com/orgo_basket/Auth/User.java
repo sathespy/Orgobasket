@@ -33,6 +33,6 @@ public class User {
     @Column(length = 1000)
     private String address;
 
-
     private Double walletBalance ;
+    
 }
