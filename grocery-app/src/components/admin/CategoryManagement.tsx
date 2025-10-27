@@ -1,31 +1,17 @@
-import { useState, useRef } from "react"
+import { useState, useRef, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Badge } from "@/components/ui/badge"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Plus, Edit, Trash2, Search, Upload, X } from "lucide-react"
-import { categories } from "@/components/products-data"
-
-interface Category {
-  id: number
-  name: string
-  image: string
-  link: string
-  description?: string
-}
+import { fetchCategories, createCategory, updateCategory, deleteCategory } from "@/api/categories"
+import { Category } from "@/api/categories"
 
 const CategoryManagement = () => {
-  const [categoriesList, setCategoriesList] = useState<Category[]>(
-    categories.map(cat => ({
-      ...cat,
-      description: `Fresh ${cat.name.toLowerCase()} delivered daily`
-    }))
-  )
+  const [categoriesList, setCategoriesList] = useState<Category[]>([])
   const [searchTerm, setSearchTerm] = useState("")
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [editingCategory, setEditingCategory] = useState<Category | null>(null)
@@ -38,6 +24,22 @@ const CategoryManagement = () => {
     description: ""
   })
 
+  // Fetch categories from API
+  useEffect(() => {
+  const loadCategories = async () => {
+    try {
+      const data = await fetchCategories(); // Axios call
+      setCategoriesList(data);
+    } catch (error: any) {
+      console.error("Failed to fetch categories:", error.message || error);
+      alert("Failed to fetch categories. Make sure the backend is running.");
+    }
+  };
+
+  loadCategories();
+}, []);
+
+
   const filteredCategories = categoriesList.filter(category =>
     category.name.toLowerCase().includes(searchTerm.toLowerCase())
   )
@@ -46,8 +48,6 @@ const CategoryManagement = () => {
     const file = event.target.files?.[0]
     if (file) {
       setIsUploading(true)
-      
-      // Create a preview URL for the uploaded file
       const reader = new FileReader()
       reader.onload = (e) => {
         const result = e.target?.result as string
@@ -62,31 +62,27 @@ const CategoryManagement = () => {
   const handleRemoveImage = () => {
     setUploadedImage(null)
     setFormData(prev => ({ ...prev, image: "" }))
-    if (fileInputRef.current) {
-      fileInputRef.current.value = ""
-    }
+    if (fileInputRef.current) fileInputRef.current.value = ""
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
-    if (editingCategory) {
-      // Update existing category
-      setCategoriesList(prev => prev.map(cat => 
-        cat.id === editingCategory.id 
-          ? { ...cat, ...formData, id: editingCategory.id }
-          : cat
-      ))
-    } else {
-      // Add new category
-      const newCategory: Category = {
-        ...formData,
-        id: Math.max(...categoriesList.map(c => c.id)) + 1
+
+    try {
+      if (editingCategory) {
+        const updated = await updateCategory(editingCategory.id, formData)
+        setCategoriesList(prev =>
+          prev.map(cat => (cat.id === editingCategory.id ? updated : cat))
+        )
+      } else {
+        const newCategory = await createCategory(formData)
+        setCategoriesList(prev => [...prev, newCategory])
       }
-      setCategoriesList(prev => [...prev, newCategory])
+      resetForm()
+    } catch (error: any) {
+      console.error("Failed to submit category:", error.message || error)
+      alert("Error: " + (error.message || "Something went wrong"))
     }
-    
-    resetForm()
   }
 
   const handleEdit = (category: Category) => {
@@ -96,30 +92,31 @@ const CategoryManagement = () => {
       image: category.image,
       description: category.description || ""
     })
-    setUploadedImage(category.image.startsWith('data:') ? category.image : null)
+    setUploadedImage(category.image.startsWith("data:") ? category.image : null)
     setIsDialogOpen(true)
   }
 
-  const handleDelete = (id: number) => {
-    setCategoriesList(prev => prev.filter(cat => cat.id !== id))
+  const handleDelete = async (id: number) => {
+    try {
+      await deleteCategory(id)
+      setCategoriesList(prev => prev.filter(cat => cat.id !== id))
+    } catch (error) {
+      console.error("Failed to delete category:", error)
+      alert("Failed to delete category")
+    }
   }
 
   const resetForm = () => {
-    setFormData({
-      name: "",
-      image: "",
-      description: ""
-    })
+    setFormData({ name: "", image: "", description: "" })
     setEditingCategory(null)
     setUploadedImage(null)
     setIsDialogOpen(false)
-    if (fileInputRef.current) {
-      fileInputRef.current.value = ""
-    }
+    if (fileInputRef.current) fileInputRef.current.value = ""
   }
 
   return (
     <div className="space-y-6">
+      {/* Header + Add Category Button */}
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Category Management</h1>
@@ -134,14 +131,11 @@ const CategoryManagement = () => {
           </DialogTrigger>
           <DialogContent className="sm:max-w-[425px]">
             <DialogHeader>
-              <DialogTitle>
-                {editingCategory ? "Edit Category" : "Add New Category"}
-              </DialogTitle>
+              <DialogTitle>{editingCategory ? "Edit Category" : "Add New Category"}</DialogTitle>
               <DialogDescription>
-                {editingCategory 
-                  ? "Update the category information below." 
-                  : "Fill in the details to create a new category."
-                }
+                {editingCategory
+                  ? "Update the category information below."
+                  : "Fill in the details to create a new category."}
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -150,65 +144,40 @@ const CategoryManagement = () => {
                 <Input
                   id="name"
                   value={formData.name}
-                  onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                  onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
                   placeholder="Enter category name"
                   required
                 />
               </div>
-              
+
               <div className="space-y-2">
                 <Label htmlFor="image">Category Image</Label>
-                
-                {/* File Upload Section */}
                 <div className="space-y-3">
                   <div className="flex items-center space-x-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => fileInputRef.current?.click()}
-                      disabled={isUploading}
-                    >
+                    <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
                       <Upload className="mr-2 h-4 w-4" />
                       {isUploading ? "Uploading..." : "Select Image"}
                     </Button>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/*"
-                      onChange={handleFileUpload}
-                      className="hidden"
-                    />
+                    <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
                     {uploadedImage && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={handleRemoveImage}
-                      >
+                      <Button type="button" variant="outline" size="sm" onClick={handleRemoveImage}>
                         <X className="h-4 w-4" />
                       </Button>
                     )}
                   </div>
-                  
-                  {/* Image Preview */}
                   {uploadedImage && (
                     <div className="border rounded-lg p-2">
-                      <img
-                        src={uploadedImage}
-                        alt="Category preview"
-                        className="w-full h-32 object-cover rounded"
-                      />
+                      <img src={uploadedImage} alt="Category preview" className="w-full h-32 object-cover rounded" />
                     </div>
                   )}
                 </div>
               </div>
+
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={resetForm}>
                   Cancel
                 </Button>
-                <Button type="submit">
-                  {editingCategory ? "Update" : "Create"} Category
-                </Button>
+                <Button type="submit">{editingCategory ? "Update" : "Create"} Category</Button>
               </DialogFooter>
             </form>
           </DialogContent>
@@ -223,12 +192,7 @@ const CategoryManagement = () => {
         <CardContent>
           <div className="relative">
             <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-            <Input
-              placeholder="Search categories..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
-            />
+            <Input placeholder="Search categories..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="pl-10" />
           </div>
         </CardContent>
       </Card>
@@ -237,9 +201,7 @@ const CategoryManagement = () => {
       <Card>
         <CardHeader>
           <CardTitle>Categories ({filteredCategories.length})</CardTitle>
-          <CardDescription>
-            Manage all product categories in your store
-          </CardDescription>
+          <CardDescription>Manage all product categories in your store</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
@@ -251,26 +213,20 @@ const CategoryManagement = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredCategories.map((category) => (
+              {filteredCategories.map(category => (
                 <TableRow key={category.id}>
                   <TableCell className="font-medium">{category.name}</TableCell>
                   <TableCell>
-                    <img 
-                      src={category.image} 
+                    <img
+                      src={category.image}
                       alt={category.name}
                       className="w-12 h-12 object-cover rounded"
-                      onError={(e) => {
-                        e.currentTarget.src = '/placeholder.jpg'
-                      }}
+                      onError={e => (e.currentTarget.src = "/placeholder.jpg")}
                     />
                   </TableCell>
                   <TableCell>
                     <div className="flex space-x-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleEdit(category)}
-                      >
+                      <Button variant="outline" size="sm" onClick={() => handleEdit(category)}>
                         <Edit className="h-4 w-4" />
                       </Button>
                       <AlertDialog>
@@ -283,16 +239,12 @@ const CategoryManagement = () => {
                           <AlertDialogHeader>
                             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                             <AlertDialogDescription>
-                              This action cannot be undone. This will permanently delete the category
-                              "{category.name}".
+                              This action cannot be undone. This will permanently delete the category "{category.name}".
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
                             <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction
-                              onClick={() => handleDelete(category.id)}
-                              className="bg-red-600 hover:bg-red-700"
-                            >
+                            <AlertDialogAction onClick={() => handleDelete(category.id)} className="bg-red-600 hover:bg-red-700">
                               Delete
                             </AlertDialogAction>
                           </AlertDialogFooter>

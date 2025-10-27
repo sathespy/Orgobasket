@@ -1,7 +1,6 @@
 package com.orgo_basket.Auth;
 
 import java.time.LocalDateTime;
-
 import java.util.Optional;
 import java.util.Random;
 
@@ -9,10 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.orgo_basket.Auth.dto.ApiResponse;
-import com.orgo_basket.Auth.dto.LoginRequest;
-import com.orgo_basket.Auth.dto.OtpVerifyRequest;
-import com.orgo_basket.Auth.dto.RegisterRequest;
+import com.orgo_basket.Auth.dto.*;
 
 @Service
 public class UserService {
@@ -22,6 +18,79 @@ public class UserService {
     @Autowired
     public UserService(UserRepository repo) { this.userRepository = repo; }
 
+    // ✅ Existing methods remain unchanged...
+
+    public ApiResponse getUserProfile(Long userId) {
+        Optional<User> opt = userRepository.findById(userId);
+        if (opt.isEmpty()) return new ApiResponse(false, "User not found", null);
+
+        User u = opt.get();
+        UserProfileResponse resp = new UserProfileResponse(
+            u.getId(),
+            u.getName(),
+            u.getEmail(),
+            u.getPhone(),
+            u.getDob(),
+            u.getAddress(),
+            u.getWalletBalance()
+        );
+
+        return new ApiResponse(true, "Profile fetched", resp);
+    }
+
+    public ApiResponse updateUserProfile(Long userId, UserProfileResponse updateReq) {
+        Optional<User> opt = userRepository.findById(userId);
+        if (opt.isEmpty()) return new ApiResponse(false, "User not found", null);
+
+        User u = opt.get();
+        u.setName(updateReq.getName());
+        u.setEmail(updateReq.getEmail());
+        u.setPhone(updateReq.getPhone());
+        u.setDob(updateReq.getDob());
+        u.setAddress(updateReq.getAddress());
+        userRepository.save(u);
+
+        return new ApiResponse(true, "Profile updated successfully", updateReq);
+    }
+
+    // ✅ Add wallet money
+    public ApiResponse addWalletBalance(Long userId, Double amount) {
+        Optional<User> opt = userRepository.findById(userId);
+        if (opt.isEmpty()) return new ApiResponse(false, "User not found", null);
+
+        User u = opt.get();
+        double updatedBalance = (u.getWalletBalance() == null ? 0.0 : u.getWalletBalance()) + amount;
+        u.setWalletBalance(updatedBalance);
+        userRepository.save(u);
+
+        return new ApiResponse(true, "Wallet balance updated", updatedBalance);
+    }
+
+    // ✅ Update address
+    public ApiResponse updateAddress(Long userId, String newAddress) {
+        Optional<User> opt = userRepository.findById(userId);
+        if (opt.isEmpty()) return new ApiResponse(false, "User not found", null);
+
+        User u = opt.get();
+        u.setAddress(newAddress);
+        userRepository.save(u);
+
+        return new ApiResponse(true, "Address updated successfully", newAddress);
+    }
+
+    // ✅ Delete address
+    public ApiResponse deleteAddress(Long userId) {
+        Optional<User> opt = userRepository.findById(userId);
+        if (opt.isEmpty()) return new ApiResponse(false, "User not found", null);
+
+        User u = opt.get();
+        u.setAddress(null);
+        userRepository.save(u);
+
+        return new ApiResponse(true, "Address deleted successfully", null);
+    }
+    
+    
     public ApiResponse register(RegisterRequest req) {
         // basic checks
         if (!req.getPassword().equals(req.getConfirmPassword())) {

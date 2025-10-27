@@ -23,9 +23,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = () => {
-    setUser(null);
-    localStorage.removeItem("user");
-  };
+  setUser(null);
+  localStorage.removeItem("user");
+  window.location.href = "/"; // ✅ full reload ensures everything resets
+};
+
 
   return (
     <AuthContext.Provider value={{ user, login, logout }}>

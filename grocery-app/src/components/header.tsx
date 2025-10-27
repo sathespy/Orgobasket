@@ -1,7 +1,7 @@
-import { ShoppingCart, Search, MapPin, User } from "lucide-react";
+import { ShoppingCart, Search, MapPin, User ,Clock} from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "../context/AuthContext";
 
 export default function Header() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -27,7 +27,12 @@ export default function Header() {
             <MapPin size={16} />
             <span>Deliver to: Select Location</span>
           </div>
-          <span>Delivery in 10 minutes</span>
+
+          {/* Delivery with icon */}
+          <div className="flex items-center gap-1">
+            <Clock size={16} />  {/* Icon before text */}
+            <span>Delivery in 10 min</span>
+          </div>
         </div>
       </div>
 
