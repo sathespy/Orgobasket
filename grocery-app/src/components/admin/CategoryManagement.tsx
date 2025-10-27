@@ -1,3 +1,4 @@
+// CategoryManagement.tsx
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogDescription
+  DialogDescription,
 } from "@/components/ui/dialog";
 import {
   AlertDialog,
@@ -21,12 +22,12 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger
+  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Plus, Edit, Trash2, Search, Upload, X } from "lucide-react";
-import { fetchCategories, createCategory, updateCategory, deleteCategory } from "@/api/categories";
-import { Category } from "@/api/categories";
+import { fetchCategories, createCategory, updateCategory, deleteCategory, Category } from "@/api/categories";
+import.meta.env.VITE_API_BASE_URL
 
 const CategoryManagement = () => {
   const [categoriesList, setCategoriesList] = useState<Category[]>([]);
@@ -36,38 +37,39 @@ const CategoryManagement = () => {
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [formData, setFormData] = useState({
-    name: "",
-    description: ""
-  });
+  const [formData, setFormData] = useState({ name: "", description: "" });
+ // Base URL for backend file viewing
+const BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
 
-  // Fetch categories on mount
+  // Load categories
+
   useEffect(() => {
     const loadCategories = async () => {
       try {
         const data = await fetchCategories();
-        setCategoriesList(data);
-      } catch (error: any) {
-        console.error("Failed to fetch categories:", error.message || error);
-        alert("Failed to fetch categories. Make sure the backend is running.");
+        setCategoriesList(Array.isArray(data) ? data : []);
+      } catch (error) {
+        console.error("Failed to fetch categories:", error);
+        alert("Failed to fetch categories.");
       }
     };
     loadCategories();
   }, []);
 
-  const filteredCategories = categoriesList.filter(category =>
+  // Filter categories by search
+  const filteredCategories = categoriesList.filter((category) =>
     category.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // Handle file selection & preview
+  // File upload preview
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       setIsUploading(true);
       const reader = new FileReader();
       reader.onload = (e) => {
-        const result = e.target?.result as string;
-        setUploadedImage(result); // preview
+        setUploadedImage(e.target?.result as string);
         setIsUploading(false);
       };
       reader.readAsDataURL(file);
@@ -79,28 +81,31 @@ const CategoryManagement = () => {
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  // Submit form with FormData
+  // Form submit (create/update)
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!formData.name.trim()) {
+      alert("Category name is required.");
+      return;
+    }
 
     try {
       const data = new FormData();
       data.append("name", formData.name);
       data.append("description", formData.description);
-
-      // Append file if selected
       if (fileInputRef.current?.files?.[0]) {
         data.append("file", fileInputRef.current.files[0]);
       }
 
       if (editingCategory) {
         const updated = await updateCategory(editingCategory.id, data);
-        setCategoriesList(prev =>
-          prev.map(cat => (cat.id === editingCategory.id ? updated : cat))
+        setCategoriesList((prev) =>
+          prev.map((cat) => (cat.id === editingCategory.id ? updated : cat))
         );
       } else {
         const newCategory = await createCategory(data);
-        setCategoriesList(prev => [...prev, newCategory]);
+        setCategoriesList((prev) => [...prev, newCategory]);
       }
 
       resetForm();
@@ -112,10 +117,7 @@ const CategoryManagement = () => {
 
   const handleEdit = (category: Category) => {
     setEditingCategory(category);
-    setFormData({
-      name: category.name,
-      description: category.description || ""
-    });
+    setFormData({ name: category.name, description: category.description || "" });
     setUploadedImage(category.image.startsWith("data:") ? category.image : null);
     setIsDialogOpen(true);
   };
@@ -123,7 +125,7 @@ const CategoryManagement = () => {
   const handleDelete = async (id: number) => {
     try {
       await deleteCategory(id);
-      setCategoriesList(prev => prev.filter(cat => cat.id !== id));
+      setCategoriesList((prev) => prev.filter((cat) => cat.id !== id));
     } catch (error) {
       console.error("Failed to delete category:", error);
       alert("Failed to delete category");
@@ -137,6 +139,37 @@ const CategoryManagement = () => {
     setIsDialogOpen(false);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
+
+ 
+const getViewUrl = (image: string) => {
+  if (!image) {
+    console.log("Image is empty, using placeholder");
+    return "/placeholder.jpg";
+  }
+
+  // If already a full URL or base64
+  if (image.startsWith("http") || image.startsWith("data:")) {
+    console.log("Image is full URL or base64:", image);
+    return image;
+  }
+
+  // Remove leading "/uploads/" if exists
+  const fileName = image.replace(/^\/?uploads\//, "").trim();
+
+  const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
+
+  const fullUrl = `${baseUrl}/file/download/${fileName}`;
+
+  console.log("Generated image URL:", fullUrl);  // <-- Log the actual URL here
+
+  return fullUrl;
+};
+
+
+
+
+
+
 
   return (
     <div className="space-y-6">
@@ -168,7 +201,7 @@ const CategoryManagement = () => {
                 <Input
                   id="name"
                   value={formData.name}
-                  onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
                   placeholder="Enter category name"
                   required
                 />
@@ -202,7 +235,11 @@ const CategoryManagement = () => {
                   </div>
                   {uploadedImage && (
                     <div className="border rounded-lg p-2">
-                      <img src={uploadedImage} alt="Category preview" className="w-full h-32 object-cover rounded" />
+                      <img
+                        src={uploadedImage}
+                        alt="Category preview"
+                        className="w-full h-32 object-cover rounded"
+                      />
                     </div>
                   )}
                 </div>
@@ -230,7 +267,7 @@ const CategoryManagement = () => {
             <Input
               placeholder="Search categories..."
               value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
+              onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10"
             />
           </div>
@@ -253,28 +290,18 @@ const CategoryManagement = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredCategories.map(category => (
+              {filteredCategories.map((category) => (
                 <TableRow key={category.id}>
                   <TableCell className="font-medium">{category.name}</TableCell>
-                 <TableCell>
-  {category.image ? (
-    <img
-      src={
-        category.image.startsWith("http")
-          ? category.image
-          : `http://localhost:8181/backend/file/view/${category.image.replace(/^\/uploads\//, "")}`
-      }
-      alt={category.name}
-      className="w-12 h-12 object-cover rounded"
-      onError={e => (e.currentTarget.src = "/placeholder.jpg")}
-    />
-  ) : (
-    <img
-      src="/placeholder.jpg"
-      alt="No Image"
-      className="w-12 h-12 object-cover rounded"
-    />
-  )}
+                  <TableCell>
+  <img
+    src={getViewUrl(category.image)}
+    alt={category.name}
+    className="w-12 h-12 object-cover rounded"
+    onError={(e) => {
+      e.currentTarget.src = "/placeholder.jpg"; // fallback if image fails
+    }}
+  />
 </TableCell>
 
 
@@ -293,12 +320,15 @@ const CategoryManagement = () => {
                           <AlertDialogHeader>
                             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                             <AlertDialogDescription>
-                              This action cannot be undone. This will permanently delete the category "{category.name}".
+                              This action cannot be undone. This will permanently delete the category "
+                              {category.name}".
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
                             <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => handleDelete(category.id)}>Delete</AlertDialogAction>
+                            <AlertDialogAction onClick={() => handleDelete(category.id)}>
+                              Delete
+                            </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
                       </AlertDialog>
@@ -306,6 +336,13 @@ const CategoryManagement = () => {
                   </TableCell>
                 </TableRow>
               ))}
+              {filteredCategories.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={3} className="text-center">
+                    No categories found.
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>
