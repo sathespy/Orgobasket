@@ -1,6 +1,7 @@
-import React, { useRef, useState, useEffect } from "react";
+import React from "react";
 import { useAuth } from "../context/AuthContext";
-import { Trash2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Trash2 } from "lucide-react"; // 🗑️ delete icon
+import { useNavigate } from "react-router-dom";
 
 const AddToCart: React.FC = () => {
   const {
@@ -11,50 +12,12 @@ const AddToCart: React.FC = () => {
     decreaseQuantity,
   } = useAuth();
 
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
-
-  // ✅ Scroll handler
-  const handleScroll = (direction: "left" | "right") => {
-    if (scrollRef.current) {
-      const scrollAmount = direction === "left" ? -300 : 300;
-      scrollRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
-    }
-  };
-
-  // ✅ Check scroll position
-  const checkScroll = () => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const { scrollLeft, scrollWidth, clientWidth } = el;
-    setCanScrollLeft(scrollLeft > 0);
-    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 1);
-  };
-
-  // ✅ Add listeners
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    checkScroll();
-    el.addEventListener("scroll", checkScroll);
-    window.addEventListener("resize", checkScroll);
-    return () => {
-      el.removeEventListener("scroll", checkScroll);
-      window.removeEventListener("resize", checkScroll);
-    };
-  }, []);
-
-  // ✅ Recheck when cart changes
-  useEffect(() => {
-    requestAnimationFrame(() => checkScroll());
-  }, [cart]);
-
+  const navigate = useNavigate();
   // 🧮 Derived values
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const discount = subtotal > 500 ? Math.round(subtotal * 0.1) : 0;
-  const coins = Math.floor(subtotal / 100);
+  const discount = subtotal > 500 ? Math.round(subtotal * 0.1) : 0; // 10% discount above ₹500
+  const coins = Math.floor(subtotal / 100); // 1 coin per ₹100 spent
   const total = subtotal - discount;
 
   // 🛒 Empty cart message
@@ -67,113 +30,68 @@ const AddToCart: React.FC = () => {
   }
 
   return (
-    <div className="p-4 md:p-8 space-y-8 relative">
-      {/* 🛍️ Title */}
-      <h2 className="text-2xl md:text-3xl font-bold text-gray-800 text-center">
-        Your Shopping Cart
-      </h2>
+    <div className="container mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-5 gap-8">
+      {/* 🛍️ Cart Items Section (80%) */}
+      <div className="lg:col-span-4 space-y-4 max-h-[80vh] overflow-y-auto hide-scrollbar">
+        <h2 className="text-3xl font-bold mb-4 text-gray-800">Your Shopping Cart</h2>
 
-      {/* 🛒 Scrollable Cart Section */}
-      <div className="relative">
-        {/* ⬅️ Left Scroll Button */}
-        {canScrollLeft && (
-          <button
-            onClick={() => handleScroll("left")}
-            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-md rounded-full p-2 hover:bg-gray-100 transition"
+        {cart.map((item) => (
+          <div
+            key={item.id}
+            className="flex items-center justify-between border rounded-xl shadow-sm bg-white p-4 hover:shadow-lg transition-all"
           >
-            <ChevronLeft className="w-5 h-5 text-gray-700" />
-          </button>
-        )}
-
-        {/* Cart Items */}
-        <div
-          ref={scrollRef}
-          className={`flex gap-6 overflow-x-auto hide-scrollbar pb-4 transition-all duration-300 ${
-            cart.length <= 2 ? "justify-center" : ""
-          }`}
-        >
-          {cart.map((item) => (
-            <div
-              key={item.id}
-              className="min-w-[260px] md:min-w-[300px] bg-white border rounded-2xl shadow-md hover:shadow-lg transition-all flex-shrink-0"
-            >
-              {/* 🖼️ Image */}
-              <div className="relative">
-                <img
-                  src={item.image}
-                  alt={item.name}
-                  className="w-full h-48 object-contain rounded-t-2xl"
-                />
-                {item.badge && (
-                  <span className="absolute top-2 left-2 bg-green-600 text-white text-xs px-2 py-1 rounded-md">
-                    {item.badge}
-                  </span>
-                )}
-              </div>
-
-              {/* 🧾 Details */}
-              <div className="p-4 space-y-2">
-                <h3 className="font-semibold text-gray-800 line-clamp-2">
-                  {item.name}
-                </h3>
-                <p className="text-sm text-gray-500 capitalize">
-                  {item.category}
-                </p>
-
-                <div className="flex items-center justify-between">
-                  <p className="text-lg font-semibold text-gray-900">
-                    ₹{item.price}
-                  </p>
-                  {item.originalPrice && (
-                    <span className="text-sm text-gray-400 line-through">
-                      ₹{item.originalPrice}
-                    </span>
-                  )}
-                </div>
-
-                {/* 🔢 Quantity Controls */}
-                <div className="flex items-center justify-center gap-3 mt-2">
-                  <button
-                    onClick={() => decreaseQuantity(item.id)}
-                    className="w-8 h-8 rounded-md border border-gray-300 hover:bg-gray-100 text-lg font-bold text-gray-700"
-                  >
-                    −
-                  </button>
-                  <span className="font-semibold text-lg">{item.quantity}</span>
-                  <button
-                    onClick={() => increaseQuantity(item.id)}
-                    className="w-8 h-8 rounded-md border border-gray-300 hover:bg-gray-100 text-lg font-bold text-gray-700"
-                  >
-                    +
-                  </button>
-                </div>
-
-                {/* 🗑️ Remove */}
-                <button
-                  onClick={() => removeFromCart(item.id)}
-                  className="flex items-center justify-center w-full mt-3 gap-1 text-red-600 hover:text-red-700 font-medium border border-red-200 py-2 rounded-lg hover:bg-red-50 transition"
-                >
-                  <Trash2 size={16} />
-                  Remove
-                </button>
+            {/* 🖼️ Product Info */}
+            <div className="flex items-center gap-4">
+              <img
+                src={item.image}
+                alt={item.name}
+                className="w-20 h-20 object-cover rounded-lg"
+              />
+              <div>
+                <h3 className="font-semibold text-lg text-gray-800">{item.name}</h3>
+                <p className="text-gray-500 text-sm capitalize">{item.category}</p>
+                <p className="text-gray-700 font-medium mt-1">₹{item.price}</p>
               </div>
             </div>
-          ))}
-        </div>
 
-        {/* ➡️ Right Scroll Button */}
-        {canScrollRight && (
-          <button
-            onClick={() => handleScroll("right")}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-md rounded-full p-2 hover:bg-gray-100 transition"
-          >
-            <ChevronRight className="w-5 h-5 text-gray-700" />
-          </button>
-        )}
+            {/* 🔢 Quantity Controls */}
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => decreaseQuantity(item.id)}
+                className="bg-gray-200 text-gray-800 px-3 py-1 rounded-md hover:bg-gray-300 transition"
+              >
+                -
+              </button>
+              <span className="text-lg font-semibold w-6 text-center">
+                {item.quantity}
+              </span>
+              <button
+                onClick={() => increaseQuantity(item.id)}
+                className="bg-gray-200 text-gray-800 px-3 py-1 rounded-md hover:bg-gray-300 transition"
+              >
+                +
+              </button>
+            </div>
+
+            {/* 💰 Item Total + Delete */}
+            <div className="flex items-center gap-3">
+              <p className="font-semibold text-gray-800 text-lg">
+                ₹{item.price * item.quantity}
+              </p>
+              <button
+                onClick={() => removeFromCart(item.id)}
+                className="text-red-600 hover:text-red-700"
+                title="Remove item"
+              >
+                <Trash2 className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+        ))}
       </div>
 
-      {/* 💰 Summary Section */}
-      <div className="bg-white border rounded-2xl shadow-md p-6 max-w-2xl mx-auto">
+      {/* 💰 Summary Section (20%) */}
+      <div className="lg:col-span-1 bg-white border rounded-xl shadow-md p-6 h-fit sticky top-24">
         <h3 className="text-xl font-semibold mb-4 text-gray-800 border-b pb-2">
           Order Summary
         </h3>
@@ -204,9 +122,9 @@ const AddToCart: React.FC = () => {
           </div>
         </div>
 
-        {/* 🟢 Buttons */}
+        {/* 🟢 Action Buttons */}
         <button
-          onClick={() => alert("Proceeding to payment...")}
+          onClick={() => navigate("/order")}
           className="mt-6 w-full bg-green-600 text-white py-3 rounded-lg font-medium hover:bg-green-700 transition"
         >
           Proceed to Payment

@@ -89,7 +89,7 @@ export default function CategoryIcons() {
   };
 
   return (
-    <div className="py-2 rounded-lg relative">
+    <div className="py-2 px-6 rounded-lg relative ">
       <div className="grid grid-cols-1 md:grid-cols-12 lg:grid-cols-12 items-center gap-4 mb-2 p-3 rounded-md">
         {/* Left section: Label + Dropdown */}
         <div className="md:col-span-3 lg:col-span-2 flex items-center gap-3 bg-primary text-primary-foreground p-2 rounded-md">

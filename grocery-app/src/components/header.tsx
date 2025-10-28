@@ -23,7 +23,7 @@ function haversineDistance(lat1, lon1, lat2, lon2) {
 
 export default function Header() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user ,cart} = useAuth();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [location, setLocation] = useState(() => {
@@ -162,7 +162,7 @@ export default function Header() {
   const handleCartClick = () => (!user ? navigate("/login") : navigate("/cart"));
 
   return (
-    <header className="sticky top-0 z-50 bg-white shadow-md border-b border-border">
+    <header className="sticky top-0 z-50 bg-white shadow-md ">
       {/* 🌿 Top Bar */}
       <div className="bg-primary text-primary-foreground py-2 px-4">
         <div className="container mx-auto flex justify-between items-center text-sm">
@@ -184,7 +184,7 @@ export default function Header() {
       </div>
 
       {/* 🏪 Main Header */}
-      <div className="container mx-auto px-4 py-4">
+      <div className="container mx-auto px-1 py-4">
         <div className="flex items-center justify-between gap-4">
           {/* Logo */}
           <div onClick={() => navigate("/")} className="cursor-pointer">
@@ -219,7 +219,7 @@ export default function Header() {
               <ShoppingCart size={24} />
               <span className="hidden sm:inline text-sm">Cart</span>
               <span className="absolute -top-2 -right-2 bg-accent text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                0
+                {cart.length}
               </span>
             </button>
           </div>
