@@ -1,4 +1,5 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import axiosInstance from "@/Service/axiosInstance" 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -10,93 +11,94 @@ import { Search, Edit, Trash2, UserPlus, User } from "lucide-react"
 
 interface AdminUser {
   id: number
-  name: string
-  email: string
-  password?: string
+  adminName: string
+  adminMail: string
+  adminPass?: string
 }
 
 const AdminUserManagement = () => {
-  const [adminUsers, setAdminUsers] = useState<AdminUser[]>([
-    {
-      id: 1,
-      name: "Admin User",
-      email: "admin@groceryapp.com"
-    },
-    {
-      id: 2,
-      name: "Manager",
-      email: "manager@groceryapp.com"
-    },
-    {
-      id: 3,
-      name: "Moderator",
-      email: "moderator@groceryapp.com"
-    },
-    {
-      id: 4,
-      name: "Support",
-      email: "support@groceryapp.com"
-    }
-  ])
-
+  const [adminUsers, setAdminUsers] = useState<AdminUser[]>([])
   const [searchTerm, setSearchTerm] = useState("")
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null)
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: ""
+    adminName: "",
+    adminMail: "",
+    adminPass: ""
   })
+  const [loading, setLoading] = useState(false)
 
-  const filteredUsers = adminUsers.filter(user => {
-    const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         user.email.toLowerCase().includes(searchTerm.toLowerCase())
-    return matchesSearch
-  })
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    
-    if (editingUser) {
-      setAdminUsers(prev => prev.map(user => 
-        user.id === editingUser.id 
-          ? { 
-              ...formData, 
-              id: editingUser.id
-            }
-          : user
-      ))
-    } else {
-      const newUser: AdminUser = {
-        ...formData,
-        id: Math.max(...adminUsers.map(u => u.id)) + 1
-      }
-      setAdminUsers(prev => [...prev, newUser])
+  // ✅ Fetch all admin users
+  const fetchAdmins = async () => {
+    try {
+      const response = await axiosInstance.get("/api/admin/getall")
+      console.log(response.data)
+      setAdminUsers(response.data)
+    } catch (error) {
+      console.error("Error fetching admins:", error)
     }
-    
-    resetForm()
   }
 
+  useEffect(() => {
+    fetchAdmins()
+  }, [])
+
+  // ✅ Create or Update Admin
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+    try {
+      if (editingUser) {
+        // Update existing admin (can be done by ID if backend supports PUT)
+        const updatedUser = { ...editingUser, ...formData }
+        await axiosInstance.post("/api/admin/save", updatedUser)
+      } else {
+        await axiosInstance.post("/api/admin/save", formData)
+      }
+
+      fetchAdmins()
+      resetForm()
+    } catch (error: any) {
+      console.error("Error saving admin:", error.response?.data || error)
+      alert(error.response?.data?.message || "Failed to save admin.")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // ✅ Edit Admin (prefill dialog)
   const handleEdit = (user: AdminUser) => {
     setEditingUser(user)
     setFormData({
-      name: user.name,
-      email: user.email,
-      password: ""
+      adminName: user.adminName,
+      adminMail: user.adminMail,
+      adminPass: ""
     })
     setIsDialogOpen(true)
   }
 
-  const handleDelete = (id: number) => {
-    setAdminUsers(prev => prev.filter(user => user.id !== id))
+  // ✅ Delete Admin
+  const handleDelete = async (id: number) => {
+    try {
+      await axiosInstance.delete(`/api/admin/delete/${id}`)
+      fetchAdmins()
+    } catch (error) {
+      console.error("Error deleting admin:", error)
+      alert("Failed to delete admin user.")
+    }
   }
 
+  // ✅ Filter Users
+  const filteredUsers = adminUsers.filter(user => {
+    const matchesSearch =
+      user.adminName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.adminMail.toLowerCase().includes(searchTerm.toLowerCase())
+    return matchesSearch
+  })
+
+  // ✅ Reset Dialog
   const resetForm = () => {
-    setFormData({
-      name: "",
-      email: "",
-      password: ""
-    })
+    setFormData({ adminName: "", adminMail: "", adminPass: "" })
     setEditingUser(null)
     setIsDialogOpen(false)
   }
@@ -119,58 +121,55 @@ const AdminUserManagement = () => {
           </DialogTrigger>
           <DialogContent className="sm:max-w-[500px] max-h-[80vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>
-                {editingUser ? "Edit Admin User" : "Add New Admin User"}
-              </DialogTitle>
+              <DialogTitle>{editingUser ? "Edit Admin User" : "Add New Admin User"}</DialogTitle>
               <DialogDescription>
-                {editingUser 
-                  ? "Update the admin user information below." 
-                  : "Fill in the details to create a new admin user."
-                }
+                {editingUser
+                  ? "Update the admin user information below."
+                  : "Fill in the details to create a new admin user."}
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="name">Name</Label>
+                <Label htmlFor="adminName">Name</Label>
                 <Input
-                  id="name"
-                  value={formData.name}
-                  onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                  id="adminName"
+                  value={formData.adminName}
+                  onChange={(e) => setFormData(prev => ({ ...prev, adminName: e.target.value }))}
                   placeholder="Enter name"
                   required
                 />
               </div>
-              
+
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="adminMail">Email</Label>
                 <Input
-                  id="email"
+                  id="adminMail"
                   type="email"
-                  value={formData.email}
-                  onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                  value={formData.adminMail}
+                  onChange={(e) => setFormData(prev => ({ ...prev, adminMail: e.target.value }))}
                   placeholder="admin@example.com"
                   required
                 />
               </div>
-              
+
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="adminPass">Password</Label>
                 <Input
-                  id="password"
+                  id="adminPass"
                   type="password"
-                  value={formData.password}
-                  onChange={(e) => setFormData(prev => ({ ...prev, password: e.target.value }))}
+                  value={formData.adminPass}
+                  onChange={(e) => setFormData(prev => ({ ...prev, adminPass: e.target.value }))}
                   placeholder="Enter password"
-                  required
+                  required={!editingUser}
                 />
               </div>
-              
+
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={resetForm}>
                   Cancel
                 </Button>
-                <Button type="submit">
-                  {editingUser ? "Update" : "Create"} User
+                <Button type="submit" disabled={loading}>
+                  {loading ? "Saving..." : editingUser ? "Update" : "Create"}
                 </Button>
               </DialogFooter>
             </form>
@@ -211,9 +210,7 @@ const AdminUserManagement = () => {
       <Card>
         <CardHeader>
           <CardTitle>Admin Users ({filteredUsers.length})</CardTitle>
-          <CardDescription>
-            Manage all admin users
-          </CardDescription>
+          <CardDescription>Manage all admin users</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
@@ -228,16 +225,12 @@ const AdminUserManagement = () => {
               {filteredUsers.map((user) => (
                 <TableRow key={user.id}>
                   <TableCell>
-                    <div className="font-medium">{user.name}</div>
+                    <div className="font-medium">{user.adminName}</div>
                   </TableCell>
-                  <TableCell>{user.email}</TableCell>
+                  <TableCell>{user.adminMail}</TableCell>
                   <TableCell>
                     <div className="flex space-x-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleEdit(user)}
-                      >
+                      <Button variant="outline" size="sm" onClick={() => handleEdit(user)}>
                         <Edit className="h-4 w-4" />
                       </Button>
                       <AlertDialog>
@@ -250,8 +243,8 @@ const AdminUserManagement = () => {
                           <AlertDialogHeader>
                             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                             <AlertDialogDescription>
-                              This action cannot be undone. This will permanently delete the admin user
-                              "{user.name}".
+                              This action cannot be undone. This will permanently delete admin{" "}
+                              "{user.adminName}".
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
