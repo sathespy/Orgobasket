@@ -15,6 +15,7 @@ import com.orgo_basket.admin.service.AdminService;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -49,6 +50,17 @@ public class adminController {
         adminRepository.deleteById(id);
     return ResponseEntity.ok("Admin deleted successfully");
     }
+
+    @PutMapping("/update/{id}")
+    public ResponseEntity<?> updateAdmin(@PathVariable Long id, @RequestBody Admin updatedAdmin) {
+        try {
+            Admin admin = adminService.updateAdmin(id, updatedAdmin);
+            return ResponseEntity.ok(admin);
+        } catch (RuntimeException e) {
+        return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
 
     
 

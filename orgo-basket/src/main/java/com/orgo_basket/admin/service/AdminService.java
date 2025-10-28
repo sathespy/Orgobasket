@@ -33,6 +33,29 @@ public class AdminService {
         return adminRepository.save(adminlog);
     }
 
+    public Admin updateAdmin(Long id, Admin updatedAdmin) {
+    
+        Admin existingAdmin = adminRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("❌ Admin not found with ID: " + id));
+
+        Admin sameEmailAdmin = adminRepository.findByAdminMail(updatedAdmin.getAdminMail());
+        if (sameEmailAdmin != null && !sameEmailAdmin.getId().equals(id)) {
+            throw new RuntimeException("❌ Email already in use: " + updatedAdmin.getAdminMail());
+        }
+
+    
+        existingAdmin.setAdminName(updatedAdmin.getAdminName());
+        existingAdmin.setAdminMail(updatedAdmin.getAdminMail());
+
+        if (updatedAdmin.getAdminPass() != null && !updatedAdmin.getAdminPass().isEmpty()) {
+            String encryptedPass = passwordEncoder.encode(updatedAdmin.getAdminPass());
+            existingAdmin.setAdminPassEnc(encryptedPass);
+        }
+
+        return adminRepository.save(existingAdmin);
+    }
+
+
 
     public List<Admin> getAll(){
         return adminRepository.findAll();
