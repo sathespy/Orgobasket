@@ -46,7 +46,7 @@ export default function Login() {
         <div className="flex items-center gap-3 mb-6">
           <div className="w-12 h-12 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-xl">AB</div>
           <div>
-            <h1 className="text-2xl font-semibold">AgroBasket</h1>
+            <h1 className="text-2xl font-semibold">OrgoBasket</h1>
             <p className="text-sm text-muted-foreground">Fresh produce, fast delivery</p>
           </div>
         </div>
