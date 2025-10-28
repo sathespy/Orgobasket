@@ -2,34 +2,34 @@ package com.orgo_basket.order.service;
 
 import com.orgo_basket.order.dto.OrderDTO;
 import com.orgo_basket.order.entity.OrderEntity;
+import com.orgo_basket.order.entity.OrderEntity.OrderStatus;
 import com.orgo_basket.order.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor  // Lombok generates constructor for final fields
+@RequiredArgsConstructor
 public class OrderService {
 
-    private final OrderRepository orderRepository;  // final + @RequiredArgsConstructor replaces @Autowired
+    private final OrderRepository orderRepository;
 
     // Create / Save
     public OrderDTO saveOrder(OrderDTO orderDTO) {
-        double totalAmount = 0.0;
-        if (orderDTO.getQuantity() != null && orderDTO.getPricePerItem() != null) {
-            totalAmount = orderDTO.getQuantity() * orderDTO.getPricePerItem();
-        }
-
         OrderEntity entity = new OrderEntity();
         entity.setProductId(orderDTO.getProductId());
+        entity.setOrderId(orderDTO.getOrderId());
         entity.setProductName(orderDTO.getProductName());
         entity.setQuantity(orderDTO.getQuantity());
-        entity.setQuantityUnit(orderDTO.getQuantityUnit());
         entity.setPricePerItem(orderDTO.getPricePerItem());
-        entity.setTotalAmount(totalAmount);
-        entity.setDiscount(orderDTO.getDiscount());
+        entity.setTotalAmount(orderDTO.getQuantity() * orderDTO.getPricePerItem());
+        entity.setStatus(orderDTO.getStatus() != null ? orderDTO.getStatus() : OrderStatus.PENDING);
+
+        entity.setOrderDate(orderDTO.getOrderDate() != null ? orderDTO.getOrderDate() : new Date());
+        entity.setDeliveryDate(orderDTO.getDeliveryDate());
 
         OrderEntity savedEntity = orderRepository.save(entity);
         return mapToDTO(savedEntity);
@@ -56,12 +56,14 @@ public class OrderService {
                 .orElseThrow(() -> new RuntimeException("Order not found with id " + id));
 
         existing.setProductId(orderDTO.getProductId());
+        existing.setOrderId(orderDTO.getOrderId());
         existing.setProductName(orderDTO.getProductName());
         existing.setQuantity(orderDTO.getQuantity());
-        existing.setQuantityUnit(orderDTO.getQuantityUnit());
         existing.setPricePerItem(orderDTO.getPricePerItem());
         existing.setTotalAmount(orderDTO.getQuantity() * orderDTO.getPricePerItem());
-        existing.setDiscount(orderDTO.getDiscount());
+        existing.setStatus(orderDTO.getStatus() != null ? orderDTO.getStatus() : existing.getStatus());
+        existing.setOrderDate(orderDTO.getOrderDate() != null ? orderDTO.getOrderDate() : existing.getOrderDate());
+        existing.setDeliveryDate(orderDTO.getDeliveryDate());
 
         return mapToDTO(orderRepository.save(existing));
     }
@@ -76,15 +78,17 @@ public class OrderService {
 
     // Helper: map Entity → DTO
     private OrderDTO mapToDTO(OrderEntity entity) {
-        return new OrderDTO(
-                entity.getId(),
-                entity.getProductId(),
-                entity.getProductName(),
-                entity.getQuantity(),
-                entity.getQuantityUnit(),
-                entity.getPricePerItem(),
-                entity.getTotalAmount(),
-                entity.getDiscount()
-        );
-    }
+        OrderDTO dto = new OrderDTO();
+        dto.setId(entity.getId());
+        dto.setProductId(entity.getProductId());
+        dto.setOrderId(entity.getOrderId());
+        dto.setProductName(entity.getProductName());
+        dto.setQuantity(entity.getQuantity());
+        dto.setPricePerItem(entity.getPricePerItem());
+        dto.setTotalAmount(entity.getTotalAmount());
+        dto.setStatus(entity.getStatus());
+        dto.setOrderDate(entity.getOrderDate());
+        dto.setDeliveryDate(entity.getDeliveryDate());
+        return dto;
+    } 
 }

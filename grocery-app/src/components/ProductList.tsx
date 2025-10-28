@@ -42,7 +42,7 @@ const ProductList: React.FC = () => {
             <Header />
             <CategoryIcons />
 
-            <div className="container mx-auto px-4 py-8">
+            <div className="container mx-auto px-4 py-8 boedwe ">
                 <h2 className="text-3xl font-bold mb-6 text-gray-800">
                     {categoryName !== "all"
                         ? `${categoryName.toUpperCase()}`
