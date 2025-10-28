@@ -37,7 +37,10 @@ public class OrderController {
     public OrderDTO updateOrder(@PathVariable("id") Long id, @RequestBody OrderDTO orderDTO) {
         return orderService.updateOrder(id, orderDTO);
     }
-
+    @GetMapping("/user/{userId}")
+    public List<OrderDTO> getOrdersByUserId(@PathVariable Long userId) {
+        return orderService.getOrdersByUserId(userId);
+    }
 
     // Delete
     @DeleteMapping("/{id}")

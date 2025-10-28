@@ -49,6 +49,14 @@ public class OrderService {
                 .map(this::mapToDTO)
                 .orElseThrow(() -> new RuntimeException("Order not found with id " + id));
     }
+ // 🟢 Get all orders for a specific user
+    public List<OrderDTO> getOrdersByUserId(Long userId) {
+        return orderRepository.findByUserId(userId)
+                .stream()
+                .map(this::mapToDTO)
+                .collect(Collectors.toList());
+    }
+
 
     // Update
     public OrderDTO updateOrder(Long id, OrderDTO orderDTO) {

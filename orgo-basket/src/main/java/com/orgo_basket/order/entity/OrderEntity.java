@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import java.util.*;
 
+import com.orgo_basket.Auth.User;
+
 @Entity
 @Table(name = "orders")
 @Data
@@ -47,6 +49,12 @@ public class OrderEntity {
     @Column(name = "total_amount")
     private Double totalAmount;
     
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @Column(name = "invoice_number")
+    private String invoiceNumber;
     
     public enum OrderStatus {
         PENDING,

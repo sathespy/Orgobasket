@@ -38,6 +38,8 @@ public class UserService {
         return new ApiResponse(true, "Profile fetched", resp);
     }
 
+    
+    
     public ApiResponse updateUserProfile(Long userId, UserProfileResponse updateReq) {
         Optional<User> opt = userRepository.findById(userId);
         if (opt.isEmpty()) return new ApiResponse(false, "User not found", null);
