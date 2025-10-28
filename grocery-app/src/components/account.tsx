@@ -1,256 +1,246 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom"; // ✅ Add navigation hook
+import axiosInstance from "@/Service/axiosInstance";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { useAuth } from "@/context/AuthContext";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Loader2, Wallet, ShoppingBag, Heart, MapPin, FileText, LogOut, ArrowLeft } from "lucide-react";
+
+interface UserData {
+  success: boolean;
+  user: {
+    id: number;
+    name: string;
+    email: string;
+    phone: string;
+    address: string;
+    walletBalance: number;
+  };
+  walletBalance: number;
+  orders: any[];
+  wishlist: any[];
+  addresses: any[];
+  invoices: any[];
+}
 
 export default function AccountPage() {
-  const navigate = useNavigate();
-  const { user, logout } = useAuth(); // ✅ Get current user and logout method
-  const userId = user?.id;
-
+  const [data, setData] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [userData, setUserData] = useState({});
-  const [wallet, setWallet] = useState({});
-  const [orders, setOrders] = useState([]);
-  const [wishlist, setWishlist] = useState([]);
-  const [subscription, setSubscription] = useState(null);
-  const [invoices, setInvoices] = useState([]);
-  const [addresses, setAddresses] = useState([]);
+  const navigate = useNavigate(); // ✅ navigation
 
-  // ✅ Fetch all user data dynamically
-  const fetchData = async () => {
-    if (!userId) return;
+  // ✅ Safely get userId from localStorage
+  const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+  const userId = storedUser?.id;
 
-    setLoading(true);
-    try {
-      const endpoints = [
-        { key: "profile", url: `/api/auth/profile/${userId}`, setter: setUserData },
-        { key: "wallet", url: `/api/wallet/${userId}`, setter: setWallet },
-        { key: "orders", url: `/api/orders/${userId}`, setter: setOrders },
-        { key: "wishlist", url: `/api/wishlist/${userId}`, setter: setWishlist },
-        { key: "subscription", url: `/api/subscription/${userId}`, setter: setSubscription },
-        { key: "addresses", url: `/api/addresses/${userId}`, setter: setAddresses },
-        { key: "invoices", url: `/api/invoices/${userId}`, setter: setInvoices },
-      ];
-
-      for (const { url, setter } of endpoints) {
-        const res = await fetch(`http://localhost:8181${url}`);
-        const data = await res.json();
-        setter(data.success ? data.data : data); // Flexible backend support
-      }
-    } catch (err) {
-      console.error("Error fetching user data:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // ✅ Re-fetch whenever user changes
   useEffect(() => {
-    if (userId) fetchData();
+    if (!userId) {
+      console.warn("⚠️ No userId found in localStorage. Please log in again.");
+      setLoading(false);
+      return;
+    }
+
+    axiosInstance
+      .get(`/api/auth/userdata/${userId}`)
+      .then((res) => setData(res.data))
+      .catch((err) => console.error("Failed to fetch user data", err))
+      .finally(() => setLoading(false));
   }, [userId]);
 
-  // ✅ Profile Update
-  const handleEditProfile = async () => {
-    const updatedName = prompt("Enter new name:", userData.name || "");
-    if (!updatedName || !userId) return;
-
-    try {
-      const res = await fetch(`http://localhost:8181/api/auth/profile/${userId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...userData, name: updatedName }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setUserData(data.data);
-        alert("Profile updated successfully!");
-      }
-    } catch (err) {
-      console.error("Error updating profile:", err);
-    }
-  };
-
-  // ✅ Add Address
-  const handleAddAddress = async () => {
-    const type = prompt("Address type (Home/Office):");
-    const details = prompt("Enter address details:");
-    if (!type || !details || !userId) return;
-
-    try {
-      const res = await fetch(`http://localhost:8181/api/addresses/${userId}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, details }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setAddresses((prev) => [...prev, data.data]);
-        alert("Address added successfully!");
-      }
-    } catch (err) {
-      console.error("Error adding address:", err);
-    }
-  };
-
-  // ✅ Delete Address
-  const handleDeleteAddress = async (id: number) => {
-    if (!window.confirm("Delete this address?")) return;
-
-    try {
-      const res = await fetch(`http://localhost:8181/api/addresses/${id}`, {
-        method: "DELETE",
-      });
-      const data = await res.json();
-      if (data.success) {
-        setAddresses((prev) => prev.filter((addr) => addr.id !== id));
-      }
-    } catch (err) {
-      console.error("Error deleting address:", err);
-    }
-  };
-
-  // ✅ Logout
   const handleLogout = () => {
-    logout();
-    navigate("/"); // redirect to homepage
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+    navigate("/login"); // redirect to login
   };
 
-  if (loading) return <p className="text-center mt-10">Loading your account...</p>;
-  if (!userId) return <p className="text-center mt-10">Please log in to view your account.</p>;
+  const handleGoHome = () => {
+    navigate("/"); // redirect to home
+  };
+
+  if (loading)
+    return (
+      <div className="flex items-center justify-center h-screen bg-gradient-to-b from-green-50 to-white">
+        <Loader2 className="animate-spin text-green-600 w-10 h-10" />
+      </div>
+    );
+
+  if (!data || !data.success)
+    return (
+      <div className="flex items-center justify-center h-screen text-gray-600">
+        Failed to load user data. Please log in again.
+      </div>
+    );
+
+  const { user, orders, wishlist, addresses, invoices, walletBalance } = data;
 
   return (
-    <div className="container mx-auto p-6">
-      {/* Profile Section */}
-      <Card className="mb-6 shadow-md">
-        <CardContent className="flex items-center gap-4 p-6">
-          <Avatar className="h-16 w-16">
-            <AvatarImage src={userData.profileImage || ""} />
-            <AvatarFallback>{userData.name?.charAt(0) || "U"}</AvatarFallback>
-          </Avatar>
-          <div>
-            <h2 className="text-xl font-semibold">{userData.name}</h2>
-            <p className="text-gray-500">{userData.email}</p>
-            <p className="text-gray-500">{userData.phone}</p>
-          </div>
-          <div className="ml-auto flex gap-3">
-            <Button onClick={handleEditProfile}>Edit Profile</Button>
-            <Button variant="destructive" onClick={handleLogout}>
-              Logout
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+    <div className="min-h-screen bg-gradient-to-b from-green-50 to-white p-6 md:p-10">
+      {/* ✅ Header Section */}
+      <div className="max-w-6xl mx-auto mb-8">
+        <div className="flex justify-between items-center mb-4">
+          <Button
+            onClick={handleGoHome}
+            variant="outline"
+            className="flex items-center gap-2 text-green-700 border-green-300 hover:bg-green-100"
+          >
+            <ArrowLeft className="w-4 h-4" /> Back to Home
+          </Button>
 
-      {/* Tabs */}
-      <Tabs defaultValue="wallet" className="w-full">
-        <TabsList className="flex flex-wrap justify-start gap-2">
-          <TabsTrigger value="wallet">Wallet</TabsTrigger>
-          <TabsTrigger value="orders">Orders</TabsTrigger>
-          <TabsTrigger value="wishlist">Wishlist</TabsTrigger>
-          <TabsTrigger value="subscription">Subscription</TabsTrigger>
-          <TabsTrigger value="addresses">Addresses</TabsTrigger>
-          <TabsTrigger value="invoices">Invoices</TabsTrigger>
-        </TabsList>
+          <Button
+            onClick={handleLogout}
+            variant="destructive"
+            className="flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white"
+          >
+            <LogOut className="w-4 h-4" /> Logout
+          </Button>
+        </div>
 
-        {/* Wallet */}
-        <TabsContent value="wallet">
-          <Card className="mt-4 p-6 shadow-md">
-            <h3 className="text-lg font-semibold mb-2">Wallet Balance</h3>
-            <p className="text-2xl font-bold">₹{wallet.balance || 0}</p>
-          </Card>
-        </TabsContent>
+        <Card className="shadow-lg border-green-200">
+          <CardContent className="flex flex-col md:flex-row justify-between items-center p-6">
+            <div className="flex items-center space-x-4">
+              <Avatar className="h-20 w-20 border-4 border-green-400">
+                <AvatarImage src={`https://api.dicebear.com/8.x/initials/svg?seed=${user.name}`} />
+                <AvatarFallback>{user.name?.charAt(0)}</AvatarFallback>
+              </Avatar>
+              <div>
+                <h2 className="text-2xl font-semibold text-green-800">{user.name}</h2>
+                <p className="text-gray-500">{user.email || storedUser.emailOrPhone}</p>
+                <p className="text-gray-600">{user.phone || storedUser.emailOrPhone}</p>
+              </div>
+            </div>
+            <div className="flex items-center bg-green-100 px-6 py-3 rounded-xl mt-4 md:mt-0">
+              <Wallet className="text-green-600 mr-2" />
+              <p className="text-green-800 font-semibold text-lg">
+                ₹ {walletBalance?.toFixed(2)}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
-        {/* Orders */}
-        <TabsContent value="orders">
-          <div className="grid gap-4 mt-4">
-            {orders.length ? (
-              orders.map((order) => (
-                <Card key={order.id} className="p-4 shadow">
-                  <p><strong>Order ID:</strong> {order.id}</p>
-                  <p><strong>Status:</strong> {order.status}</p>
-                  <p><strong>Total:</strong> ₹{order.total}</p>
-                </Card>
-              ))
+      {/* ✅ Tabs Section */}
+      <div className="max-w-6xl mx-auto">
+        <Tabs defaultValue="orders" className="w-full">
+          <TabsList className="grid grid-cols-2 md:grid-cols-5 gap-2 bg-green-100 p-2 rounded-lg mb-6">
+            <TabsTrigger value="orders" className="data-[state=active]:bg-green-500 data-[state=active]:text-white">
+              <ShoppingBag className="w-4 h-4 mr-2" /> Orders
+            </TabsTrigger>
+            <TabsTrigger value="wishlist" className="data-[state=active]:bg-green-500 data-[state=active]:text-white">
+              <Heart className="w-4 h-4 mr-2" /> Wishlist
+            </TabsTrigger>
+            <TabsTrigger value="address" className="data-[state=active]:bg-green-500 data-[state=active]:text-white">
+              <MapPin className="w-4 h-4 mr-2" /> Addresses
+            </TabsTrigger>
+            <TabsTrigger value="invoice" className="data-[state=active]:bg-green-500 data-[state=active]:text-white">
+              <FileText className="w-4 h-4 mr-2" /> Invoices
+            </TabsTrigger>
+            <TabsTrigger value="profile" className="data-[state=active]:bg-green-500 data-[state=active]:text-white">
+              Profile
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Orders Tab */}
+          <TabsContent value="orders">
+            {orders.length === 0 ? (
+              <p className="text-center text-gray-500">No orders found.</p>
             ) : (
-              <p>No orders found.</p>
+              <div className="grid md:grid-cols-2 gap-4">
+                {orders.map((order: any, idx: number) => (
+                  <Card key={idx} className="border-green-200 shadow-sm hover:shadow-md transition">
+                    <CardHeader>
+                      <CardTitle className="text-green-700">{order.productName}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="text-gray-700">
+                      <p>Order ID: {order.orderId}</p>
+                      <p>Quantity: {order.quantity}</p>
+                      <p>Total: ₹{order.totalAmount}</p>
+                      <p>Status: {order.status}</p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
             )}
-          </div>
-        </TabsContent>
+          </TabsContent>
 
-        {/* Wishlist */}
-        <TabsContent value="wishlist">
-          <div className="grid gap-4 mt-4">
-            {wishlist.length ? (
-              wishlist.map((item) => (
-                <Card key={item.id} className="p-4 shadow">
-                  <p>{item.productName}</p>
-                </Card>
-              ))
+          {/* Wishlist Tab */}
+          <TabsContent value="wishlist">
+            {wishlist.length === 0 ? (
+              <p className="text-center text-gray-500">Your wishlist is empty.</p>
             ) : (
-              <p>No items in wishlist.</p>
+              <div className="grid md:grid-cols-2 gap-4">
+                {wishlist.map((item: any, idx: number) => (
+                  <Card key={idx} className="border-green-200">
+                    <CardHeader>
+                      <CardTitle className="text-green-700">{item.productName}</CardTitle>
+                    </CardHeader>
+                  </Card>
+                ))}
+              </div>
             )}
-          </div>
-        </TabsContent>
+          </TabsContent>
 
-        {/* Subscription */}
-        <TabsContent value="subscription">
-          <Card className="mt-4 p-6 shadow-md">
-            {subscription ? (
-              <>
-                <p><strong>Plan:</strong> {subscription.plan}</p>
-                <p><strong>Status:</strong> {subscription.status}</p>
-              </>
+          {/* Address Tab */}
+          <TabsContent value="address">
+            {addresses.length === 0 ? (
+              <p className="text-center text-gray-500">No addresses saved.</p>
             ) : (
-              <p>No active subscription.</p>
+              <div className="grid md:grid-cols-2 gap-4">
+                {addresses.map((addr: any, idx: number) => (
+                  <Card key={idx} className="border-green-200">
+                    <CardContent className="p-4 text-gray-700">
+                      <p>{addr.addressLine}</p>
+                      <p className="text-sm text-gray-500 mt-1">
+                        {addr.addressline},{addr.city}, {addr.state} - {addr.pincode}
+                      </p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
             )}
-          </Card>
-        </TabsContent>
+          </TabsContent>
 
-        {/* Addresses */}
-        <TabsContent value="addresses">
-          <div className="flex justify-between items-center mt-4">
-            <h3 className="text-lg font-semibold">Your Addresses</h3>
-            <Button onClick={handleAddAddress}>Add Address</Button>
-          </div>
-          <div className="grid gap-4 mt-4">
-            {addresses.length ? (
-              addresses.map((addr) => (
-                <Card key={addr.id} className="p-4 shadow flex justify-between">
-                  <div>
-                    <p className="font-semibold">{addr.type}</p>
-                    <p>{addr.details}</p>
-                  </div>
-                  <Button variant="destructive" onClick={() => handleDeleteAddress(addr.id)}>
-                    Delete
-                  </Button>
-                </Card>
-              ))
+          {/* Invoice Tab */}
+          <TabsContent value="invoice">
+            {invoices.length === 0 ? (
+              <p className="text-center text-gray-500">No invoices available.</p>
             ) : (
-              <p>No addresses saved.</p>
+              <div className="grid md:grid-cols-2 gap-4">
+                {invoices.map((invoice: any, idx: number) => (
+                  <Card key={idx} className="border-green-200">
+                    <CardHeader>
+                      <CardTitle className="text-green-700">
+                        Invoice #{invoice.id}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="text-gray-700">
+                      <p>Amount: ₹{invoice.amount}</p>
+                      <p>Date: {invoice.date}</p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
             )}
-          </div>
-        </TabsContent>
+          </TabsContent>
 
-        {/* Invoices */}
-        <TabsContent value="invoices">
-          <div className="grid gap-4 mt-4">
-            {invoices.length ? (
-              invoices.map((inv) => (
-                <Card key={inv.id} className="p-4 shadow">
-                  <p><strong>Invoice ID:</strong> {inv.id}</p>
-                  <p><strong>Amount:</strong> ₹{inv.amount}</p>
-                </Card>
-              ))
-            ) : (
-              <p>No invoices found.</p>
-            )}
-          </div>
-        </TabsContent>
-      </Tabs>
+          {/* Profile Tab */}
+          <TabsContent value="profile">
+  <Card className="border-green-200">
+    <CardContent className="p-6">
+      <p><strong>Name:</strong> {user.name}</p>
+      <p><strong>Email:</strong> {user.email || storedUser.emailOrPhone}</p>
+      <p><strong>Phone:</strong> {user.phone || storedUser.emailOrPhone}</p>
+      <p><strong>Addresses:</strong></p>
+      {addresses.map((addr: any, idx: number) => (
+        <p key={idx}>
+          {addr.addressLine}, {addr.city}, {addr.state} - {addr.pincode}
+        </p>
+      ))}
+    </CardContent>
+  </Card>
+</TabsContent>
+
+       </Tabs>
+      </div>
     </div>
   );
 }
