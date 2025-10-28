@@ -101,13 +101,13 @@ const AdminLogin = ({ onLogin }: AdminLoginProps) => {
               </Button>
             </form>
 
-            <div className="mt-6 p-4 bg-gray-50 rounded-md">
+            {/* <div className="mt-6 p-4 bg-gray-50 rounded-md">
               <p className="text-xs text-gray-600 text-center">
                 <strong>Demo Credentials:</strong><br />
                 Username: saurabh<br />
                 Password: saurabh123
               </p>
-            </div>
+            </div> */}
           </CardContent>
         </Card>
       </div>

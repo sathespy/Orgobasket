@@ -1,52 +1,199 @@
-import { ShoppingCart, Search, MapPin, User ,Clock} from "lucide-react";
-import { useState } from "react";
+import { ShoppingCart, Search, MapPin, User, Clock, X } from "lucide-react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
+
+// 🏠 Base store location (Panvel)
+const BASE_LOCATION = { lat: 18.968322, lon: 73.131884 };
+
+// 📏 Utility: Haversine distance (in km)
+function haversineDistance(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) ** 2;
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
 
 export default function Header() {
-  const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user ,cart} = useAuth();
 
-  const handleAccountClick = () => {
-    if (!user) navigate("/login");
-    else navigate("/account");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [location, setLocation] = useState(() => {
+    try {
+      const saved = localStorage.getItem("deliveryLocation");
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const [showModal, setShowModal] = useState(false);
+  const [showMapModal, setShowMapModal] = useState(false);
+  const [geoLoading, setGeoLoading] = useState(false);
+  const [showSweetMessage, setShowSweetMessage] = useState(false);
+  const [marker, setMarker] = useState(BASE_LOCATION);
+  const modalRef = useRef(null);
+
+  // 🧠 Load Google Maps
+  const { isLoaded } = useLoadScript({
+    googleMapsApiKey: "YOUR_GOOGLE_MAPS_API_KEY", // 🔑 Replace with your real key
+  });
+
+  // 🧠 Close modal on Escape
+  useEffect(() => {
+    const handleKey = (e) =>
+      e.key === "Escape" && (setShowModal(false), setShowMapModal(false));
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, []);
+
+  // 🖱️ Close modal when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (modalRef.current && !modalRef.current.contains(e.target)) {
+        setShowModal(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [showModal]);
+
+  // 📦 Save location
+  const saveLocation = (loc) => {
+    setLocation(loc);
+    localStorage.setItem("deliveryLocation", JSON.stringify(loc));
+    setShowModal(false);
+    setShowMapModal(false);
   };
 
-  const handleCartClick = () => {
-    if (!user) navigate("/login");
-    else navigate("/cart");
+  // 🧹 Clear location
+  const clearLocation = () => {
+    setLocation(null);
+    localStorage.removeItem("deliveryLocation");
   };
+
+  // 📍 Use current location
+  const handleUseCurrentLocation = async () => {
+    if (!navigator.geolocation) {
+      alert("Geolocation not supported by your browser.");
+      return;
+    }
+    setGeoLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        const distance = haversineDistance(BASE_LOCATION.lat, BASE_LOCATION.lon, latitude, longitude);
+
+        if (distance > 10) {
+          setGeoLoading(false);
+          setShowSweetMessage(true);
+          setTimeout(() => setShowSweetMessage(false), 6000);
+          return;
+        }
+
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`
+          );
+          const data = await res.json();
+          const name =
+            data?.address?.suburb ||
+            data?.address?.neighbourhood ||
+            data?.address?.village ||
+            data?.address?.town ||
+            data?.address?.city ||
+            data?.display_name ||
+            "Your Location";
+          saveLocation({ label: name, coords: { lat: latitude, lon: longitude } });
+        } catch (err) {
+          alert("Unable to fetch address. Please try again.");
+        } finally {
+          setGeoLoading(false);
+        }
+      },
+      (err) => {
+        setGeoLoading(false);
+        alert("Unable to access location: " + err.message);
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
+  // 🗺️ Handle pin select on map
+  const handleMapClick = useCallback(async (e) => {
+    const lat = e.latLng.lat();
+    const lon = e.latLng.lng();
+    setMarker({ lat, lon });
+  }, []);
+
+  const handleConfirmMapSelection = async () => {
+    const distance = haversineDistance(BASE_LOCATION.lat, BASE_LOCATION.lon, marker.lat, marker.lon);
+    if (distance > 10) {
+      setShowSweetMessage(true);
+      setTimeout(() => setShowSweetMessage(false), 6000);
+      return;
+    }
+
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?lat=${marker.lat}&lon=${marker.lon}&format=json`
+    );
+    const data = await res.json();
+    const name =
+      data?.address?.suburb ||
+      data?.address?.neighbourhood ||
+      data?.address?.village ||
+      data?.address?.town ||
+      data?.address?.city ||
+      data?.display_name ||
+      "Selected Location";
+
+    saveLocation({ label: name, coords: { lat: marker.lat, lon: marker.lon } });
+  };
+
+  const handleAccountClick = () => (!user ? navigate("/login") : navigate("/account"));
+  const handleCartClick = () => (!user ? navigate("/login") : navigate("/cart"));
 
   return (
-    <header className="sticky top-0 z-50 bg-white shadow-md border-b border-border">
-      {/* Top Bar */}
+    <header className="sticky top-0 z-50 bg-white shadow-md ">
+      {/* 🌿 Top Bar */}
       <div className="bg-primary text-primary-foreground py-2 px-4">
         <div className="container mx-auto flex justify-between items-center text-sm">
-          <div className="flex items-center gap-2">
+          {/* 📍 Location Selector */}
+          <div onClick={() => setShowModal(true)} className="flex items-center gap-2 cursor-pointer">
             <MapPin size={16} />
-            <span>Deliver to: Select Location</span>
+            <span>
+              Deliver to:{" "}
+              <b>{location ? location.label.split(",")[0] : "Select Location"}</b>
+            </span>
           </div>
 
-          {/* Delivery with icon */}
+          {/* ETA */}
           <div className="flex items-center gap-1">
-            <Clock size={16} />  {/* Icon before text */}
+            <Clock size={16} />
             <span>Delivery in 10 min</span>
           </div>
         </div>
       </div>
 
-      {/* Main Header */}
-      <div className="container mx-auto px-4 py-4">
+      {/* 🏪 Main Header */}
+      <div className="container mx-auto px-1 py-4">
         <div className="flex items-center justify-between gap-4">
           {/* Logo */}
-          <div className="flex-shrink-0 cursor-pointer" onClick={() => navigate("/")}>
+          <div onClick={() => navigate("/")} className="cursor-pointer">
             <h1 className="text-2xl font-bold text-primary">
               <span className="text-accent">Orgo</span>Basket
             </h1>
           </div>
 
-          {/* Search Bar */}
+          {/* Search */}
           <div className="flex-1 max-w-2xl">
             <div className="relative">
               <input
@@ -60,30 +207,133 @@ export default function Header() {
             </div>
           </div>
 
-          {/* Right Actions */}
+          {/* Actions */}
           <div className="flex items-center gap-6">
-            <button
-              onClick={handleAccountClick}
-              className="flex items-center gap-2 hover:text-accent transition"
-            >
+            <button onClick={handleAccountClick} className="flex items-center gap-2 hover:text-accent">
               <User size={24} />
               <span className="hidden sm:inline text-sm">
                 {user ? user.name || "Account" : "Login"}
               </span>
             </button>
-            <button
-              onClick={handleCartClick}
-              className="relative flex items-center gap-2 hover:text-accent transition"
-            >
+            <button onClick={handleCartClick} className="relative flex items-center gap-2 hover:text-accent">
               <ShoppingCart size={24} />
               <span className="hidden sm:inline text-sm">Cart</span>
-              <span className="absolute -top-2 -right-2 bg-accent text-accent-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                0
+              <span className="absolute -top-2 -right-2 bg-accent text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                {cart.length}
               </span>
             </button>
           </div>
         </div>
       </div>
+
+      {/* 📍 Location Modal */}
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-24 px-4">
+          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+          <div ref={modalRef} className="relative w-full max-w-md bg-white rounded-2xl shadow-xl p-6 z-10">
+            <div className="flex items-start justify-between mb-3">
+              <h3 className="text-lg font-semibold flex items-center gap-2 text-primary">
+                <MapPin size={20} className="text-accent" /> Choose your delivery location
+              </h3>
+              <button onClick={() => setShowModal(false)} className="p-1.5 rounded-full hover:bg-gray-100 transition">
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              {location && (
+                <div className="p-3 rounded-lg bg-gray-50 border border-gray-200">
+                  <p className="text-sm font-medium text-gray-800">{location.label}</p>
+                  <button
+                    onClick={clearLocation}
+                    className="mt-1 text-xs text-red-500 underline hover:text-red-600 transition"
+                  >
+                    Clear Location
+                  </button>
+                </div>
+              )}
+
+              <button
+                onClick={handleUseCurrentLocation}
+                disabled={geoLoading}
+                className="w-full py-2.5 rounded-full bg-gradient-to-r from-accent to-primary text-white font-medium shadow hover:opacity-90 transition"
+              >
+                {geoLoading ? "Fetching location..." : "📍 Use Current Location"}
+              </button>
+
+              <button
+                onClick={() => {
+                  setShowModal(false);
+                  setShowMapModal(true);
+                }}
+                className="w-full py-2.5 rounded-full bg-gray-100 text-gray-800 font-medium border border-gray-200 hover:bg-gray-200 transition"
+              >
+                🗺️ Select on Map
+              </button>
+
+              <p className="text-xs text-gray-500 text-center">
+                Delivery available only within <span className="font-medium">10 km</span> radius.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 🗺️ Google Map Modal */}
+      {showMapModal && isLoaded && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowMapModal(false)} />
+          <div className="relative bg-white rounded-xl shadow-xl w-full max-w-3xl h-[70vh] z-10 overflow-hidden">
+            <div className="flex items-center justify-between p-3 border-b">
+              <h3 className="text-lg font-semibold flex items-center gap-2 text-primary">
+                <MapPin size={20} className="text-accent" /> Select on Map
+              </h3>
+              <button onClick={() => setShowMapModal(false)} className="p-1.5 rounded-full hover:bg-gray-100 transition">
+                <X size={18} />
+              </button>
+            </div>
+
+            <GoogleMap
+              mapContainerStyle={{ width: "100%", height: "100%" }}
+              center={marker}
+              zoom={13}
+              onClick={handleMapClick}
+            >
+              <Marker position={marker} draggable onDragEnd={(e) => {
+                setMarker({ lat: e.latLng.lat(), lon: e.latLng.lng() });
+              }} />
+            </GoogleMap>
+
+            <div className="absolute bottom-4 left-0 right-0 flex justify-center">
+              <button
+                onClick={handleConfirmMapSelection}
+                className="px-6 py-2 bg-accent text-white rounded-full hover:opacity-90 shadow-lg transition"
+              >
+                ✅ Confirm Selected Location
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 💌 Sweet Message */}
+      {showSweetMessage && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+          <div className="absolute inset-0 bg-black/40" />
+          <div className="relative bg-white rounded-xl shadow-xl p-6 max-w-sm text-center z-10">
+            <h2 className="text-lg font-semibold text-primary mb-2">We’re not available in your area 😔</h2>
+            <p className="text-sm text-gray-600">
+              But don’t worry — we’re working hard to reach your neighborhood soon! 🍃
+            </p>
+            <button
+              onClick={() => setShowSweetMessage(false)}
+              className="mt-4 px-4 py-2 bg-accent text-white rounded-full hover:opacity-90 transition"
+            >
+              Got it
+            </button>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

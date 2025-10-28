@@ -2,52 +2,39 @@ import React, { useRef, useState, useEffect } from "react";
 import { ChevronRight, ChevronLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import axiosInstance from "../Service/axiosInstance";
+import { useAuth } from "../context/AuthContext";
 
 interface Category {
   id: number;
   name: string;
   image: string;
-  link: string;
+  link: string | null;
 }
 
-interface CategoryIconsProps {
-  selectedCategory: string;
-  onSelectCategory: (category: string) => void;
-}
-
-export default function CategoryIcons({
-  selectedCategory,
-  onSelectCategory,
-}: CategoryIconsProps) {
+export default function CategoryIcons() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
   const navigate = useNavigate();
 
-  const fetchCategories = async () => {
+  // ✅ Context values
+  const { selectedCategory, setSelectedCategory } = useAuth();
+
+  // ✅ Fetch categories from API
+  useEffect(() => {
+    const fetchCategories = async () => {
       try {
         const response = await axiosInstance.get("api/categories");
         setCategories(response.data);
-        console.log("Fetch",response.data);
       } catch (error) {
         console.error("Error fetching categories:", error);
       }
     };
-  // ✅ Fetch categories from API
-  useEffect(() => {
-    
     fetchCategories();
   }, []);
 
-  // ✅ Scroll logic
-  const handleScroll = (direction: "left" | "right") => {
-    if (scrollRef.current) {
-      const scrollAmount = direction === "left" ? -200 : 200;
-      scrollRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
-    }
-  };
-
+  // ✅ Check scroll availability
   const checkScroll = () => {
     const el = scrollRef.current;
     if (el) {
@@ -56,29 +43,55 @@ export default function CategoryIcons({
     }
   };
 
+  // ✅ Scroll handling
+  const handleScroll = (direction: "left" | "right") => {
+    if (scrollRef.current) {
+      const scrollAmount = direction === "left" ? -200 : 200;
+      scrollRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
+    }
+  };
+
+  // ✅ Add scroll & resize listeners
   useEffect(() => {
     const el = scrollRef.current;
-    if (el) {
-      checkScroll();
-      el.addEventListener("scroll", checkScroll);
-    }
+    if (!el) return;
+    checkScroll();
+    el.addEventListener("scroll", checkScroll);
     window.addEventListener("resize", checkScroll);
     return () => {
-      el?.removeEventListener("scroll", checkScroll);
+      el.removeEventListener("scroll", checkScroll);
       window.removeEventListener("resize", checkScroll);
     };
   }, []);
 
-  // ✅ Navigate to product list on click
+  // ✅ Fix: Run scroll check after categories are rendered
+  useEffect(() => {
+    requestAnimationFrame(() => checkScroll());
+  }, [categories]);
+
+  // ✅ Category click handler
   const handleCategoryClick = (category: Category) => {
-    onSelectCategory(category.name);
-    navigate(`/categories/${category.id}`);
+    setSelectedCategory(category.name);
+    navigate(`/categories/${category.id}?name=${encodeURIComponent(category.name)}`);
+  };
+
+  // ✅ Dropdown selection
+  const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const selectedName = e.target.value;
+    setSelectedCategory(selectedName);
+
+    const selectedCat = categories.find((cat) => cat.name === selectedName);
+    if (selectedCat) {
+      navigate(`/categories/${selectedCat.id}?name=${encodeURIComponent(selectedCat.name)}`);
+    } else if (selectedName === "all") {
+      navigate("/categories/all");
+    }
   };
 
   return (
-    <div className="py-2 rounded-lg relative">
+    <div className="py-2 px-6 rounded-lg relative ">
       <div className="grid grid-cols-1 md:grid-cols-12 lg:grid-cols-12 items-center gap-4 mb-2 p-3 rounded-md">
-        {/* Left side: Label + Dropdown */}
+        {/* Left section: Label + Dropdown */}
         <div className="md:col-span-3 lg:col-span-2 flex items-center gap-3 bg-primary text-primary-foreground p-2 rounded-md">
           <div className="flex flex-col leading-tight">
             <label htmlFor="category-select" className="text-base font-medium whitespace-nowrap">
@@ -92,7 +105,7 @@ export default function CategoryIcons({
           <select
             id="category-select"
             value={selectedCategory}
-            onChange={(e) => onSelectCategory(e.target.value)}
+            onChange={handleSelectChange}
             className="border border-gray-300 rounded-lg px-3 py-2 bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-primary w-full"
           >
             <option value="all">All</option>
@@ -104,7 +117,7 @@ export default function CategoryIcons({
           </select>
         </div>
 
-        {/* Right side: Scrollable category list */}
+        {/* Right section: Scrollable category list */}
         <div className="md:col-span-9 lg:col-span-10 relative rounded-md">
           {canScrollLeft && (
             <button
@@ -117,7 +130,7 @@ export default function CategoryIcons({
 
           <div
             ref={scrollRef}
-            className="flex gap-4 overflow-x-auto scroll-smooth pb-2 p-2 rounded-md hide-scrollbar"
+            className="flex gap-4 overflow-x-auto overflow-y-hidden scroll-smooth pb-2 p-2 rounded-md hide-scrollbar"
           >
             {categories.map((category) => {
               const isSelected = selectedCategory === category.name;
@@ -148,12 +161,14 @@ export default function CategoryIcons({
         </div>
       </div>
 
+      {/* ✅ Hide both horizontal & vertical scrollbars */}
       <style>{`
         .hide-scrollbar {
-          scrollbar-width: none;
+          scrollbar-width: none; /* Firefox */
+          -ms-overflow-style: none; /* IE/Edge */
         }
         .hide-scrollbar::-webkit-scrollbar {
-          display: none;
+          display: none; /* Chrome/Safari */
         }
       `}</style>
     </div>

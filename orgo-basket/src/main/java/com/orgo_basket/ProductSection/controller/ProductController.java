@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import com.orgo_basket.ProductSection.entity.Product;
 import com.orgo_basket.ProductSection.service.ProductService;
 
-@CrossOrigin(origins = "http://localhost:3000") // Allow React frontend
+@CrossOrigin("*") // Allow React frontend
 @RestController
 @RequestMapping("/api/products")
 public class ProductController {

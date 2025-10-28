@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Routes, Route,Navigate } from "react-router-dom"
+import { Routes, Route, Navigate } from "react-router-dom"
 import Header from "@/components/header"
 import PromoBanners from "@/components/promo-banners"
 import CategoryIcons from "@/components/category-icons"
@@ -19,6 +19,9 @@ import {
 import Login from "@/components/Login";
 import Register from "./components/Register";
 import AccountPage from "./components/account"
+import ProductList from "./components/ProductList"
+import AddToCart from "./components/AddToCart"
+import OrderList from "./components/OrderList"
 
 function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState("all")
@@ -27,7 +30,7 @@ function HomePage() {
     <>
       <Header />
       <div className="container mx-auto px-4">
-        <CategoryIcons selectedCategory={selectedCategory} onSelectCategory={setSelectedCategory} />
+        <CategoryIcons />
         <PromoBanners />
         <CategorySection title="Categories" categories={categories} />
         <ProductSection title="Top Selling Products" products={topSellingProducts} />
@@ -54,13 +57,16 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/admin/*" element={<AdminDashboard />} />
+        <Route path="/categories/:id" element={<ProductList />} />
+        <Route path="/cart" element={<AddToCart />} />
+        <Route path="/order" element={<OrderList />} />
         <Route
-        path="/account"
-        element={
-        <ProtectedRoute>
-        <AccountPage />
-        </ProtectedRoute>
-        }
+          path="/account"
+          element={
+            <ProtectedRoute>
+              <AccountPage />
+            </ProtectedRoute>
+          }
         />
 
         <Route

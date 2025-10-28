@@ -19,7 +19,7 @@ import com.orgo_basket.service.FileStorageService;
 
 @RestController
 @CrossOrigin("*")
-@RequestMapping("/backend/file")
+@RequestMapping("/file")
 public class FileController {
 
     @Autowired
@@ -66,23 +66,8 @@ public class FileController {
 
     // You can add more methods as needed for your application
 
-    
-    @GetMapping("/view/{fileName:.+}")
-    public ResponseEntity<Resource> viewFile(@PathVariable String fileName) {
-        Resource resource = fileStorageService.loadFileAsResource(fileName);
-
-        String contentType = "application/octet-stream";
-        try {
-            Path path = resource.getFile().toPath();
-            contentType = Files.probeContentType(path);
-        } catch (IOException ex) {
-            System.err.println("Could not determine file type for " + fileName + ": " + ex.getMessage());
-        }
-
-        return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(contentType))
-                .body(resource); // No attachment -> will display in browser if supported
-    }
+//    
+//   
 
 
 }
