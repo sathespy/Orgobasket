@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
 import { Trash2, ShoppingCart, Plus, Minus, ArrowLeft, MapPin, User, Mail, Phone, X } from "lucide-react"
@@ -18,7 +18,14 @@ interface CustomerDetails {
   location: any
 }
 
+declare global {
+  interface Window {
+    Razorpay: any;
+  }
+}
+
 import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
+import axiosInstance from "@/Service/axiosInstance"
 
 
 const BASE_LOCATION = { lat: 18.968322, lng: 73.131884 }; // Panvel
@@ -73,6 +80,15 @@ const AddToCart: React.FC = () => {
   const coins = Math.floor(subtotal / 100)
   const total = subtotal - discount
 
+  const [userId, setUserId] = useState(null);
+
+  useEffect(() => {
+    const userInfo = localStorage.getItem("user");
+    if (userInfo) {
+      const parsedUser = JSON.parse(userInfo); 
+      setUserId(parsedUser.id); // store object in state
+    }
+  }, []);
 
   const saveLocation = (loc) => {
     setFormData((prev) => ({
@@ -204,99 +220,121 @@ const AddToCart: React.FC = () => {
       });
       return;
     }
-
+   
     try {
-      // 1️⃣ Create Razorpay Order (backend API call)
-      const response = await fetch("http://localhost:8080/api/orders/create", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-          address: formData.address,
-          city: formData.city,
-          zipCode: formData.zipCode,
-          location: formData.location,
-          items: cart,
-          total: total,
-        }),
-      });
 
-      const razorpayOrder = await response.json();
-      console.log("Razorpay Order:", razorpayOrder);
 
-      // 2️⃣ Initialize Razorpay Checkout
+      if (!userId) {
+        Swal.fire({
+          icon: "error",
+          title: "User Not Logged In",
+          text: "Please log in to place an order.",
+          confirmButtonColor: "#2563eb",
+        });
+        return;
+      }
+
+      // ✅ 2️⃣ Create Razorpay order from backend
+      const amount = total;
+      console.log("Amount : ", amount);
+
+      const razorpayOrder = await axiosInstance.post(
+        `/api/orders/razorpay-order?amount=${amount}`
+      );
+
+      const order = razorpayOrder.data;
+
+      console.log("Rozerpay Order : ", order);
+
+      // ✅ 3️⃣ Razorpay checkout options
       const options = {
-        key: "YOUR_RAZORPAY_KEY_ID", // same as backend key
-        amount: razorpayOrder.amount,
-        currency: razorpayOrder.currency,
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID || "rzp_test_RDVjVVK8kGrJzO",
+        amount: order.amount,
+        currency: order.currency,
         name: "Orgo Basket",
         description: "Order Payment",
-        image: "/logo.png", // optional
-        order_id: razorpayOrder.id, // from backend
-        handler: async function (response) {
-          console.log("Payment Successful:", response);
+        order_id: order.id,
 
-          // 3️⃣ Save the completed order to backend
-          await fetch("http://localhost:8080/api/orders/save", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              ...formData,
-              items: cart,
-              totalAmount: total,
-              paymentId: response.razorpay_payment_id,
-              orderIdRazorpay: response.razorpay_order_id,
-              paymentStatus: "SUCCESS",
-              paymentMethod: "RAZORPAY",
-            }),
-          });
-
+        handler: async function (response:any) {
+          // ✅ 4️⃣ On successful payment, create final order in backend
+          const finalOrder = {
+            name: formData.name,
+            email: formData.email,
+            phone: formData.phone,
+            address: formData.address,
+            city: formData.city,
+            zipCode: formData.zipCode,
+            location: formData.location,
+            items: cart,
+            total: amount,
+            paymentId: response.razorpay_payment_id,
+            orderIdRazorpay: response.razorpay_order_id,
+            paymentStatus: "PAID",
+            paymentMethod: "Razorpay",
+            amountPaid: total,
+            userId: userId, // logged-in user id
+          };
+          console.log("Final Order Data : ", finalOrder);
+          await axiosInstance.post("/api/orders/create", finalOrder);
           Swal.fire({
             icon: "success",
-            title: "Payment Successful!",
-            text: "Your order has been placed successfully 🎉",
-            confirmButtonColor: "#2563eb",
+            title: "Payment Successful",
+            text: "Your order has been placed successfully!",
+            confirmButtonColor: "#0f766e",
           });
-
-          clearCart();
-          navigate("/order-success");
+            setFormData({
+          name: "",
+          email: "",
+          phone: "",
+          address: "",
+          city: "",
+          zipCode: "",
+          location: {
+            label: "",
+            coords: { lat: null, lng: null },
+          },
+        });
+        clearCart();
+          navigate("/");
         },
+
         prefill: {
           name: formData.name,
           email: formData.email,
           contact: formData.phone,
         },
+
         theme: {
-          color: "#2563eb",
+          color: "#0f766e",
         },
       };
 
+      // ✅ 5️⃣ Open Razorpay checkout
       const rzp = new window.Razorpay(options);
       rzp.open();
 
-      rzp.on("payment.failed", function (response) {
+      rzp.on("payment.failed", function (response:any) {
         Swal.fire({
           icon: "error",
-          title: "Payment Failed!",
+          title: "Payment Failed",
           text: response.error.description,
+          confirmButtonColor: "#ef4444",
         });
       });
-    } catch (err) {
-      console.error("Error creating order:", err);
+    } catch (error) {
+      console.error("Payment Error:", error);
       Swal.fire({
         icon: "error",
-        title: "Something went wrong",
-        text: "Unable to initiate payment.",
+        title: "Something Went Wrong",
+        text: "Unable to process payment at the moment.",
+        confirmButtonColor: "#ef4444",
       });
     }
   };
 
 
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 py-6 sm:py-8 px-4 sm:px-6">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 py-6 sm:py-8 px-4 sm:px-6" >
       <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-6 sm:gap-8 h-[calc(100vh-60px)] ">
         {/* 🏷️ Left Section: Cart Items (Scrollable) */}
         <div className="flex-1 overflow-y-auto pr-2 hide-scrollbar">
@@ -696,7 +734,7 @@ const AddToCart: React.FC = () => {
         </div>
 
       </div>
-    </div>
+    </div >
   )
 }
 

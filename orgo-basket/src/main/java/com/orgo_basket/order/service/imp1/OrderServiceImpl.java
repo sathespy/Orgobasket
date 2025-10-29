@@ -1,6 +1,8 @@
 package com.orgo_basket.order.service.imp1;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Random;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -49,7 +51,7 @@ public class OrderServiceImpl implements OrderService {
 
 		// order summary
 		order.setTotalAmount(dto.getTotal());
-		order.setOrderDate(dto.getDate());
+		order.setOrderDate(LocalDate.now());
 
 		// payment info
 		order.setPaymentId(dto.getPaymentId());
@@ -62,6 +64,9 @@ public class OrderServiceImpl implements OrderService {
 		User user = userRepository.findById(dto.getUserId())
 				.orElseThrow(() -> new RuntimeException("User not found with id: " + dto.getUserId()));
 		order.setUser(user);
+
+		// ✅ set unique order ID
+		order.setOrderId(generateUniqueOrderId());
 
 		return orderRepository.save(order);
 	}
@@ -82,4 +87,21 @@ public class OrderServiceImpl implements OrderService {
 		order.setPaymentStatus(status);
 		return orderRepository.save(order);
 	}
+
+	private String generateUniqueOrderId() {
+	    String prefix = "OB-";
+	    String randomPart = generateRandomAlphaNumeric(5); // total length = 3 (OB-) + 5 = 8
+	    return prefix + randomPart;
+	}
+
+	private String generateRandomAlphaNumeric(int length) {
+	    String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+	    Random random = new Random();
+	    StringBuilder sb = new StringBuilder();
+	    for (int i = 0; i < length; i++) {
+	        sb.append(chars.charAt(random.nextInt(chars.length())));
+	    }
+	    return sb.toString();
+	}
+
 }
