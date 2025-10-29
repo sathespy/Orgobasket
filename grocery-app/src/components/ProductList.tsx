@@ -25,9 +25,9 @@ const ProductList: React.FC = () => {
         ...freshDealsProducts,
     ];
 
-    useEffect(() => {
-        console.log("Contxt", cart);
-    });
+    // useEffect(() => {
+    //     console.log("Contxt", cart);
+    // });
     // Filter products based on category name
     const filteredProducts =
         categoryName && categoryName !== "all"

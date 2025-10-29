@@ -1,47 +1,66 @@
 package com.orgo_basket.order.controller;
 
-import com.orgo_basket.order.dto.OrderDTO;
-import com.orgo_basket.order.service.OrderService;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import com.orgo_basket.order.dto.OrderRequestDTO;
+import com.orgo_basket.order.entity.OrderEntity;
+import com.orgo_basket.order.service.OrderService;
+import com.orgo_basket.razorpay.RazorpayService;
+import com.razorpay.Order; // ✅ Correct import
 
 @RestController
 @RequestMapping("/api/orders")
+@CrossOrigin
 public class OrderController {
 
     @Autowired
     private OrderService orderService;
 
-    // Create
-    @PostMapping
-    public OrderDTO addOrder(@RequestBody OrderDTO orderDTO) {
-        return orderService.saveOrder(orderDTO);
+    @Autowired
+    private RazorpayService razorpayService;
+
+    /**
+     * Save Order in Database (Order + Items)
+     */
+    @PostMapping("/create")
+    public OrderEntity createOrder(@RequestBody OrderRequestDTO dto) {
+        return orderService.createOrder(dto);
     }
 
-    // Read all
+    /**
+     * Create Razorpay Order (returns payment order from Razorpay)
+     */
+    @PostMapping("/razorpay-order")
+    public String createRazorpayOrder(@RequestParam Double amount) throws Exception {
+        Order order = razorpayService.createRazorpayOrder(amount);
+        return order.toString();
+    }
+
+    /**
+     * Get All Orders (for Admin or Order History)
+     */
     @GetMapping
-    public List<OrderDTO> getAllOrders() {
+    public List<OrderEntity> getAllOrders() {
         return orderService.getAllOrders();
     }
 
-    // Read by ID
+    /**
+     * Get Order by ID
+     */
     @GetMapping("/{id}")
-    public OrderDTO getOrderById(@PathVariable("id") Long id) {
+    public OrderEntity getOrderById(@PathVariable Long id) {
         return orderService.getOrderById(id);
     }
 
-    // Update
-    @PutMapping("/{id}")
-    public OrderDTO updateOrder(@PathVariable("id") Long id, @RequestBody OrderDTO orderDTO) {
-        return orderService.updateOrder(id, orderDTO);
-    }
-
-
-    // Delete
-    @DeleteMapping("/{id}")
-    public void deleteOrder(@PathVariable("id") Long id) {
-        orderService.deleteOrder(id);
+    /**
+     * Update Payment Status (PAID / PENDING / FAILED)
+     */
+    @PutMapping("/{id}/status")
+    public OrderEntity updatePaymentStatus(@PathVariable Long id, @RequestParam String status) {
+        return orderService.updatePaymentStatus(id, status);
     }
 }
+

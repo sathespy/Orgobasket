@@ -1,6 +1,21 @@
 package com.orgo_basket.order.entity;
 
-import jakarta.persistence.*;
+import java.time.LocalDate;
+import java.util.List;
+
+import com.orgo_basket.Auth.User;
+
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Embeddable;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -16,24 +31,60 @@ public class OrderEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "product_id", nullable = false, unique = true)
-    private String productId;
+    // ===== Customer Info =====
+    @Column(nullable = false)
+    private String customerName;
 
-    @Column(name = "product_name", nullable = false)
-    private String productName;
+    @Column(nullable = false)
+    private String customerEmail;
 
-    @Column(name = "quantity")
-    private Double quantity;
+    @Column(nullable = false)
+    private String customerPhone;
 
-    @Column(name = "quantity_unit")
-    private String quantityUnit;
+    private String address;
+    private String city;
+    private String zipCode;
 
-    @Column(name = "price_per_item")
-    private Double pricePerItem;
+    // ===== Location Info =====
+    private String locationLabel;
+    private Double latitude;
+    private Double longitude;
 
-    @Column(name = "total_amount")
+    // ===== Order Summary =====
     private Double totalAmount;
+    private LocalDate orderDate;
+    
 
-    @Column(name = "discount")
-    private String discount;
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+    
+    // ===== Payment Info =====
+    private String paymentId;        
+    private String orderIdRazorpay;  
+    private String paymentStatus;    
+    private String paymentMethod;    
+    private Double amountPaid;       
+
+    // ===== Embedded Items List =====
+    @ElementCollection
+    @CollectionTable(
+        name = "order_items",
+        joinColumns = @JoinColumn(name = "order_id")
+    )
+    private List<OrderItem> items;
+
+    // ===== Embedded Class for Items =====
+    @Embeddable
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class OrderItem {
+        private Long productId;
+        private String name;
+        private String category;
+        private Double price;
+        private Double originalPrice;
+        private Integer stockQuantity;
+    }
 }
