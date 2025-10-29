@@ -9,7 +9,7 @@ public class OrgoBasketApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(OrgoBasketApplication.class, args);
 
-		System.out.println("Hello Aniii");
+		System.out.println("Welcome to OrgoBasketApplication ");
 	}
 
 }
