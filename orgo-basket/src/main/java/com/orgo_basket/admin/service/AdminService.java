@@ -3,6 +3,7 @@ package com.orgo_basket.admin.service;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import com.orgo_basket.admin.entity.Admin;
@@ -11,7 +12,7 @@ import com.orgo_basket.admin.entity.AdminLoginResponse;
 import com.orgo_basket.admin.repository.AdminRepository;
 
 @Service
-public class AdminService {
+public class AdminService implements CommandLineRunner {
 
     @Autowired
     private AdminRepository adminRepository;
@@ -28,6 +29,7 @@ public class AdminService {
         if (adminlog.getAdminPass() != null && !adminlog.getAdminPass().isEmpty()) {
             String encryptedPass = passwordEncoder.encode(adminlog.getAdminPass());
             adminlog.setAdminPassEnc(encryptedPass);
+            adminlog.setSuperAdmin(false);
         }
 
         return adminRepository.save(adminlog);
@@ -46,6 +48,7 @@ public class AdminService {
     
         existingAdmin.setAdminName(updatedAdmin.getAdminName());
         existingAdmin.setAdminMail(updatedAdmin.getAdminMail());
+        existingAdmin.setSuperAdmin(false);
 
         if (updatedAdmin.getAdminPass() != null && !updatedAdmin.getAdminPass().isEmpty()) {
             String encryptedPass = passwordEncoder.encode(updatedAdmin.getAdminPass());
@@ -78,6 +81,26 @@ public class AdminService {
             return new AdminLoginResponse(true, "Login successful", safeAdmin);
         } else {
             return new AdminLoginResponse(false, "Invalid password", null);
+        }
+    }
+
+    @Override
+    public void run(String... args) {
+        String defaultAdminMail = "superadmin@orgobasket.com";
+        String defaultAdminPass = "admin123";
+        Admin existingAdmin = adminRepository.findByAdminMail(defaultAdminMail);
+        if (existingAdmin == null) {
+            Admin admin = new Admin();
+            admin.setAdminName("Super Admin");
+            admin.setAdminMail(defaultAdminMail);
+            // admin.setAdminPass(defaultAdminPass);
+            admin.setAdminPassEnc(passwordEncoder.encode(defaultAdminPass));
+            admin.setSuperAdmin(true);
+
+            adminRepository.save(admin);
+            System.out.println("✅ Default Super Admin created successfully!");
+        } else {
+            System.out.println("⚡ Super Admin already exists, skipping creation.");
         }
     }
 

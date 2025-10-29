@@ -61,7 +61,7 @@ const AdminUserManagement = () => {
   });
   const [loading, setLoading] = useState(false);
 
-  // ✅ Fetch all admin users
+
   const fetchAdmins = async () => {
     try {
       const response = await axiosInstance.get("/api/admin/getall");
@@ -286,8 +286,8 @@ const handleDelete = async (id: number) => {
         </Dialog>
       </div>
 
-      {/* Stats */}
-      <Card>
+      
+      {/* <Card>
         <CardHeader className="flex flex-row items-center justify-between pb-2">
           <CardTitle className="text-sm font-medium">
             Total Admin Users
@@ -297,7 +297,7 @@ const handleDelete = async (id: number) => {
         <CardContent>
           <div className="text-2xl font-bold">{totalUsers}</div>
         </CardContent>
-      </Card>
+      </Card> */}
 
       {/* Search */}
       <Card>
