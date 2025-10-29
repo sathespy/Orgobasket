@@ -221,17 +221,17 @@ const fetchProfile = async () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-green-50 to-white p-6 md:p-10">
       {/* Header */}
-      <div className="max-w-6xl mx-auto flex justify-between mb-6">
+      <div className="max-w-6xl mx-auto flex justify-between mb-6 hover:text-green-700">
         <Button
           onClick={() => navigate("/")}
           variant="outline"
-          className="flex items-center gap-2 border-green-400 text-green-600"
+          className="flex items-center gap-2 border-green-400 text-green-600 "
         >
-          <ArrowLeft className="w-4 h-4" /> Back
+          <ArrowLeft className="w-4 h-4 mr-1 " />Back to OrgoBasket
         </Button>
         <Button
           onClick={handleLogout}
-          className="bg-red-500 hover:bg-red-600 text-white flex items-center gap-1"
+          className="bg-red-500  text-white flex items-center gap-1"
         >
           <LogOut className="w-4 h-4" /> Logout
         </Button>
@@ -241,8 +241,11 @@ const fetchProfile = async () => {
       <Card className="max-w-6xl mx-auto mb-8 border-green-200 shadow-md">
         <CardHeader>
           <CardTitle className="text-green-700 text-xl">
-            Welcome, {user?.name}
+           Welcome back, {user?.name} 🌱
           </CardTitle>
+          <p className="text-gray-700 text-sm mt-1 italic">
+              Your OrgoBasket account — organic lifestyle made easy.
+            </p>
         </CardHeader>
         <CardContent>
           {isEditingProfile ? (
@@ -276,9 +279,9 @@ const fetchProfile = async () => {
             </div>
           ) : (
             <>
-              <p className="text-gray-600">Email: {user?.email}</p>
-              <p className="text-gray-600">Phone: {user?.phone}</p>
-              <div className="flex justify-between mt-3 items-center">
+               <p className="text-gray-700 mb-1">📧 {user?.email}</p>
+                <p className="text-gray-700 mb-1">📞 {user?.phone}</p>
+                <div className="flex justify-between mt-3 items-center">
                 <span className="font-semibold text-green-700 flex items-center gap-2">
                   <Wallet className="w-5 h-5" /> ₹ {walletBalance.toFixed(2)}
                 </span>
@@ -313,11 +316,8 @@ const fetchProfile = async () => {
 
       {/* Tabs Section */}
       <div className="max-w-6xl mx-auto">
-        <Tabs defaultValue="wishlist">
+        <Tabs defaultValue="invoices">
           <TabsList className="grid grid-cols-4 bg-green-100 p-2 rounded-lg mb-6">
-            <TabsTrigger value="wishlist">
-              <Heart className="w-4 h-4 mr-2" /> Wishlist
-            </TabsTrigger>
             <TabsTrigger value="invoices">
               <FileText className="w-4 h-4 mr-2" /> Invoices
             </TabsTrigger>
@@ -328,28 +328,6 @@ const fetchProfile = async () => {
               <ShoppingBag className="w-4 h-4 mr-2" /> Orders
             </TabsTrigger>
           </TabsList>
-
-          {/* Wishlist Tab */}
-          <TabsContent value="wishlist">
-            <Card className="border-green-200">
-              <CardHeader><CardTitle>Your Wishlist</CardTitle></CardHeader>
-              <CardContent>
-                {wishlist.length === 0 ? (
-                  <p>No wishlist items yet.</p>
-                ) : (
-                  <div className="grid md:grid-cols-3 gap-4">
-                    {wishlist.map((item, idx) => (
-                      <div key={idx} className="p-4 border rounded-lg bg-white shadow-sm">
-                        <img src={item.imageUrl} className="w-full h-32 object-cover rounded mb-2" />
-                        <h3 className="font-semibold text-green-700">{item.productName}</h3>
-                        <p className="text-sm text-gray-600">₹{item.price.toFixed(2)}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
 
           {/* Invoices Tab */}
           <TabsContent value="invoices">
