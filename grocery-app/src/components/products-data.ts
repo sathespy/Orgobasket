@@ -5,6 +5,8 @@ export interface Category {
   name: string
   image: string
   link: string
+   slug: string // ✅ Add this
+  
 }
 
 export interface Product {
@@ -15,17 +17,20 @@ export interface Product {
   originalPrice: number
   rating: number
   image: string
-  badge: string
+   badge?: string
+  description?: string // ✅ Add this
+  stock?: number        // optional if not all have it
+  isActive?: boolean    // ✅ Add this
 }
 
 export const categories: Category[] = [
-  { id: 1, name: "Fruits", image: "/category-fruits.jpg", link: "/category/fruits" },
-  { id: 2, name: "Vegetables", image: "/category-vegetables.jpg", link: "/category/vegetables" },
-  { id: 3, name: "Dairy", image: "/category-dairy.jpg", link: "/category/dairy" },
-  { id: 4, name: "Eggs", image: "/category-eggs.jpg", link: "/category/eggs" },
-  { id: 5, name: "Bakery", image: "/category-bakery.jpg", link: "/category/bakery" },
-  { id: 6, name: "Beverages", image: "/category-beverages.jpg", link: "/category/beverages" },
-  { id: 7, name: "Groceries", image: "/category-groceries.jpg", link: "/category/groceries" },
+  { id: 1, name: "Fruits", image: "/category-fruits.jpg", link: "/category/fruits", slug: "fruits" },
+  { id: 2, name: "Vegetables", image: "/category-vegetables.jpg", link: "/category/vegetables", slug: "vegetables" },
+  { id: 3, name: "Dairy", image: "/category-dairy.jpg", link: "/category/dairy", slug: "dairy" },
+  { id: 4, name: "Eggs", image: "/category-eggs.jpg", link: "/category/eggs", slug: "eggs" },
+  { id: 5, name: "Bakery", image: "/category-bakery.jpg", link: "/category/bakery", slug: "bakery" },
+  { id: 6, name: "Beverages", image: "/category-beverages.jpg", link: "/category/beverages", slug: "beverages" },
+  { id: 7, name: "Groceries", image: "/category-groceries.jpg", link: "/category/groceries", slug: "groceries" },
 ]
 
 export const topSellingProducts: Product[] = [

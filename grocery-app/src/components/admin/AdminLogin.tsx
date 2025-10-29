@@ -5,15 +5,16 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Lock, User } from "lucide-react"
+import axiosInstance from "@/Service/axiosInstance" 
 
 interface AdminLoginProps {
-  onLogin: () => void
+  onLogin: (adminData: any) => void
 }
 
 const AdminLogin = ({ onLogin }: AdminLoginProps) => {
   const [credentials, setCredentials] = useState({
-    username: "",
-    password: ""
+    mail: "",
+    pass: ""
   })
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
@@ -23,15 +24,24 @@ const AdminLogin = ({ onLogin }: AdminLoginProps) => {
     setLoading(true)
     setError("")
 
-    // Simple authentication - in a real app, this would be an API call
-    setTimeout(() => {
-      if (credentials.username === "saurabh" && credentials.password === "saurabh123") {
-        onLogin()
+    try {
+      // ✅ use axiosInstance instead of fetch
+      const response = await axiosInstance.post("/api/admin/login", credentials)
+      const result = response.data
+
+      if (result.success) {
+        // Save admin info in localStorage (you can store token later if added)
+        localStorage.setItem("adminData", JSON.stringify(result.data))
+        onLogin(result.data)
       } else {
-        setError("Invalid username or password")
+        setError(result.message || "Invalid credentials")
       }
+    } catch (err: any) {
+      console.error("Login error:", err)
+      setError(err.response?.data?.message || "Server error, please try again later.")
+    } finally {
       setLoading(false)
-    }, 1000)
+    }
   }
 
   return (
@@ -52,9 +62,7 @@ const AdminLogin = ({ onLogin }: AdminLoginProps) => {
         <Card>
           <CardHeader>
             <CardTitle>Sign In</CardTitle>
-            <CardDescription>
-              Enter your admin credentials to access the dashboard
-            </CardDescription>
+            <CardDescription>Enter your admin credentials</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -63,17 +71,17 @@ const AdminLogin = ({ onLogin }: AdminLoginProps) => {
                   <AlertDescription>{error}</AlertDescription>
                 </Alert>
               )}
-              
+
               <div className="space-y-2">
-                <Label htmlFor="username">Username</Label>
+                <Label htmlFor="mail">Email</Label>
                 <div className="relative">
                   <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                   <Input
-                    id="username"
-                    type="text"
-                    placeholder="Enter username"
-                    value={credentials.username}
-                    onChange={(e) => setCredentials(prev => ({ ...prev, username: e.target.value }))}
+                    id="mail"
+                    type="email"
+                    placeholder="Enter email"
+                    value={credentials.mail}
+                    onChange={(e) => setCredentials(prev => ({ ...prev, mail: e.target.value }))}
                     className="pl-10"
                     required
                   />
@@ -81,15 +89,15 @@ const AdminLogin = ({ onLogin }: AdminLoginProps) => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="pass">Password</Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                   <Input
-                    id="password"
+                    id="pass"
                     type="password"
                     placeholder="Enter password"
-                    value={credentials.password}
-                    onChange={(e) => setCredentials(prev => ({ ...prev, password: e.target.value }))}
+                    value={credentials.pass}
+                    onChange={(e) => setCredentials(prev => ({ ...prev, pass: e.target.value }))}
                     className="pl-10"
                     required
                   />
@@ -100,14 +108,6 @@ const AdminLogin = ({ onLogin }: AdminLoginProps) => {
                 {loading ? "Signing in..." : "Sign In"}
               </Button>
             </form>
-
-            {/* <div className="mt-6 p-4 bg-gray-50 rounded-md">
-              <p className="text-xs text-gray-600 text-center">
-                <strong>Demo Credentials:</strong><br />
-                Username: saurabh<br />
-                Password: saurabh123
-              </p>
-            </div> */}
           </CardContent>
         </Card>
       </div>

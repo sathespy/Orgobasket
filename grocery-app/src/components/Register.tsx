@@ -56,7 +56,7 @@ export default function Register() {
         className="w-full max-w-lg bg-white/95 rounded-2xl p-8 shadow-lg border border-gray-100"
       >
         <div className="mb-6 text-center">
-          <h2 className="text-2xl font-semibold">Create your AgroBasket account</h2>
+          <h2 className="text-2xl font-semibold">Create your Orgo Basket account</h2>
           <p className="text-sm text-muted-foreground mt-1">Signup & verify with OTP to get freshest produce</p>
         </div>
 
