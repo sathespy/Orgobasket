@@ -61,7 +61,7 @@ const AdminUserManagement = () => {
   });
   const [loading, setLoading] = useState(false);
 
-  // ✅ Fetch all admin users
+
   const fetchAdmins = async () => {
     try {
       const response = await axiosInstance.get("/api/admin/getall");
