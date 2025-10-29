@@ -1,13 +1,25 @@
 package com.orgo_basket.order.entity;
 
+import java.time.LocalDate;
+import java.util.List;
 
-import jakarta.persistence.*;
+import com.orgo_basket.Auth.User;
+
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Embeddable;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import java.util.*;
-
-import com.orgo_basket.Auth.User;
 
 @Entity
 @Table(name = "orders")
@@ -20,48 +32,60 @@ public class OrderEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "product_id", nullable = false, unique = true)
-    private String productId;
+    // ===== Customer Info =====
+    @Column(nullable = false)
+    private String customerName;
 
-    @Column(name = "order_id", nullable = false, unique = true)
-    private String orderId;
-    
-    @Column(name = "product_name", nullable = false)
-    private String productName;
+    @Column(nullable = false)
+    private String customerEmail;
 
-    @Column(name = "quantity")
-    private Double quantity;
+    @Column(nullable = false)
+    private String customerPhone;
 
-    @Column(name = "orderDate")
-    private Date orderDate;
-    
-    @Enumerated(EnumType.STRING)  
-    @Column(name = "status")
-    private OrderStatus status;
-    
-    @Column(name = "price_per_item")
-    private Double pricePerItem;
-    
-    @Column(name = "deliveryDate")
-    private Date deliveryDate;
-    
-  
-    @Column(name = "total_amount")
+    private String address;
+    private String city;
+    private String zipCode;
+
+    // ===== Location Info =====
+    private String locationLabel;
+    private Double latitude;
+    private Double longitude;
+
+    // ===== Order Summary =====
     private Double totalAmount;
+    private LocalDate orderDate;
     
+
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+    
+    // ===== Payment Info =====
+    private String paymentId;        
+    private String orderIdRazorpay;  
+    private String paymentStatus;    
+    private String paymentMethod;    
+    private Double amountPaid;       
 
-    @Column(name = "invoice_number")
-    private String invoiceNumber;
-    
-    public enum OrderStatus {
-        PENDING,
-        CONFIRMED,
-        SHIPPED,
-        DELIVERED,
-        CANCELLED
+    // ===== Embedded Items List =====
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+        name = "order_items",
+        joinColumns = @JoinColumn(name = "order_id")
+    )
+    private List<OrderItem> items;
+
+    // ===== Embedded Class for Items =====
+    @Embeddable
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class OrderItem {
+        private Long productId;
+        private String name;
+        private String category;
+        private Double price;
+        private Double originalPrice;
+        private Integer stockQuantity;
     }
-    
 }
