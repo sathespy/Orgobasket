@@ -39,10 +39,10 @@ const CategoryManagement = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [formData, setFormData] = useState({ name: "", description: "" });
  // Base URL for backend file viewing
-const BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
+// const BASE_URL =
+//   import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
 
-  // Load categories
+//   // Load categories
 
   useEffect(() => {
     const loadCategories = async () => {
