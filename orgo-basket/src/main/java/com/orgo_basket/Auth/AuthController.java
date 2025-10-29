@@ -68,4 +68,10 @@ public class AuthController {
     public Map<String, Object> getUserData(@PathVariable Long userId) {
         return userDataService.getUserData(userId);
     }
+    
+    @PutMapping("/password/{userId}")
+    public ApiResponse changePassword(@PathVariable Long userId, @RequestBody ChangePasswordRequest req) {
+        return userService.changePassword(userId, req);
+    }
+
 }

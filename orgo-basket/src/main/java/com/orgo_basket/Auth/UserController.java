@@ -1,17 +1,9 @@
 package com.orgo_basket.Auth;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.orgo_basket.order.entity.OrderEntity;
 import com.orgo_basket.order.repository.OrderRepository;
@@ -25,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 public class UserController {
 
     private final UserDataService userDataService;
+    private final UserRepository userRepository;
     private final OrderRepository orderRepo;
     private final WishlistRepository wishlistRepo;
     private final AddressRepository addressRepo;
@@ -59,8 +52,22 @@ public class UserController {
     public List<Invoice> getInvoices(@PathVariable Long userId) {
         return invoiceRepo.findByUserId(userId);
     }
-    
 
-    
+    // 🟢 Wallet — Add or Update Balance
+    @PutMapping("/{userId}/wallet")
+    public ResponseEntity<?> updateWallet(@PathVariable Long userId, @RequestParam Double amount) {
+        return ResponseEntity.ok(userDataService.updateWalletBalance(userId, amount));
+    }
+
+    // 🟢 Address — Update
+    @PutMapping("/{userId}/address")
+    public ResponseEntity<?> updateAddress(@PathVariable Long userId, @RequestBody Address newAddress) {
+        return ResponseEntity.ok(userDataService.updateAddress(userId, newAddress));
+    }
+
+    // 🟢 Address — Delete
+    @DeleteMapping("/{userId}/address/{addressId}")
+    public ResponseEntity<?> deleteAddress(@PathVariable Long userId, @PathVariable Long addressId) {
+        return ResponseEntity.ok(userDataService.deleteAddress(userId, addressId));
+    }
 }
-
