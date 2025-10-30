@@ -64,12 +64,12 @@ export default function AccountPage() {
       </div>
     );
 
-  if (!data || !data.success)
-    return (
-      <div className="flex items-center justify-center h-screen text-gray-600">
-        Failed to load user data. Please log in again.
-      </div>
-    );
+  // if (!data || !data.success)
+  //   return (
+  //     <div className="flex items-center justify-center h-screen text-gray-600">
+  //       Failed to load user data. Please log in again.
+  //     </div>
+  //   );
 
   const { user, orders, wishlist, addresses, invoices, walletBalance } = data;
 

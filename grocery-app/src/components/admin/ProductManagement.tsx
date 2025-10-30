@@ -180,7 +180,7 @@ const loadProducts = async () => {
     const mappedProducts: Product[] = data.map((p) => ({
       id: p.id ?? 0,
       name: p.name ?? "Unknown",
-      category: p.categoryName ?? "uncategorized",
+      category: cat?.slug ?? p.categoryName?.toLowerCase().replace(/\s+/g, "-") ?? "uncategorized",
       price: p.price ?? 0,
       originalPrice: p.originalPrice ?? undefined,
       rating: p.rating ?? 0,
@@ -220,11 +220,14 @@ useEffect(() => {
 
   // Filter by category
   if (categoryFilter !== "all") {
-    updated = updated.filter((p) => p.category === categoryFilter);
+    updated = updated.filter((p) => {
+      const cat = categories.find(c => c.name === p.category || c.slug === p.category);
+      return cat?.slug === categoryFilter;
+    });
   }
 
   setFilteredProducts(updated);
-}, [products, searchTerm, categoryFilter]);
+}, [products, searchTerm, categoryFilter, categories]);
 
 
 

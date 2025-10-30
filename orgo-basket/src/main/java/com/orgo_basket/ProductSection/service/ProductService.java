@@ -45,6 +45,14 @@ public class ProductService {
         return productRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Product not found with ID: " + id));
     }
+    
+    public List<ProductDTO> getProductsByCategoryId(Long categoryId) {
+        List<Product> products = productRepository.findByCategory_Id(categoryId);
+        return products.stream()
+                       .map(ProductDTO::new)
+                       .toList();
+    }
+
 
     // ✅ Create product with optional image upload
     public Product createProduct(Product product, MultipartFile file) {
