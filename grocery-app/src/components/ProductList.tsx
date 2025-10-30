@@ -5,6 +5,8 @@ import CategoryIcons from "./category-icons";
 import { useAuth } from "@/context/AuthContext";
 import { getProducts, ProductDTO } from "@/api/products";
 import { fetchCategories } from "@/api/categories";
+import { motion, AnimatePresence } from "framer-motion";
+import { Check, ShoppingCart } from "lucide-react";
 
 interface CategoryType {
   id: number;
@@ -28,10 +30,10 @@ const ProductList: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<CategoryType[]>([]);
   const [loading, setLoading] = useState(true);
+  const [addedProductId, setAddedProductId] = useState<number | null>(null);
 
   const { addToCart, selectedCategory } = useAuth();
 
-  // Convert backend product to frontend-friendly shape
   const mapProduct = (p: ProductDTO): Product => ({
     id: p.id ?? 0,
     name: p.name,
@@ -53,7 +55,6 @@ const ProductList: React.FC = () => {
     return `${baseUrl}/file/download/${fileName}`;
   };
 
-  // Load categories
   useEffect(() => {
     const loadCategories = async () => {
       try {
@@ -74,7 +75,6 @@ const ProductList: React.FC = () => {
     loadCategories();
   }, []);
 
-  // Load all products
   useEffect(() => {
     const fetchProductsData = async () => {
       setLoading(true);
@@ -92,12 +92,18 @@ const ProductList: React.FC = () => {
     fetchProductsData();
   }, []);
 
-  // Filter products based on selectedCategory, default to "all"
   const currentCategory = selectedCategory?.toLowerCase() || "all";
   const filteredProducts =
     currentCategory === "all"
       ? products
       : products.filter((p) => p.category.toLowerCase() === currentCategory);
+
+  const handleAddToCart = (product: Product) => {
+    addToCart({ ...product, quantity: 1 });
+    setAddedProductId(product.id);
+
+    setTimeout(() => setAddedProductId(null), 1500); // Reset animation after 1.5s
+  };
 
   return (
     <>
@@ -109,64 +115,95 @@ const ProductList: React.FC = () => {
           <p className="text-gray-600 text-center py-8">Loading products...</p>
         ) : (
           <>
-            {/* Section Heading */}
             <h2 className="text-3xl font-bold mb-6 text-gray-800">
               {currentCategory === "all" ? "All Products" : currentCategory}
             </h2>
 
-            {/* Product Grid */}
             {filteredProducts.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                {filteredProducts.map((product) => (
-                  <div
-                    key={product.id}
-                    className="border rounded-xl shadow-md hover:shadow-lg transition-all bg-white overflow-hidden flex flex-col justify-between"
-                  >
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className="w-full h-48 object-cover"
-                    />
-                    <div className="p-4 flex flex-col flex-grow justify-between">
-                      <div>
-                        <h3 className="font-semibold text-lg mb-1">
-                          {product.name}
-                        </h3>
-                        <p className="text-gray-500 text-sm capitalize">
-                          {product.category}
-                        </p>
+                {filteredProducts.map((product) => {
+                  const isAdded = addedProductId === product.id;
+                  return (
+                    <motion.div
+                      key={product.id}
+                      whileHover={{ scale: 1.02 }}
+                      className="border rounded-xl shadow-md hover:shadow-lg transition-all bg-white overflow-hidden flex flex-col justify-between"
+                    >
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="w-full h-48 object-cover"
+                      />
+                      <div className="p-4 flex flex-col flex-grow justify-between">
+                        <div>
+                          <h3 className="font-semibold text-lg mb-1">
+                            {product.name}
+                          </h3>
+                          <p className="text-gray-500 text-sm capitalize">
+                            {product.category}
+                          </p>
 
-                        <div className="flex justify-between items-center mt-2">
-                          <span className="text-primary font-semibold text-lg">
-                            ₹{product.price}
-                          </span>
-                          {product.originalPrice && (
-                            <span className="text-gray-400 line-through text-sm">
-                              ₹{product.originalPrice}
+                          <div className="flex justify-between items-center mt-2">
+                            <span className="text-primary font-semibold text-lg">
+                              ₹{product.price}
+                            </span>
+                            {product.originalPrice && (
+                              <span className="text-gray-400 line-through text-sm">
+                                ₹{product.originalPrice}
+                              </span>
+                            )}
+                          </div>
+
+                          {product.badge && (
+                            <span className="inline-block mt-2 bg-green-100 text-green-700 text-xs px-2 py-1 rounded">
+                              {product.badge}
                             </span>
                           )}
                         </div>
 
-                        {product.badge && (
-                          <span className="inline-block mt-2 bg-green-100 text-green-700 text-xs px-2 py-1 rounded">
-                            {product.badge}
-                          </span>
-                        )}
+                        <div className="mt-auto">
+                          <motion.button
+                            onClick={() => handleAddToCart(product)}
+                            whileTap={{ scale: 0.9 }}
+                            className={`w-full flex items-center justify-center gap-2 py-3 rounded-b-xl text-sm font-medium transition-all ${
+                              isAdded
+                                ? "bg-green-600 text-white"
+                                : "bg-blue-600 text-white hover:bg-blue-700"
+                            }`}
+                          >
+                            <AnimatePresence mode="wait" initial={false}>
+                              {isAdded ? (
+                                <motion.div
+                                  key="added"
+                                  initial={{ scale: 0, opacity: 0 }}
+                                  animate={{ scale: 1, opacity: 1 }}
+                                  exit={{ scale: 0, opacity: 0 }}
+                                  transition={{ duration: 0.3 }}
+                                  className="flex items-center gap-2"
+                                >
+                                  <Check className="w-5 h-5" />
+                                  <span>Added!</span>
+                                </motion.div>
+                              ) : (
+                                <motion.div
+                                  key="add"
+                                  initial={{ scale: 0.8, opacity: 0 }}
+                                  animate={{ scale: 1, opacity: 1 }}
+                                  exit={{ scale: 0.8, opacity: 0 }}
+                                  transition={{ duration: 0.3 }}
+                                  className="flex items-center gap-2"
+                                >
+                                  <ShoppingCart className="w-5 h-5" />
+                                  <span>Add to Cart</span>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </motion.button>
+                        </div>
                       </div>
-
-                      <div className="mt-auto">
-                        <button
-                          onClick={() =>
-                            addToCart({ ...product, quantity: 1 })
-                          }
-                          className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white text-sm py-3 rounded-b-xl hover:bg-blue-700 transition"
-                        >
-                          🛒 Add to Cart
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+                    </motion.div>
+                  );
+                })}
               </div>
             ) : (
               <p className="text-gray-600">
