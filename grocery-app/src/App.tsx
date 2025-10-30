@@ -4,27 +4,21 @@ import Header from "@/components/header"
 import PromoBanners from "@/components/promo-banners"
 import CategoryIcons from "@/components/category-icons"
 import ProductSection from "@/components/product-section"
-import CategorySection from "./components/CategorySection"
+
 import Footer from "@/components/footer"
 import AdminDashboard from "@/components/admin/AdminDashboard"
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 
-import {
-  categories,
-  topSellingProducts,
-  dailySupplyProducts,
-  bestDealsProducts,
-  freshDealsProducts,
-} from "@/components/products-data";
+
 import Login from "@/components/Login";
 import Register from "./components/Register";
 import AccountPage from "./components/account"
 import ProductList from "./components/ProductList"
 import AddToCart from "./components/AddToCart"
 import OrderList from "./components/OrderList"
-
+import AllCategoriesProducts from "./components/AllCategoriesProducts"
+import CategorySection from "./components/CategorySection"
 function HomePage() {
-  const [selectedCategory, setSelectedCategory] = useState("all")
 
   return (
     <>
@@ -32,11 +26,9 @@ function HomePage() {
       <div className="container mx-auto px-4">
         <CategoryIcons />
         <PromoBanners />
-        <CategorySection title="Categories" categories={categories} />
-        <ProductSection title="Top Selling Products" products={topSellingProducts} />
-        <ProductSection title="Daily Supply Products" products={dailySupplyProducts} />
-        <ProductSection title="Best Deals" products={bestDealsProducts} />
-        <ProductSection title="Fresh Deals" products={freshDealsProducts} />
+         <CategorySection title="Categories" />
+
+        <AllCategoriesProducts />  {/* ✅ Corrected */}
       </div>
       <Footer />
     </>
@@ -68,7 +60,6 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/cart"
           element={

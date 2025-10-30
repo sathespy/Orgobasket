@@ -131,4 +131,16 @@ export const deleteProduct = async (id: number): Promise<boolean> => {
     );
     return false;
   }
+  
 };
+
+export const getProductsByCategory = async (categoryId: number): Promise<ProductDTO[]> => {
+  try {
+    const res = await axiosInstance.get<ProductDTO[]>(`${API}?categoryId=${categoryId}`);
+    return Array.isArray(res.data) ? res.data : [];
+  } catch (error: any) {
+    console.error(`Failed to fetch products for category ${categoryId}:`, error.response?.data || error.message);
+    return [];
+  }
+};
+

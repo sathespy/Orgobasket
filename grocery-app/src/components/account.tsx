@@ -218,6 +218,15 @@ const fetchProfile = async () => {
       </div>
     );
 
+  // if (!data || !data.success)
+  //   return (
+  //     <div className="flex items-center justify-center h-screen text-gray-600">
+  //       Failed to load user data. Please log in again.
+  //     </div>
+  //   );
+
+  // const { user, orders, wishlist, addresses, invoices, walletBalance } = data;
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-green-50 to-white p-6 md:p-10">
       {/* Header */}

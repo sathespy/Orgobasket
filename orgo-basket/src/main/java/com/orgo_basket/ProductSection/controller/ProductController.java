@@ -8,7 +8,7 @@ import com.orgo_basket.ProductSection.dto.ProductDTO;
 import com.orgo_basket.ProductSection.entity.Product;
 import com.orgo_basket.ProductSection.service.ProductService;
 
-@CrossOrigin("*") // Allow React frontend access
+@CrossOrigin("*")
 @RestController
 @RequestMapping("/api/products")
 public class ProductController {
@@ -19,9 +19,12 @@ public class ProductController {
         this.productService = productService;
     }
 
-    // ✅ Get all products
+    // ✅ Get all products OR products by category (supports ?categoryId=)
     @GetMapping
-    public List<ProductDTO> getAllProducts() {
+    public List<ProductDTO> getProducts(@RequestParam(required = false) Long categoryId) {
+        if (categoryId != null) {
+            return productService.getProductsByCategoryId(categoryId);
+        }
         return productService.getAllProducts();
     }
 
@@ -31,7 +34,7 @@ public class ProductController {
         return productService.getProductByIdDTO(id);
     }
 
-    // ✅ Create product (supports JSON OR multipart form with image)
+    // ✅ Create product (supports image upload)
     @PostMapping(consumes = {"multipart/form-data"})
     public ProductDTO createProduct(
             @ModelAttribute Product product,
@@ -41,7 +44,7 @@ public class ProductController {
         return new ProductDTO(saved);
     }
 
-    // ✅ Update product (supports JSON OR multipart form with image)
+    // ✅ Update product
     @PutMapping(value = "/{id}", consumes = {"multipart/form-data"})
     public ProductDTO updateProduct(
             @PathVariable Long id,
@@ -52,7 +55,7 @@ public class ProductController {
         return new ProductDTO(updated);
     }
 
-    // ✅ Delete product by ID
+    // ✅ Delete product
     @DeleteMapping("/{id}")
     public void deleteProduct(@PathVariable Long id) {
         productService.deleteProduct(id);
