@@ -21,4 +21,6 @@ public class Admin {
     private String adminPass;
 
     private String adminPassEnc;
+
+    private Boolean superAdmin;
 }

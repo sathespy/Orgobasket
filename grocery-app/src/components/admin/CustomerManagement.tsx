@@ -206,11 +206,11 @@ const CustomerManagement = () => {
           <p className="text-sm text-gray-600">Manage your customer database</p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
+          {/* <DialogTrigger asChild>
             <Button onClick={resetForm}>
               Add Customer
             </Button>
-          </DialogTrigger>
+          </DialogTrigger> */}
           <DialogContent className="sm:max-w-[425px]">
             <DialogHeader>
               <DialogTitle>

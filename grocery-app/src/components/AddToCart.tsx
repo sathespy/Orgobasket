@@ -1,144 +1,741 @@
-import React from "react";
-import { useAuth } from "../context/AuthContext";
-import { Trash2 } from "lucide-react"; // 🗑️ delete icon
-import { useNavigate } from "react-router-dom";
+"use client"
+
+import React, { useEffect, useState } from "react"
+import { useNavigate } from "react-router-dom"
+import { useAuth } from "../context/AuthContext"
+import { Trash2, ShoppingCart, Plus, Minus, ArrowLeft, MapPin, User, Mail, Phone, X } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
+import Swal from "sweetalert2";
+
+interface CustomerDetails {
+  name: string;
+  email: string;
+  phone: string;
+  address: string;
+  city: string;
+  zipCode: string;
+  location: any
+}
+
+declare global {
+  interface Window {
+    Razorpay: any;
+  }
+}
+
+import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
+import axiosInstance from "@/Service/axiosInstance"
+
+
+const BASE_LOCATION = { lat: 18.968322, lng: 73.131884 }; // Panvel
+
+// Distance in km using Haversine formula
+function haversineDistance(lat1, lng1, lat2, lng2) {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) *
+    Math.cos((lat2 * Math.PI) / 180) *
+    Math.sin(dLng / 2) ** 2;
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
 
 const AddToCart: React.FC = () => {
-  const {
-    cart,
-    removeFromCart,
-    clearCart,
-    increaseQuantity,
-    decreaseQuantity,
-  } = useAuth();
+  const { cart, removeFromCart, clearCart, increaseQuantity, decreaseQuantity } = useAuth()
+  const navigate = useNavigate()
+  const [formData, setFormData] = useState<CustomerDetails>({
+    name: "",
+    email: "",
+    phone: "",
+    address: "",
+    city: "",
+    zipCode: "",
+    location: {
+      label: "",
+      coords: { lat: null, lng: null },
+    },
+  });
 
-  const navigate = useNavigate();
-  // 🧮 Derived values
-  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const discount = subtotal > 500 ? Math.round(subtotal * 0.1) : 0; // 10% discount above ₹500
-  const coins = Math.floor(subtotal / 100); // 1 coin per ₹100 spent
-  const total = subtotal - discount;
+  const [showLocationModal, setShowLocationModal] = useState(false);
+  const [showMapModal, setShowMapModal] = useState(false);
+  const [geoLoading, setGeoLoading] = useState(false);
+  const [marker, setMarker] = useState(BASE_LOCATION);
+  const [showSweetMessage, setShowSweetMessage] = useState(false);
 
-  // 🛒 Empty cart message
+  const { isLoaded } = useLoadScript({
+    googleMapsApiKey: "YOUR_GOOGLE_MAPS_API_KEY",
+  });
+
+
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  // 🧮 Calculations
+  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0)
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
+  const discount = subtotal > 5000 ? Math.round(subtotal * 0.1) : 0
+  const coins = Math.floor(subtotal / 100)
+  const total = subtotal - discount
+
+  const [userId, setUserId] = useState(null);
+
+  useEffect(() => {
+    const userInfo = localStorage.getItem("user");
+    if (userInfo) {
+      const parsedUser = JSON.parse(userInfo); 
+      setUserId(parsedUser.id); // store object in state
+    }
+  }, []);
+
+  const saveLocation = (loc) => {
+    setFormData((prev) => ({
+      ...prev,
+      location: loc,
+    }));
+    setShowLocationModal(false);
+    setShowMapModal(false);
+  };
+
+  const handleUseCurrentLocation = async () => {
+    if (!navigator.geolocation) {
+      alert("Geolocation not supported");
+      return;
+    }
+    setGeoLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        const distance = haversineDistance(BASE_LOCATION.lat, BASE_LOCATION.lng, latitude, longitude);
+
+        if (distance > 10) {
+          setGeoLoading(false);
+          setShowSweetMessage(true);
+          setTimeout(() => setShowSweetMessage(false), 6000);
+          return;
+        }
+
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?lat=${latitude}lng=${longitude}&format=json`
+          );
+          const data = await res.json();
+          const name =
+            data?.address?.suburb ||
+            data?.address?.village ||
+            data?.address?.city ||
+            data?.display_name ||
+            "Your Location";
+          saveLocation({ label: name, coords: { lat: latitude, lng: longitude } });
+        } catch {
+          alert("Unable to fetch address");
+        } finally {
+          setGeoLoading(false);
+        }
+      },
+      () => setGeoLoading(false),
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
+  const handleMapClick = (e) => {
+    const lat = e.latLng.lat();
+    const lng = e.latLng.lng();
+    setMarker({ lat, lng });
+  };
+
+  const handleConfirmMapSelection = async () => {
+    const distance = haversineDistance(BASE_LOCATION.lat, BASE_LOCATION.lng, marker.lat, marker.lng);
+    if (distance > 10) {
+      setShowSweetMessage(true);
+      setTimeout(() => setShowSweetMessage(false), 6000);
+      return;
+    }
+
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?lat=${marker.lat}&lng=${marker.lng}&format=json`
+    );
+    const data = await res.json();
+    const name =
+      data?.address?.suburb ||
+      data?.address?.village ||
+      data?.address?.city ||
+      data?.display_name ||
+      "Selected Location";
+    saveLocation({ label: name, coords: { lat: marker.lat, lng: marker.lng } });
+  };
+
+
+  // 🛒 Empty Cart
   if (cart.length === 0) {
     return (
-      <div className="p-10 text-center text-gray-600 text-lg font-medium">
-        🛒 Your cart is empty.
+      <div className="relative min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-4">
+
+        {/* 🔙 Back Button - fixed top-left */}
+        <button
+          onClick={() => navigate("/")}
+          className="absolute top-6 left-6 inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-semibold transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+          <span className="text-sm sm:text-base">Back</span>
+        </button>
+
+        {/* 🛒 Centered Card */}
+        <Card className="text-center p-8 sm:p-12 max-w-md w-full shadow-md bg-white rounded-xl">
+          <ShoppingCart className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-4 text-slate-300" />
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-2">
+            Your cart is empty
+          </h2>
+          <p className="text-sm sm:text-base text-slate-600">
+            Start shopping to add items to your cart
+          </p>
+        </Card>
       </div>
-    );
+    )
   }
 
+
+  // ✏️ Handle input change
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  // 🧾 Submit order/ Process to Pay
+  const handleSubmit = async () => {
+    // Basic validation
+    if (!formData.name || !formData.email || !formData.phone || !formData.address) {
+      Swal.fire({
+        icon: "warning",
+        title: "Incomplete Details",
+        text: "Please fill all required delivery details.",
+        confirmButtonColor: "#2563eb",
+      });
+      return;
+    }
+   
+    try {
+
+
+      if (!userId) {
+        Swal.fire({
+          icon: "error",
+          title: "User Not Logged In",
+          text: "Please log in to place an order.",
+          confirmButtonColor: "#2563eb",
+        });
+        return;
+      }
+
+      // ✅ 2️⃣ Create Razorpay order from backend
+      const amount = total;
+      console.log("Amount : ", amount);
+
+      const razorpayOrder = await axiosInstance.post(
+        `/api/orders/razorpay-order?amount=${amount}`
+      );
+
+      const order = razorpayOrder.data;
+
+      console.log("Rozerpay Order : ", order);
+
+      // ✅ 3️⃣ Razorpay checkout options
+      const options = {
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID || "rzp_test_RDVjVVK8kGrJzO",
+        amount: order.amount,
+        currency: order.currency,
+        name: "Orgo Basket",
+        description: "Order Payment",
+        order_id: order.id,
+
+        handler: async function (response:any) {
+          // ✅ 4️⃣ On successful payment, create final order in backend
+          const finalOrder = {
+            name: formData.name,
+            email: formData.email,
+            phone: formData.phone,
+            address: formData.address,
+            city: formData.city,
+            zipCode: formData.zipCode,
+            location: formData.location,
+            items: cart,
+            total: amount,
+            paymentId: response.razorpay_payment_id,
+            orderIdRazorpay: response.razorpay_order_id,
+            paymentStatus: "PAID",
+            paymentMethod: "Razorpay",
+            amountPaid: total,
+            userId: userId, // logged-in user id
+          };
+          console.log("Final Order Data : ", finalOrder);
+          await axiosInstance.post("/api/orders/create", finalOrder);
+          Swal.fire({
+            icon: "success",
+            title: "Payment Successful",
+            text: "Your order has been placed successfully!",
+            confirmButtonColor: "#0f766e",
+          });
+            setFormData({
+          name: "",
+          email: "",
+          phone: "",
+          address: "",
+          city: "",
+          zipCode: "",
+          location: {
+            label: "",
+            coords: { lat: null, lng: null },
+          },
+        });
+        clearCart();
+          navigate("/");
+        },
+
+        prefill: {
+          name: formData.name,
+          email: formData.email,
+          contact: formData.phone,
+        },
+
+        theme: {
+          color: "#0f766e",
+        },
+      };
+
+      // ✅ 5️⃣ Open Razorpay checkout
+      const rzp = new window.Razorpay(options);
+      rzp.open();
+
+      rzp.on("payment.failed", function (response:any) {
+        Swal.fire({
+          icon: "error",
+          title: "Payment Failed",
+          text: response.error.description,
+          confirmButtonColor: "#ef4444",
+        });
+      });
+    } catch (error) {
+      console.error("Payment Error:", error);
+      Swal.fire({
+        icon: "error",
+        title: "Something Went Wrong",
+        text: "Unable to process payment at the moment.",
+        confirmButtonColor: "#ef4444",
+      });
+    }
+  };
+
+
   return (
-    <div className="container mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-5 gap-8">
-      {/* 🛍️ Cart Items Section (80%) */}
-      <div className="lg:col-span-4 space-y-4 max-h-[80vh] overflow-y-auto hide-scrollbar">
-        <h2 className="text-3xl font-bold mb-4 text-gray-800">Your Shopping Cart</h2>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 py-6 sm:py-8 px-4 sm:px-6" >
+      <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-6 sm:gap-8 h-[calc(100vh-60px)] ">
+        {/* 🏷️ Left Section: Cart Items (Scrollable) */}
+        <div className="flex-1 overflow-y-auto pr-2 hide-scrollbar">
+          {/* Header */}
+          <div className="mb-6 sm:mb-8 sticky top-0 bg-gradient-to-br from-slate-50 to-slate-100 z-10 pb-2">
+            <button
+              onClick={() => navigate("/")}
+              className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-semibold mb-3 sm:mb-4 transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+              <span className="text-sm sm:text-base">Back</span>
+            </button>
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-1 sm:mb-2">
+              Shopping & Checkout
+            </h1>
+            <p className="text-sm sm:text-base text-slate-600">
+              {totalItems} items in your cart
+            </p>
+          </div>
 
-        {cart.map((item) => (
-          <div
-            key={item.id}
-            className="flex items-center justify-between border rounded-xl shadow-sm bg-white p-4 hover:shadow-lg transition-all"
-          >
-            {/* 🖼️ Product Info */}
-            <div className="flex items-center gap-4">
-              <img
-                src={item.image}
-                alt={item.name}
-                className="w-20 h-20 object-cover rounded-lg"
-              />
+          {/* 🛒 Section 1: Your Items (Full width) */}
+          <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6 mb-8">
+            <h2 className="flex items-center gap-2 text-lg sm:text-2xl font-bold text-slate-900 mb-3 sm:mb-4 bg-white z-10 pb-2 border-b border-slate-200">
+              <ShoppingCart className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
+              <span>Your Items</span>
+            </h2>
+
+            <div className="space-y-3 sm:space-y-4 pb-6">
+              {cart.map((item) => (
+                <Card
+                  key={item.id}
+                  className="p-4 sm:p-6 hover:shadow-lg transition-shadow"
+                >
+                  <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
+                    {/* Image */}
+                    <div className="flex-shrink-0">
+                      <img
+                        src={item.image || "/placeholder.svg"}
+                        alt={item.name}
+                        className="w-full sm:w-24 h-40 sm:h-24 object-cover rounded-lg bg-slate-200"
+                      />
+                    </div>
+
+                    {/* Details */}
+                    <div className="flex-grow flex flex-col justify-between">
+                      <div className="flex justify-between items-start mb-2 sm:mb-3">
+                        <div>
+                          <h3 className="text-base sm:text-lg font-semibold text-slate-900">
+                            {item.name}
+                          </h3>
+                          <p className="text-xs sm:text-sm text-slate-500 capitalize">
+                            {item.category}
+                          </p>
+                        </div>
+                        <button
+                          onClick={() => removeFromCart(item.id)}
+                          className="text-slate-400 hover:text-red-600 transition-colors ml-2 flex-shrink-0"
+                          aria-label="Remove item"
+                        >
+                          <Trash2 className="w-4 h-4 sm:w-5 sm:h-5" />
+                        </button>
+                      </div>
+
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mt-3 sm:mt-4">
+                        <p className="text-lg sm:text-xl font-bold text-slate-900">
+                          ₹{item.price.toLocaleString()}
+                        </p>
+
+                        {/* Quantity Controls */}
+                        <div className="flex items-center gap-2 bg-slate-100 rounded-lg p-1">
+                          <button
+                            onClick={() => decreaseQuantity(item.id)}
+                            className="p-1 hover:bg-slate-200 rounded transition-colors"
+                          >
+                            <Minus className="w-4 h-4 text-slate-600" />
+                          </button>
+                          <span className="w-8 text-center font-semibold text-slate-900 text-sm">
+                            {item.quantity}
+                          </span>
+                          <button
+                            onClick={() => increaseQuantity(item.id)}
+                            className="p-1 hover:bg-slate-200 rounded transition-colors"
+                          >
+                            <Plus className="w-4 h-4 text-slate-600" />
+                          </button>
+                        </div>
+
+                        <p className="text-base sm:text-lg font-semibold text-slate-900 sm:min-w-24 sm:text-right">
+                          ₹{(item.price * item.quantity).toLocaleString()}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+
+          {/* 🧾 Section 2: Delivery + Summary Side by Side */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+            {/* Delivery Details */}
+            <Card className="p-6 sm:p-8 bg-white shadow-md rounded-2xl">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+                <MapPin className="w-5 h-5 text-blue-600" />
+                <span>Delivery Details</span>
+              </h2>
+
+              <form className="space-y-4 sm:space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                  <div>
+                    <label className="text-sm font-semibold text-slate-700 flex items-center gap-2 mb-1">
+                      <User className="w-4 h-4 text-blue-500" /> Full Name *
+                    </label>
+                    <input
+                      type="text"
+                      name="name"
+                      value={formData.name}
+                      onChange={handleInputChange}
+                      placeholder="John Doe"
+                      required
+                      className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-sm font-semibold text-slate-700 flex items-center gap-2 mb-1">
+                      <Mail className="w-4 h-4 text-blue-500" /> Email *
+                    </label>
+                    <input
+                      type="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleInputChange}
+                      placeholder="john@example.com"
+                      required
+                      className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-sm font-semibold text-slate-700 flex items-center gap-2 mb-1">
+                      <Phone className="w-4 h-4 text-blue-500" /> Phone *
+                    </label>
+                    <input
+                      type="tel"
+                      name="phone"
+                      value={formData.phone}
+                      onChange={handleInputChange}
+                      placeholder="+91 98765 43210"
+                      required
+                      className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-sm font-semibold text-slate-700 mb-1">City</label>
+                    <input
+                      type="text"
+                      name="city"
+                      value={formData.city}
+                      onChange={handleInputChange}
+                      placeholder="Pune"
+                      className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="text-sm font-semibold text-slate-700 mb-1 flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-blue-500" /> Address *
+                    </label>
+                    <textarea
+                      name="address"
+                      value={formData.address}
+                      onChange={handleInputChange}
+                      placeholder="123 Main Street, Apartment 4B"
+                      rows={3}
+                      required
+                      className="w-full border border-slate-300 rounded-lg px-4 py-2 resize-none focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-sm font-semibold text-slate-700 mb-1">Zip Code</label>
+                    <input
+                      type="text"
+                      name="zipCode"
+                      value={formData.zipCode}
+                      onChange={handleInputChange}
+                      placeholder="411001"
+                      className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="text-sm font-semibold text-slate-700 mb-1 flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-blue-500" /> Delivery Location
+                    </label>
+
+                    {formData.location?.label ? (
+                      <div className="p-3 rounded-lg bg-gray-50 border border-gray-200 mb-2">
+                        <p className="text-sm font-medium text-gray-800">
+                          {formData.location.label}
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          Lat: {formData.location.coords.lat?.toFixed(4)} | Lng:{" "}
+                          {formData.location.coords.lng?.toFixed(4)}
+                        </p>
+                        <button
+                          onClick={() => setShowLocationModal(true)}
+                          className="mt-2 text-xs text-blue-600 underline hover:text-blue-800"
+                        >
+                          Change Location
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => setShowLocationModal(true)}
+                        type="button"
+                        className="w-full py-2.5 rounded-lg bg-blue-100 text-blue-700 border border-blue-200 hover:bg-blue-200 transition"
+                      >
+                        📍 Select Location
+                      </button>
+                    )}
+                  </div>
+
+                  {/* 📍 Location Modal */}
+                  {showLocationModal && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center">
+                      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+                      <div className="relative bg-white rounded-xl shadow-xl p-6 z-10 w-full max-w-md">
+                        <h3 className="text-lg font-semibold flex items-center gap-2 text-primary mb-4">
+                          <MapPin className="text-accent" /> Choose your delivery location
+                        </h3>
+
+                        <button
+                          onClick={handleUseCurrentLocation}
+                          disabled={geoLoading}
+                          className="w-full py-2.5 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium shadow hover:opacity-90 transition mb-3"
+                        >
+                          {geoLoading ? "Fetching location..." : "📍 Use Current Location"}
+                        </button>
+
+                        <button
+                          onClick={() => {
+                            setShowLocationModal(false);
+                            setShowMapModal(true);
+                          }}
+                          className="w-full py-2.5 rounded-full bg-gray-100 text-gray-800 font-medium border border-gray-200 hover:bg-gray-200 transition"
+                        >
+                          🗺️ Select on Map
+                        </button>
+
+                        <button
+                          onClick={() => setShowLocationModal(false)}
+                          className="mt-4 text-sm text-gray-500 underline w-full"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 🗺️ Map Modal */}
+                  {showMapModal && isLoaded && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+                      <div
+                        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+                        onClick={() => setShowMapModal(false)}
+                      />
+                      <div className="relative bg-white rounded-xl shadow-xl w-full max-w-3xl h-[70vh] z-10 overflow-hidden">
+                        <div className="flex items-center justify-between p-3 border-b">
+                          <h3 className="text-lg font-semibold flex items-center gap-2 text-primary">
+                            <MapPin size={20} className="text-accent" /> Select on Map
+                          </h3>
+                          <button
+                            onClick={() => setShowMapModal(false)}
+                            className="p-1.5 rounded-full hover:bg-gray-100 transition"
+                          >
+                            <X size={18} />
+                          </button>
+                        </div>
+
+                        <GoogleMap
+                          mapContainerStyle={{ width: "100%", height: "100%" }}
+                          center={marker}
+                          zoom={13}
+                          onClick={handleMapClick}
+                        >
+                          <Marker position={marker} draggable onDragEnd={(e) =>
+                            setMarker({ lat: e.latLng.lat(), lng: e.latLng.lng() })
+                          } />
+                        </GoogleMap>
+
+                        <div className="absolute bottom-4 left-0 right-0 flex justify-center">
+                          <button
+                            onClick={handleConfirmMapSelection}
+                            className="px-6 py-2 bg-accent text-white rounded-full hover:opacity-90 shadow-lg transition"
+                          >
+                            ✅ Confirm Selected Location
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ❌ Out of range message */}
+                  {showSweetMessage && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+                      <div className="absolute inset-0 bg-black/40" />
+                      <div className="relative bg-white rounded-xl shadow-xl p-6 max-w-sm text-center z-10">
+                        <h2 className="text-lg font-semibold text-primary mb-2">
+                          We’re not available in your area 😔
+                        </h2>
+                        <p className="text-sm text-gray-600">
+                          But don’t worry — we’re working hard to reach your neighborhood soon!
+                        </p>
+                        <button
+                          onClick={() => setShowSweetMessage(false)}
+                          className="mt-4 px-4 py-2 bg-accent text-white rounded-full hover:opacity-90 transition"
+                        >
+                          Got it
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </form>
+            </Card>
+
+            {/* Order Summary */}
+            <Card className="p-4 sm:p-6 bg-white flex flex-col justify-between shadow-md rounded-2xl">
               <div>
-                <h3 className="font-semibold text-lg text-gray-800">{item.name}</h3>
-                <p className="text-gray-500 text-sm capitalize">{item.category}</p>
-                <p className="text-gray-700 font-medium mt-1">₹{item.price}</p>
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-4 sm:mb-6">Order Summary</h2>
+
+                <div className="space-y-3 sm:space-y-4 mb-4 sm:mb-6">
+                  <div className="flex justify-between text-sm sm:text-base text-slate-600">
+                    <span>Subtotal</span>
+                    <span className="font-semibold text-slate-900">₹{subtotal.toLocaleString()}</span>
+                  </div>
+
+                  <div className="flex justify-between text-sm sm:text-base text-green-600">
+                    <span>Shipping</span>
+                    <span className="font-semibold">Free</span>
+                  </div>
+
+                  <div className="flex justify-between text-sm sm:text-base text-blue-600">
+                    <span>Reward Coins</span>
+                    <span className="font-semibold">{coins} 🪙</span>
+                  </div>
+
+                  <div className="border-t border-slate-200 pt-3 sm:pt-4 flex justify-between">
+                    <span className="text-base sm:text-lg font-bold text-slate-900">Total</span>
+                    <span className="text-xl sm:text-2xl font-bold text-slate-900">
+                      ₹{total.toLocaleString()}
+                    </span>
+                  </div>
+                </div>
               </div>
-            </div>
 
-            {/* 🔢 Quantity Controls */}
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => decreaseQuantity(item.id)}
-                className="bg-gray-200 text-gray-800 px-3 py-1 rounded-md hover:bg-gray-300 transition"
-              >
-                -
-              </button>
-              <span className="text-lg font-semibold w-6 text-center">
-                {item.quantity}
-              </span>
-              <button
-                onClick={() => increaseQuantity(item.id)}
-                className="bg-gray-200 text-gray-800 px-3 py-1 rounded-md hover:bg-gray-300 transition"
-              >
-                +
-              </button>
-            </div>
+              <div className="space-y-2 sm:space-y-3">
+                <Button
+                  onClick={() => {
+                    if (!formData.name || !formData.email || !formData.phone || !formData.address) {
+                      Swal.fire({
+                        icon: "warning",
+                        title: "Incomplete Details",
+                        text: "Please fill in all required delivery details before proceeding to payment.",
+                        confirmButtonColor: "#2563eb"
+                      });
+                      return;
+                    }
+                    handleSubmit();
+                  }}
+                  className="w-full bg-blue-600 hover:bg-blue-800 text-white font-semibold py-2 sm:py-3 rounded-lg transition-colors text-sm sm:text-base"
+                >
+                  Proceed to Payment
+                </Button>
 
-            {/* 💰 Item Total + Delete */}
-            <div className="flex items-center gap-3">
-              <p className="font-semibold text-gray-800 text-lg">
-                ₹{item.price * item.quantity}
-              </p>
-              <button
-                onClick={() => removeFromCart(item.id)}
-                className="text-red-600 hover:text-red-700"
-                title="Remove item"
-              >
-                <Trash2 className="w-5 h-5" />
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
 
-      {/* 💰 Summary Section (20%) */}
-      <div className="lg:col-span-1 bg-white border rounded-xl shadow-md p-6 h-fit sticky top-24">
-        <h3 className="text-xl font-semibold mb-4 text-gray-800 border-b pb-2">
-          Order Summary
-        </h3>
+                <Button
+                  onClick={clearCart}
+                  variant="outline"
+                  className="w-full border-slate-300 text-slate-700 hover:bg-red-500 font-semibold py-2 sm:py-3 rounded-lg transition-colors bg-transparent text-sm sm:text-base"
+                >
+                  Clear Cart
+                </Button>
 
-        <div className="space-y-3 text-gray-700">
-          <div className="flex justify-between">
-            <span>Total Items:</span>
-            <span>{totalItems}</span>
-          </div>
-          <div className="flex justify-between">
-            <span>Subtotal:</span>
-            <span>₹{subtotal}</span>
-          </div>
-          <div className="flex justify-between text-green-600">
-            <span>Discount:</span>
-            <span>-₹{discount}</span>
-          </div>
-          <div className="flex justify-between text-blue-600">
-            <span>Reward Coins:</span>
-            <span>{coins} 🪙</span>
-          </div>
-
-          <hr className="my-3" />
-
-          <div className="flex justify-between font-semibold text-lg text-gray-900">
-            <span>Total:</span>
-            <span>₹{total}</span>
+                {discount > 0 && (
+                  <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+                    <p className="text-xs sm:text-sm text-green-700">
+                      ✓ You saved ₹{discount.toLocaleString()} with our discount!
+                    </p>
+                  </div>
+                )}
+              </div>
+            </Card>
           </div>
         </div>
 
-        {/* 🟢 Action Buttons */}
-        <button
-          onClick={() => navigate("/order")}
-          className="mt-6 w-full bg-green-600 text-white py-3 rounded-lg font-medium hover:bg-green-700 transition"
-        >
-          Proceed to Payment
-        </button>
-
-        <button
-          onClick={clearCart}
-          className="mt-3 w-full bg-red-500 text-white py-2 rounded-lg font-medium hover:bg-red-600 transition"
-        >
-          Clear Cart
-        </button>
       </div>
-    </div>
-  );
-};
+    </div >
+  )
+}
 
-export default AddToCart;
+export default AddToCart

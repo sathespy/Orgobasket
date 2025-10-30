@@ -25,12 +25,10 @@ const AdminLogin = ({ onLogin }: AdminLoginProps) => {
     setError("")
 
     try {
-      // ✅ use axiosInstance instead of fetch
       const response = await axiosInstance.post("/api/admin/login", credentials)
       const result = response.data
 
       if (result.success) {
-        // Save admin info in localStorage (you can store token later if added)
         localStorage.setItem("adminData", JSON.stringify(result.data))
         onLogin(result.data)
       } else {
