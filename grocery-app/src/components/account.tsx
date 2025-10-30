@@ -1,256 +1,494 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Card, CardContent } from "@/components/ui/card";
+import axiosInstance from "@/Service/axiosInstance";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { useAuth } from "@/context/AuthContext";
+import {
+  Wallet,
+  ShoppingBag,
+  Heart,
+  MapPin,
+  FileText,
+  LogOut,
+  ArrowLeft,
+  Edit3,
+  Plus,
+  Trash2,
+  Save,
+  X,
+  Lock,
+} from "lucide-react";
+import Swal from "sweetalert2";
+
+interface Address {
+  id?: number;
+  addressLine: string;
+  city: string;
+  state: string;
+  pincode: string;
+}
 
 export default function AccountPage() {
-  const navigate = useNavigate();
-  const { user, logout } = useAuth(); // ✅ Get current user and logout method
-  const userId = user?.id;
-
+  const [user, setUser] = useState<any>(null);
+  const [orders, setOrders] = useState<any[]>([]);
+  const [wishlist, setWishlist] = useState<any[]>([]);
+  const [addresses, setAddresses] = useState<Address[]>([]);
+  const [invoices, setInvoices] = useState<any[]>([]);
+  const [walletBalance, setWalletBalance] = useState<number>(0);
+  const [editingAddress, setEditingAddress] = useState<Address | null>(null);
+  const [addingAddress, setAddingAddress] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [userData, setUserData] = useState({});
-  const [wallet, setWallet] = useState({});
-  const [orders, setOrders] = useState([]);
-  const [wishlist, setWishlist] = useState([]);
-  const [subscription, setSubscription] = useState(null);
-  const [invoices, setInvoices] = useState([]);
-  const [addresses, setAddresses] = useState([]);
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [editedUser, setEditedUser] = useState<any>({});
 
-  // ✅ Fetch all user data dynamically
-  const fetchData = async () => {
-    if (!userId) return;
+  const navigate = useNavigate();
+  const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+  const userId = storedUser?.id;
 
-    setLoading(true);
-    try {
-      const endpoints = [
-        { key: "profile", url: `/api/auth/profile/${userId}`, setter: setUserData },
-        { key: "wallet", url: `/api/wallet/${userId}`, setter: setWallet },
-        { key: "orders", url: `/api/orders/${userId}`, setter: setOrders },
-        { key: "wishlist", url: `/api/wishlist/${userId}`, setter: setWishlist },
-        { key: "subscription", url: `/api/subscription/${userId}`, setter: setSubscription },
-        { key: "addresses", url: `/api/addresses/${userId}`, setter: setAddresses },
-        { key: "invoices", url: `/api/invoices/${userId}`, setter: setInvoices },
-      ];
-
-      for (const { url, setter } of endpoints) {
-        const res = await fetch(`http://localhost:8181${url}`);
-        const data = await res.json();
-        setter(data.success ? data.data : data); // Flexible backend support
-      }
-    } catch (err) {
-      console.error("Error fetching user data:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // ✅ Re-fetch whenever user changes
   useEffect(() => {
-    if (userId) fetchData();
+    if (!userId) {
+      navigate("/");
+      return;
+    }
+    fetchProfile();
+    fetchExtraData();
   }, [userId]);
 
-  // ✅ Profile Update
-  const handleEditProfile = async () => {
-    const updatedName = prompt("Enter new name:", userData.name || "");
-    if (!updatedName || !userId) return;
+  // ✅ Fetch profile
+// ✅ Fetch full user details (like name, email, phone, wallet, etc.)
+const fetchProfile = async () => {
+  try {
+    const res = await axiosInstance.get(`/api/auth/userdata/${userId}`);
+    const userData = res.data.user || res.data.data?.user || res.data;
 
+    setUser(userData);
+    setEditedUser(userData);
+    setWalletBalance(
+      res.data.walletBalance || userData.walletBalance || 0
+    );
+  } catch (err) {
+    console.error("❌ Error fetching user details", err);
+  } finally {
+    setLoading(false);
+  }
+};
+
+  // ✅ Fetch wishlist, invoices, addresses, orders
+  const fetchExtraData = async () => {
     try {
-      const res = await fetch(`http://localhost:8181/api/auth/profile/${userId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...userData, name: updatedName }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setUserData(data.data);
-        alert("Profile updated successfully!");
-      }
+      const [wishlistRes, invoiceRes, addressRes, orderRes] = await Promise.all([
+        axiosInstance.get(`/api/user/${userId}/wishlist`),
+        axiosInstance.get(`/api/user/${userId}/invoices`),
+        axiosInstance.get(`/api/user/${userId}/addresses`),
+        axiosInstance.get(`/api/user/${userId}/orders`),
+      ]);
+      setWishlist(wishlistRes.data || []);
+      setInvoices(invoiceRes.data || []);
+      setAddresses(addressRes.data || []);
+      setOrders(orderRes.data || []);
     } catch (err) {
-      console.error("Error updating profile:", err);
-    }
-  };
-
-  // ✅ Add Address
-  const handleAddAddress = async () => {
-    const type = prompt("Address type (Home/Office):");
-    const details = prompt("Enter address details:");
-    if (!type || !details || !userId) return;
-
-    try {
-      const res = await fetch(`http://localhost:8181/api/addresses/${userId}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, details }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setAddresses((prev) => [...prev, data.data]);
-        alert("Address added successfully!");
-      }
-    } catch (err) {
-      console.error("Error adding address:", err);
-    }
-  };
-
-  // ✅ Delete Address
-  const handleDeleteAddress = async (id: number) => {
-    if (!window.confirm("Delete this address?")) return;
-
-    try {
-      const res = await fetch(`http://localhost:8181/api/addresses/${id}`, {
-        method: "DELETE",
-      });
-      const data = await res.json();
-      if (data.success) {
-        setAddresses((prev) => prev.filter((addr) => addr.id !== id));
-      }
-    } catch (err) {
-      console.error("Error deleting address:", err);
+      console.error("Error fetching user data", err);
     }
   };
 
   // ✅ Logout
   const handleLogout = () => {
-    logout();
-    navigate("/"); // redirect to homepage
+    Swal.fire({
+      icon: "success",
+      title: "Logged out",
+      text: "Redirecting to homepage...",
+      timer: 2000,
+      showConfirmButton: false,
+    });
+    setTimeout(() => {
+      localStorage.removeItem("user");
+      localStorage.removeItem("token");
+      window.location.href = "/";
+    }, 1800);
   };
 
-  if (loading) return <p className="text-center mt-10">Loading your account...</p>;
-  if (!userId) return <p className="text-center mt-10">Please log in to view your account.</p>;
+  // ✅ Save or update address
+  const handleSaveAddress = async () => {
+    try {
+      await axiosInstance.put(`/api/user/${userId}/address`, editingAddress);
+      Swal.fire("Saved!", "Address updated successfully", "success");
+      setEditingAddress(null);
+      setAddingAddress(false);
+      fetchExtraData();
+    } catch {
+      Swal.fire("Error!", "Failed to save address", "error");
+    }
+  };
+
+  // ✅ Delete address
+  const handleDeleteAddress = async (addressId: number) => {
+    Swal.fire({
+      title: "Delete Address?",
+      text: "Are you sure you want to remove this address?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, Delete",
+    }).then(async (res) => {
+      if (res.isConfirmed) {
+        try {
+          await axiosInstance.delete(`/api/user/${userId}/address/${addressId}`);
+          Swal.fire("Deleted!", "Address removed.", "success");
+          fetchExtraData();
+        } catch {
+          Swal.fire("Error!", "Couldn't delete address.", "error");
+        }
+      }
+    });
+  };
+
+  // ✅ Update wallet balance
+  const handleAddWallet = async () => {
+    const { value: amount } = await Swal.fire({
+      title: "Add Money to Wallet",
+      input: "number",
+      inputPlaceholder: "Enter amount",
+      showCancelButton: true,
+    });
+    if (!amount) return;
+    try {
+      const res = await axiosInstance.put(`/api/auth/wallet/${userId}/add?amount=${amount}`);
+      Swal.fire("Success!", "Wallet updated successfully!", "success");
+      setWalletBalance(res.data.walletBalance || walletBalance + parseFloat(amount));
+    } catch {
+      Swal.fire("Error!", "Failed to update wallet", "error");
+    }
+  };
+
+  // ✅ Update user profile (name, phone, etc.)
+  const handleUpdateProfile = async () => {
+    try {
+      await axiosInstance.put(`/api/auth/profile/${userId}`, editedUser);
+      Swal.fire("Updated!", "Profile updated successfully", "success");
+      setIsEditingProfile(false);
+      fetchProfile();
+    } catch {
+      Swal.fire("Error!", "Failed to update profile", "error");
+    }
+  };
+
+  // ✅ Change password
+  const handlePasswordChange = async () => {
+    const { value: formValues } = await Swal.fire({
+      title: "Change Password",
+      html: `
+        <input type="password" id="old" class="swal2-input" placeholder="Old Password">
+        <input type="password" id="new" class="swal2-input" placeholder="New Password">
+      `,
+      focusConfirm: false,
+      preConfirm: () => {
+        const oldPass = (document.getElementById("old") as HTMLInputElement).value;
+        const newPass = (document.getElementById("new") as HTMLInputElement).value;
+        return { oldPass, newPass };
+      },
+    });
+
+    if (!formValues?.newPass) return;
+
+    try {
+      await axiosInstance.put(`/api/auth/password/${userId}`, {
+        oldPassword: formValues.oldPass,
+        newPassword: formValues.newPass,
+      });
+      Swal.fire("Updated!", "Password changed successfully", "success");
+    } catch {
+      Swal.fire("Error", "Failed to change password", "error");
+    }
+  };
+
+  if (loading)
+    return (
+      <div className="flex justify-center items-center h-screen text-green-600">
+        Loading...
+      </div>
+    );
+
+  // if (!data || !data.success)
+  //   return (
+  //     <div className="flex items-center justify-center h-screen text-gray-600">
+  //       Failed to load user data. Please log in again.
+  //     </div>
+  //   );
+
+  // const { user, orders, wishlist, addresses, invoices, walletBalance } = data;
 
   return (
-    <div className="container mx-auto p-6">
-      {/* Profile Section */}
-      <Card className="mb-6 shadow-md">
-        <CardContent className="flex items-center gap-4 p-6">
-          <Avatar className="h-16 w-16">
-            <AvatarImage src={userData.profileImage || ""} />
-            <AvatarFallback>{userData.name?.charAt(0) || "U"}</AvatarFallback>
-          </Avatar>
-          <div>
-            <h2 className="text-xl font-semibold">{userData.name}</h2>
-            <p className="text-gray-500">{userData.email}</p>
-            <p className="text-gray-500">{userData.phone}</p>
-          </div>
-          <div className="ml-auto flex gap-3">
-            <Button onClick={handleEditProfile}>Edit Profile</Button>
-            <Button variant="destructive" onClick={handleLogout}>
-              Logout
-            </Button>
-          </div>
+    <div className="min-h-screen bg-gradient-to-b from-green-50 to-white p-6 md:p-10">
+      {/* Header */}
+      <div className="max-w-6xl mx-auto flex justify-between mb-6 hover:text-green-700">
+        <Button
+          onClick={() => navigate("/")}
+          variant="outline"
+          className="flex items-center gap-2 border-green-400 text-green-600 "
+        >
+          <ArrowLeft className="w-4 h-4 mr-1 " />Back to OrgoBasket
+        </Button>
+        <Button
+          onClick={handleLogout}
+          className="bg-red-500  text-white flex items-center gap-1"
+        >
+          <LogOut className="w-4 h-4" /> Logout
+        </Button>
+      </div>
+
+      {/* Profile Card */}
+      <Card className="max-w-6xl mx-auto mb-8 border-green-200 shadow-md">
+        <CardHeader>
+          <CardTitle className="text-green-700 text-xl">
+           Welcome back, {user?.name} 🌱
+          </CardTitle>
+          <p className="text-gray-700 text-sm mt-1 italic">
+              Your OrgoBasket account — organic lifestyle made easy.
+            </p>
+        </CardHeader>
+        <CardContent>
+          {isEditingProfile ? (
+            <div className="space-y-3">
+              <input
+                className="border p-2 w-full rounded"
+                value={editedUser.name || ""}
+                onChange={(e) => setEditedUser({ ...editedUser, name: e.target.value })}
+                placeholder="Full Name"
+              />
+              <input
+                className="border p-2 w-full rounded"
+                value={editedUser.email || ""}
+                onChange={(e) => setEditedUser({ ...editedUser, email: e.target.value })}
+                placeholder="Email"
+              />
+              <input
+                className="border p-2 w-full rounded"
+                value={editedUser.phone || ""}
+                onChange={(e) => setEditedUser({ ...editedUser, phone: e.target.value })}
+                placeholder="Phone"
+              />
+              <div className="flex gap-2">
+                <Button className="bg-green-500 text-white" onClick={handleUpdateProfile}>
+                  <Save className="w-4 h-4 mr-1" /> Save
+                </Button>
+                <Button variant="outline" onClick={() => setIsEditingProfile(false)}>
+                  <X className="w-4 h-4 mr-1" /> Cancel
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <>
+               <p className="text-gray-700 mb-1">📧 {user?.email}</p>
+                <p className="text-gray-700 mb-1">📞 {user?.phone}</p>
+                <div className="flex justify-between mt-3 items-center">
+                <span className="font-semibold text-green-700 flex items-center gap-2">
+                  <Wallet className="w-5 h-5" /> ₹ {walletBalance.toFixed(2)}
+                </span>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setIsEditingProfile(true)}
+                    className="border-blue-400 text-blue-600 flex items-center gap-1"
+                  >
+                    <Edit3 className="w-4 h-4" /> Edit Profile
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={handleAddWallet}
+                    className="border-green-400 text-green-700 flex items-center gap-1"
+                  >
+                    <Wallet className="w-4 h-4" /> Add Balance
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={handlePasswordChange}
+                    className="border-green-400 text-green-700 flex items-center gap-1"
+                  >
+                    <Lock className="w-4 h-4" /> Change Password
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
         </CardContent>
       </Card>
 
-      {/* Tabs */}
-      <Tabs defaultValue="wallet" className="w-full">
-        <TabsList className="flex flex-wrap justify-start gap-2">
-          <TabsTrigger value="wallet">Wallet</TabsTrigger>
-          <TabsTrigger value="orders">Orders</TabsTrigger>
-          <TabsTrigger value="wishlist">Wishlist</TabsTrigger>
-          <TabsTrigger value="subscription">Subscription</TabsTrigger>
-          <TabsTrigger value="addresses">Addresses</TabsTrigger>
-          <TabsTrigger value="invoices">Invoices</TabsTrigger>
-        </TabsList>
+      {/* Tabs Section */}
+      <div className="max-w-6xl mx-auto">
+        <Tabs defaultValue="invoices">
+          <TabsList className="grid grid-cols-4 bg-green-100 p-2 rounded-lg mb-6">
+            <TabsTrigger value="invoices">
+              <FileText className="w-4 h-4 mr-2" /> Invoices
+            </TabsTrigger>
+            <TabsTrigger value="address">
+              <MapPin className="w-4 h-4 mr-2" /> Addresses
+            </TabsTrigger>
+            <TabsTrigger value="orders">
+              <ShoppingBag className="w-4 h-4 mr-2" /> Orders
+            </TabsTrigger>
+          </TabsList>
 
-        {/* Wallet */}
-        <TabsContent value="wallet">
-          <Card className="mt-4 p-6 shadow-md">
-            <h3 className="text-lg font-semibold mb-2">Wallet Balance</h3>
-            <p className="text-2xl font-bold">₹{wallet.balance || 0}</p>
-          </Card>
-        </TabsContent>
-
-        {/* Orders */}
-        <TabsContent value="orders">
-          <div className="grid gap-4 mt-4">
-            {orders.length ? (
-              orders.map((order) => (
-                <Card key={order.id} className="p-4 shadow">
-                  <p><strong>Order ID:</strong> {order.id}</p>
-                  <p><strong>Status:</strong> {order.status}</p>
-                  <p><strong>Total:</strong> ₹{order.total}</p>
-                </Card>
-              ))
-            ) : (
-              <p>No orders found.</p>
-            )}
-          </div>
-        </TabsContent>
-
-        {/* Wishlist */}
-        <TabsContent value="wishlist">
-          <div className="grid gap-4 mt-4">
-            {wishlist.length ? (
-              wishlist.map((item) => (
-                <Card key={item.id} className="p-4 shadow">
-                  <p>{item.productName}</p>
-                </Card>
-              ))
-            ) : (
-              <p>No items in wishlist.</p>
-            )}
-          </div>
-        </TabsContent>
-
-        {/* Subscription */}
-        <TabsContent value="subscription">
-          <Card className="mt-4 p-6 shadow-md">
-            {subscription ? (
-              <>
-                <p><strong>Plan:</strong> {subscription.plan}</p>
-                <p><strong>Status:</strong> {subscription.status}</p>
-              </>
-            ) : (
-              <p>No active subscription.</p>
-            )}
-          </Card>
-        </TabsContent>
-
-        {/* Addresses */}
-        <TabsContent value="addresses">
-          <div className="flex justify-between items-center mt-4">
-            <h3 className="text-lg font-semibold">Your Addresses</h3>
-            <Button onClick={handleAddAddress}>Add Address</Button>
-          </div>
-          <div className="grid gap-4 mt-4">
-            {addresses.length ? (
-              addresses.map((addr) => (
-                <Card key={addr.id} className="p-4 shadow flex justify-between">
-                  <div>
-                    <p className="font-semibold">{addr.type}</p>
-                    <p>{addr.details}</p>
+          {/* Invoices Tab */}
+          <TabsContent value="invoices">
+            <Card className="border-green-200">
+              <CardHeader><CardTitle>Your Invoices</CardTitle></CardHeader>
+              <CardContent>
+                {invoices.length === 0 ? (
+                  <p>No invoices yet.</p>
+                ) : (
+                  <div className="grid md:grid-cols-2 gap-4">
+                    {invoices.map((inv, idx) => (
+                      <div key={idx} className="p-4 border rounded-lg bg-white shadow-sm">
+                        <p className="font-semibold text-green-700">Invoice #{inv.id}</p>
+                        <p>Total: ₹{inv.totalAmount}</p>
+                        <p className="text-sm text-gray-600">
+                          Date: {new Date(inv.createdAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                    ))}
                   </div>
-                  <Button variant="destructive" onClick={() => handleDeleteAddress(addr.id)}>
-                    Delete
-                  </Button>
-                </Card>
-              ))
-            ) : (
-              <p>No addresses saved.</p>
-            )}
-          </div>
-        </TabsContent>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
 
-        {/* Invoices */}
-        <TabsContent value="invoices">
-          <div className="grid gap-4 mt-4">
-            {invoices.length ? (
-              invoices.map((inv) => (
-                <Card key={inv.id} className="p-4 shadow">
-                  <p><strong>Invoice ID:</strong> {inv.id}</p>
-                  <p><strong>Amount:</strong> ₹{inv.amount}</p>
-                </Card>
-              ))
-            ) : (
-              <p>No invoices found.</p>
-            )}
-          </div>
-        </TabsContent>
-      </Tabs>
+          {/* Address Tab */}
+          <TabsContent value="address">
+            <Card className="border-green-200">
+              <CardHeader className="flex justify-between items-center">
+                <CardTitle>Your Addresses</CardTitle>
+                {!addingAddress && (
+                  <Button
+                    className="bg-green-500 hover:bg-green-600 text-white"
+                    onClick={() => {
+                      setAddingAddress(true);
+                      setEditingAddress({ addressLine: "", city: "", state: "", pincode: "" });
+                    }}
+                  >
+                    <Plus className="w-4 h-4 mr-1" /> Add
+                  </Button>
+                )}
+              </CardHeader>
+              <CardContent>
+                {(addingAddress || editingAddress) && (
+                  <div className="p-4 border rounded-lg bg-green-50 mb-4">
+                    <input
+                      className="border p-2 w-full rounded mb-2"
+                      placeholder="Address Line"
+                      value={editingAddress?.addressLine || ""}
+                      onChange={(e) =>
+                        setEditingAddress({ ...editingAddress!, addressLine: e.target.value })
+                      }
+                    />
+                    <div className="grid grid-cols-3 gap-2">
+                      <input
+                        className="border p-2 rounded"
+                        placeholder="City"
+                        value={editingAddress?.city || ""}
+                        onChange={(e) =>
+                          setEditingAddress({ ...editingAddress!, city: e.target.value })
+                        }
+                      />
+                      <input
+                        className="border p-2 rounded"
+                        placeholder="State"
+                        value={editingAddress?.state || ""}
+                        onChange={(e) =>
+                          setEditingAddress({ ...editingAddress!, state: e.target.value })
+                        }
+                      />
+                      <input
+                        className="border p-2 rounded"
+                        placeholder="Pincode"
+                        value={editingAddress?.pincode || ""}
+                        onChange={(e) =>
+                          setEditingAddress({ ...editingAddress!, pincode: e.target.value })
+                        }
+                      />
+                    </div>
+                    <div className="flex gap-2 mt-3">
+                      <Button className="bg-green-500 text-white" onClick={handleSaveAddress}>
+                        <Save className="w-4 h-4 mr-1" /> Save
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          setEditingAddress(null);
+                          setAddingAddress(false);
+                        }}
+                      >
+                        <X className="w-4 h-4 mr-1" /> Cancel
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {addresses.map((addr, idx) => (
+                  <div
+                    key={idx}
+                    className="p-4 mb-2 border rounded-lg bg-gray-50 flex justify-between items-start"
+                  >
+                    <div>
+                      <p>{addr.addressLine}</p>
+                      <p>
+                        {addr.city}, {addr.state} - {addr.pincode}
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        onClick={() => setEditingAddress(addr)}
+                        className="bg-blue-500 hover:bg-blue-600 text-white"
+                      >
+                        <Edit3 className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => handleDeleteAddress(addr.id!)}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Orders Tab */}
+          <TabsContent value="orders">
+            <Card className="border-green-200">
+              <CardHeader><CardTitle>Your Orders</CardTitle></CardHeader>
+              <CardContent>
+                {orders.length === 0 ? (
+                  <p>No orders yet.</p>
+                ) : (
+                  <div className="grid md:grid-cols-2 gap-4">
+                    {orders.map((order, idx) => (
+                      <div key={idx} className="p-4 border rounded-lg bg-white shadow-sm">
+                        <p className="font-semibold text-green-700">Order #{order.id}</p>
+                        <p>Status: {order.status}</p>
+                        <p>Total: ₹{order.totalAmount}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
     </div>
   );
 }

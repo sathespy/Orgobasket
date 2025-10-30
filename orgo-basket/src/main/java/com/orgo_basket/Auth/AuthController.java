@@ -2,7 +2,9 @@ package com.orgo_basket.Auth;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
+
 import com.orgo_basket.Auth.dto.*;
+import java.util.Map;
 
 @RestController
 @CrossOrigin("*")
@@ -10,8 +12,13 @@ import com.orgo_basket.Auth.dto.*;
 public class AuthController {
 
     private final UserService userService;
+    private final UserDataService userDataService;
+
     @Autowired
-    public AuthController(UserService svc) { this.userService = svc; }
+    public AuthController(UserService svc, UserDataService userDataService) {
+        this.userService = svc;
+        this.userDataService = userDataService;
+    }
 
     @PostMapping("/register")
     public ApiResponse register(@RequestBody RegisterRequest req) {
@@ -55,4 +62,16 @@ public class AuthController {
     public ApiResponse deleteAddress(@PathVariable Long userId) {
         return userService.deleteAddress(userId);
     }
+
+    // ✅ NEW ENDPOINT: Fetch all user-related data (orders, wishlist, addresses, invoices)
+    @GetMapping("/userdata/{userId}")
+    public Map<String, Object> getUserData(@PathVariable Long userId) {
+        return userDataService.getUserData(userId);
+    }
+    
+    @PutMapping("/password/{userId}")
+    public ApiResponse changePassword(@PathVariable Long userId, @RequestBody ChangePasswordRequest req) {
+        return userService.changePassword(userId, req);
+    }
+
 }

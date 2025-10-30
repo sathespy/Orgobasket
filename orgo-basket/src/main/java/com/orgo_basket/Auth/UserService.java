@@ -38,6 +38,8 @@ public class UserService {
         return new ApiResponse(true, "Profile fetched", resp);
     }
 
+    
+    
     public ApiResponse updateUserProfile(Long userId, UserProfileResponse updateReq) {
         Optional<User> opt = userRepository.findById(userId);
         if (opt.isEmpty()) return new ApiResponse(false, "User not found", null);
@@ -169,4 +171,24 @@ public class UserService {
         int num = 100_000 + r.nextInt(900_000);
         return String.valueOf(num);
     }
+    
+ // ✅ Change password (requires old + new)
+    public ApiResponse changePassword(Long userId, ChangePasswordRequest req) {
+        Optional<User> opt = userRepository.findById(userId);
+        if (opt.isEmpty()) return new ApiResponse(false, "User not found", null);
+
+        User u = opt.get();
+
+        // Verify old password
+        if (!passwordEncoder.matches(req.getOldPassword(), u.getPassword())) {
+            return new ApiResponse(false, "Old password is incorrect", null);
+        }
+
+        // Set new password
+        u.setPassword(passwordEncoder.encode(req.getNewPassword()));
+        userRepository.save(u);
+
+        return new ApiResponse(true, "Password updated successfully", null);
+    }
+
 }
