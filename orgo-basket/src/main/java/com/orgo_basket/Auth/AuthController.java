@@ -2,8 +2,11 @@ package com.orgo_basket.Auth;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 
 import com.orgo_basket.Auth.dto.*;
+
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -73,5 +76,11 @@ public class AuthController {
     public ApiResponse changePassword(@PathVariable Long userId, @RequestBody ChangePasswordRequest req) {
         return userService.changePassword(userId, req);
     }
+    
+    @GetMapping("/allusers")
+    public ResponseEntity<List<User>> getAllUsers() {
+        return ResponseEntity.ok(userService.getAllUsers());
+    }
+
 
 }
