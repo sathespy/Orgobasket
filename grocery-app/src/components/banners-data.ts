@@ -1,66 +1,82 @@
+import axiosInstance from "@/Service/axiosInstance"
+
 export interface Banner {
   id: number
   title: string
   subtitle: string
   color: string
   image: string
-  isActive: boolean
   order: number
   createdAt: string
 }
 
-export const banners: Banner[] = [
-  {
-    id: 1,
-    title: "Fresh Fruits & Vegetables",
-    subtitle: "Get 30% OFF on all fresh produce",
-    color: "from-green-400 to-green-600",
-    image: "/fresh-fruits-vegetables-banner.jpg",
-    isActive: true,
-    order: 1,
-    createdAt: "2024-01-01"
-  },
-  {
-    id: 2,
-    title: "Organic Essentials",
-    subtitle: "Premium quality at best prices",
-    color: "from-orange-400 to-orange-600",
-    image: "/organic-products-banner.jpg",
-    isActive: true,
-    order: 2,
-    createdAt: "2024-01-02"
-  },
-  {
-    id: 3,
-    title: "Dairy & Milk Products",
-    subtitle: "Fresh daily deliveries",
-    color: "from-blue-400 to-blue-600",
-    image: "/dairy-milk-products-banner.jpg",
-    isActive: true,
-    order: 3,
-    createdAt: "2024-01-03"
-  }
-]
-
 export const colorOptions = [
-  { value: "from-green-400 to-green-600", label: "Green", preview: "bg-gradient-to-r from-green-400 to-green-600" },
-  { value: "from-blue-400 to-blue-600", label: "Blue", preview: "bg-gradient-to-r from-blue-400 to-blue-600" },
-  { value: "from-orange-400 to-orange-600", label: "Orange", preview: "bg-gradient-to-r from-orange-400 to-orange-600" },
-  { value: "from-purple-400 to-purple-600", label: "Purple", preview: "bg-gradient-to-r from-purple-400 to-purple-600" },
-  { value: "from-pink-400 to-pink-600", label: "Pink", preview: "bg-gradient-to-r from-pink-400 to-pink-600" },
-  { value: "from-red-400 to-red-600", label: "Red", preview: "bg-gradient-to-r from-red-400 to-red-600" },
-  { value: "from-yellow-400 to-yellow-600", label: "Yellow", preview: "bg-gradient-to-r from-yellow-400 to-yellow-600" },
-  { value: "from-indigo-400 to-indigo-600", label: "Indigo", preview: "bg-gradient-to-r from-indigo-400 to-indigo-600" },
-  { value: "from-teal-400 to-teal-600", label: "Teal", preview: "bg-gradient-to-r from-teal-400 to-teal-600" },
-  { value: "from-cyan-400 to-cyan-600", label: "Cyan", preview: "bg-gradient-to-r from-cyan-400 to-cyan-600" }
+  { value: "from-green-400 to-green-600", label: "Green" },
+  { value: "from-blue-400 to-blue-600", label: "Blue" },
+  { value: "from-orange-400 to-orange-600", label: "Orange" },
+  { value: "from-purple-400 to-purple-600", label: "Purple" },
+  { value: "from-pink-400 to-pink-600", label: "Pink" },
+  { value: "from-red-400 to-red-600", label: "Red" },
+  { value: "from-yellow-400 to-yellow-600", label: "Yellow" },
+  { value: "from-indigo-400 to-indigo-600", label: "Indigo" },
+  { value: "from-teal-400 to-teal-600", label: "Teal" },
+  { value: "from-cyan-400 to-cyan-600", label: "Cyan" },
 ]
 
-export const getActiveBanners = (): Banner[] => {
-  return banners
-    .filter(banner => banner.isActive)
-    .sort((a, b) => a.order - b.order)
+// ✅ Base backend URL
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend"
+
+// ✅ Helper to fix image path
+const getFullImageUrl = (image: string) => {
+  if (!image) return "/placeholder.jpg"
+  if (image.startsWith("http") || image.startsWith("data:")) return image
+
+  const fileName = image.replace(/^\/?uploads\//, "").trim()
+  const fullUrl = `${BASE_URL}/file/download/${fileName}`
+
+  console.log("🖼️ Converting image path:", image, "➡️", fullUrl)
+  return fullUrl
 }
 
-export const getBannerById = (id: number): Banner | undefined => {
-  return banners.find(banner => banner.id === id)
+// ✅ Fetch all banners
+export const fetchBanners = async (): Promise<Banner[]> => {
+  try {
+    console.log("📡 Fetching banners from backend...")
+
+    const response = await axiosInstance.get("/banners")
+
+    console.log("✅ Raw banner data from backend:", response.data)
+
+    const banners: Banner[] = response.data.map((b: any) => ({
+      ...b,
+      image: getFullImageUrl(b.image),
+    }))
+
+    console.log("🎨 Processed banners with full image URLs:", banners)
+
+    return banners.sort((a, b) => a.order - b.order)
+  } catch (error) {
+    console.error("❌ Error fetching banners:", error)
+    return []
+  }
+}
+
+// ✅ Fetch banner by ID
+export const fetchBannerById = async (id: number): Promise<Banner | null> => {
+  try {
+    console.log(`📡 Fetching banner with ID: ${id}`)
+
+    const response = await axiosInstance.get(`/banners/${id}`)
+
+    console.log("✅ Raw banner data (single):", response.data)
+
+    const banner = response.data
+    banner.image = getFullImageUrl(banner.image)
+
+    console.log("🎨 Processed single banner:", banner)
+    return banner
+  } catch (error) {
+    console.error(`❌ Error fetching banner with id ${id}:`, error)
+    return null
+  }
 }

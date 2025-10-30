@@ -1,6 +1,7 @@
 package com.orgo_basket.Auth;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 
@@ -190,5 +191,10 @@ public class UserService {
 
         return new ApiResponse(true, "Password updated successfully", null);
     }
+    
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
+    }
+
 
 }
