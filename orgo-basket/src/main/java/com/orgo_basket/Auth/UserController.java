@@ -9,10 +9,13 @@ import com.orgo_basket.order.entity.OrderEntity;
 import com.orgo_basket.order.repository.OrderRepository;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 @RestController
 @RequestMapping("/api/user")
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = "*")
 @RequiredArgsConstructor
 public class UserController {
 
@@ -28,6 +31,12 @@ public class UserController {
     public ResponseEntity<?> getAllUserData(@PathVariable Long userId) {
         return ResponseEntity.ok(userDataService.getUserData(userId));
     }
+
+    @GetMapping("/all")
+    public List<User> getMethodName() {
+        return userRepository.findAll(); 
+    }
+    
 
     // 🟢 Orders
     @GetMapping("/{userId}/orders")
