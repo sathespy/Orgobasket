@@ -43,7 +43,7 @@ const ProductList: React.FC = () => {
     badge: p.badge ?? "",
     description: p.description ?? "",
   });
-
+  //Fetch Img
   const getViewUrl = (image?: string) => {
     if (!image) return "/placeholder.jpg";
     if (image.startsWith("http") || image.startsWith("data:")) return image;
