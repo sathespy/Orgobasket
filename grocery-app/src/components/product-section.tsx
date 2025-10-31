@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { ShoppingCart, Heart } from "lucide-react";
+import { ShoppingCart, Heart, Check } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { getProductsByCategory, ProductDTO } from "@/api/products";
 import { useAuth } from "@/context/AuthContext";
 
@@ -8,7 +9,8 @@ const getProductImageUrl = (image?: string) => {
   if (!image) return "/placeholder.svg";
   if (image.startsWith("http") || image.startsWith("data:")) return image;
 
-  const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
+  const BASE_URL =
+    import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
   return `${BASE_URL}/file/download/${image.replace(/^\/?uploads\//, "")}`;
 };
 
@@ -21,6 +23,7 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
   const [products, setProducts] = useState<ProductDTO[]>([]);
   const [wishlist, setWishlist] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
+  const [addedProductId, setAddedProductId] = useState<number | null>(null); // ✅ for animation
   const { addToCart } = useAuth();
 
   useEffect(() => {
@@ -52,6 +55,12 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
     );
   };
 
+  const handleAddToCart = (product: ProductDTO) => {
+    addToCart({ ...product, quantity: 1 });
+    setAddedProductId(product.id!);
+    setTimeout(() => setAddedProductId(null), 1500); // Reset after 1.5 sec
+  };
+
   if (loading) return <p className="text-center py-8">Loading {title}...</p>;
   if (!products.length) return null;
 
@@ -63,88 +72,121 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
         <div className="h-1 w-12 bg-primary rounded-full"></div>
       </div>
 
-      {/* ✅ Horizontally scrollable container showing 4 cards at a time */}
+      {/* ✅ Horizontally scrollable cards */}
       <div className="relative">
         <div
           className="flex gap-6 overflow-x-auto scroll-smooth pb-4 scrollbar-hide"
-          style={{
-            scrollSnapType: "x mandatory",
-            paddingBottom: "8px",
-          }}
+          style={{ scrollSnapType: "x mandatory", paddingBottom: "8px" }}
         >
-          {products.map((product) => (
-            <div
-              key={product.id}
-              className="bg-card rounded-lg overflow-hidden border border-border hover:shadow-lg transition-all duration-300 group flex-shrink-0"
-              style={{
-                width: "calc(25% - 18px)", // ✅ 4 cards visible at a time
-                minWidth: "260px",          // ✅ maintain same card size
-                scrollSnapAlign: "start",
-              }}
-            >
-              {/* Image */}
-              <div className="relative overflow-hidden bg-muted h-48">
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                />
-                {product.badge && (
-                  <div className="absolute top-2 right-2 bg-accent text-accent-foreground px-2 py-1 rounded text-xs font-bold">
-                    {product.badge}
-                  </div>
-                )}
-                <button
-                  onClick={() => toggleWishlist(product.id!)}
-                  className="absolute top-2 left-2 bg-white/90 hover:bg-white p-2 rounded-full transition"
-                >
-                  <Heart
-                    size={20}
-                    className={
-                      wishlist.includes(product.id!)
-                        ? "fill-red-500 text-red-500"
-                        : "text-gray-600"
-                    }
+          {products.map((product) => {
+            const isAdded = addedProductId === product.id;
+
+            return (
+              <motion.div
+                key={product.id}
+                whileHover={{ scale: 1.02 }}
+                className="bg-card rounded-lg overflow-hidden border border-border hover:shadow-lg transition-all duration-300 group flex-shrink-0"
+                style={{
+                  width: "calc(25% - 18px)",
+                  minWidth: "260px",
+                  scrollSnapAlign: "start",
+                }}
+              >
+                {/* Image */}
+                <div className="relative overflow-hidden bg-muted h-48">
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                   />
-                </button>
-              </div>
-
-              {/* Info */}
-              <div className="p-4 flex flex-col flex-grow">
-                <h3 className="font-semibold text-foreground mb-2 line-clamp-2">
-                  {product.name}
-                </h3>
-
-                <div className="flex items-center gap-1 mb-3">
-                  <div className="flex text-yellow-400">
-                    {"★".repeat(Math.floor(product.rating || 0))}
-                  </div>
-                  <span className="text-xs text-muted-foreground">
-                    ({product.rating || 0})
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="text-lg font-bold text-primary">
-                    ₹{product.price}
-                  </span>
-                  {product.originalPrice && (
-                    <span className="text-sm text-muted-foreground line-through">
-                      ₹{product.originalPrice}
-                    </span>
+                  {product.badge && (
+                    <div className="absolute top-2 right-2 bg-accent text-accent-foreground px-2 py-1 rounded text-xs font-bold">
+                      {product.badge}
+                    </div>
                   )}
+                  <button
+                    onClick={() => toggleWishlist(product.id!)}
+                    className="absolute top-2 left-2 bg-white/90 hover:bg-white p-2 rounded-full transition"
+                  >
+                    <Heart
+                      size={20}
+                      className={
+                        wishlist.includes(product.id!)
+                          ? "fill-red-500 text-red-500"
+                          : "text-gray-600"
+                      }
+                    />
+                  </button>
                 </div>
 
-                <button
-                  onClick={() => addToCart({ ...product, quantity: 1 })}
-                  className="w-full bg-primary text-primary-foreground py-2 rounded-lg font-semibold hover:bg-primary/90 transition flex items-center justify-center gap-2 mt-auto"
-                >
-                  <ShoppingCart size={18} />
-                  Add to Cart
-                </button>
-              </div>
-            </div>
-          ))}
+                {/* Info */}
+                <div className="p-4 flex flex-col flex-grow">
+                  <h3 className="font-semibold text-foreground mb-2 line-clamp-2">
+                    {product.name}
+                  </h3>
+
+                  <div className="flex items-center gap-1 mb-3">
+                    <div className="flex text-yellow-400">
+                      {"★".repeat(Math.floor(product.rating || 0))}
+                    </div>
+                    <span className="text-xs text-muted-foreground">
+                      ({product.rating || 0})
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2 mb-4">
+                    <span className="text-lg font-bold text-primary">
+                      ₹{product.price}
+                    </span>
+                    {product.originalPrice && (
+                      <span className="text-sm text-muted-foreground line-through">
+                        ₹{product.originalPrice}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* ✅ Add to Cart Button with animation */}
+                  <motion.button
+                    onClick={() => handleAddToCart(product)}
+                    whileTap={{ scale: 0.9 }}
+                    className={`w-full py-2 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all duration-300 ${
+                      isAdded
+                        ? "bg-green-600 text-white"
+                        : "bg-blue-600 text-white hover:bg-blue-700r:bg-primary/90"
+                    }`}
+                  >
+                    <AnimatePresence mode="wait" initial={false}>
+                      {isAdded ? (
+                        <motion.div
+                          key="added"
+                          initial={{ scale: 0, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          exit={{ scale: 0, opacity: 0 }}
+                          transition={{ duration: 0.3 }}
+                          className="flex items-center gap-2"
+                        >
+                          <Check size={18} />
+                          <span>Added!</span>
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          key="add"
+                          initial={{ scale: 0.8, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          exit={{ scale: 0.8, opacity: 0 }}
+                          transition={{ duration: 0.3 }}
+                          className="flex items-center gap-2"
+                        >
+                          <ShoppingCart size={18} />
+                          <span>Add to Cart</span>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </motion.button>
+                </div>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </div>

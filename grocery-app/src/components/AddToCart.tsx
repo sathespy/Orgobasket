@@ -85,10 +85,22 @@ const AddToCart: React.FC = () => {
   useEffect(() => {
     const userInfo = localStorage.getItem("user");
     if (userInfo) {
-      const parsedUser = JSON.parse(userInfo); 
-      setUserId(parsedUser.id); // store object in state
+      const parsedUser = JSON.parse(userInfo);
+      setUserId(parsedUser.id);
+      fetchUserAddresses(parsedUser.id); 
     }
+    console.log("Add To Cart ", cart);
   }, []);
+
+  const fetchUserAddresses = async (Id:any) => {
+    try {
+      const response = await axiosInstance.get(`/api/user/${Id}/addresses`);
+      console.log("✅ User Addresses:", response.data[0]);
+      console.log("✅ Form Data ", formData);
+    } catch (error: any) {
+      console.error("❌ Error fetching user addresses:", error.message);
+    }
+  };
 
   const saveLocation = (loc) => {
     setFormData((prev) => ({
@@ -220,7 +232,7 @@ const AddToCart: React.FC = () => {
       });
       return;
     }
-   
+
     try {
 
 
@@ -255,7 +267,7 @@ const AddToCart: React.FC = () => {
         description: "Order Payment",
         order_id: order.id,
 
-        handler: async function (response:any) {
+        handler: async function (response: any) {
           // ✅ 4️⃣ On successful payment, create final order in backend
           const finalOrder = {
             name: formData.name,
@@ -282,19 +294,19 @@ const AddToCart: React.FC = () => {
             text: "Your order has been placed successfully!",
             confirmButtonColor: "#0f766e",
           });
-            setFormData({
-          name: "",
-          email: "",
-          phone: "",
-          address: "",
-          city: "",
-          zipCode: "",
-          location: {
-            label: "",
-            coords: { lat: null, lng: null },
-          },
-        });
-        clearCart();
+          setFormData({
+            name: "",
+            email: "",
+            phone: "",
+            address: "",
+            city: "",
+            zipCode: "",
+            location: {
+              label: "",
+              coords: { lat: null, lng: null },
+            },
+          });
+          clearCart();
           navigate("/");
         },
 
@@ -313,7 +325,7 @@ const AddToCart: React.FC = () => {
       const rzp = new window.Razorpay(options);
       rzp.open();
 
-      rzp.on("payment.failed", function (response:any) {
+      rzp.on("payment.failed", function (response: any) {
         Swal.fire({
           icon: "error",
           title: "Payment Failed",
