@@ -49,7 +49,10 @@ public class UserDataService {
             return result;
         }
 
-        double newBalance = user.getWalletBalance() + amount;
+        // ✅ Handle null wallet safely
+        double currentBalance = user.getWalletBalance() != null ? user.getWalletBalance() : 0.0;
+        double newBalance = currentBalance + amount;
+
         user.setWalletBalance(newBalance);
         userRepository.save(user);
 
