@@ -15,7 +15,6 @@ import Register from "./components/Register";
 import AccountPage from "./components/account"
 import ProductList from "./components/ProductList"
 import AddToCart from "./components/AddToCart"
-import OrderList from "./components/OrderList"
 import AllCategoriesProducts from "./components/AllCategoriesProducts"
 import CategorySection from "./components/CategorySection"
 function HomePage() {
@@ -51,7 +50,6 @@ export default function App() {
         <Route path="/admin/*" element={<AdminDashboard />} />
         <Route path="/categories/:id" element={<ProductList />} />
         <Route path="/cart" element={<AddToCart />} />
-        <Route path="/order" element={<OrderList />} />
         <Route
           path="/account"
           element={
