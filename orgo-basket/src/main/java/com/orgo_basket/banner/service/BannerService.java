@@ -60,6 +60,7 @@ public class BannerService {
 
         existing.setTitle(updatedBanner.getTitle());
         existing.setSubtitle(updatedBanner.getSubtitle());
+        existing.setRedirectTo(updatedBanner.getRedirectTo());
 //        existing.setColor(updatedBanner.getColor());
 //        existing.setActive(updatedBanner.isActive());
         existing.setOrder(updatedBanner.getOrder());

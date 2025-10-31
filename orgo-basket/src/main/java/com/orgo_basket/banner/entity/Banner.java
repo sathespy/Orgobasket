@@ -24,6 +24,9 @@ public class Banner {
     //private String color;
 
    // private boolean isActive = true;
+    
+    @Column(name = "redirect_to")
+    private Long redirectTo;
 
     @Column(name = "display_order")
     private int order;
