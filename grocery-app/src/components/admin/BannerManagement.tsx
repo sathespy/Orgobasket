@@ -24,10 +24,13 @@ const BannerManagement = () => {
   const [editingBanner, setEditingBanner] = useState(null)
   const [uploadedImage, setUploadedImage] = useState(null)
   const [isUploading, setIsUploading] = useState(false)
+  const [categories, setCategories] = useState([]);
+
   const fileInputRef = useRef(null)
   const [formData, setFormData] = useState({
     title: "",
     subtitle: "",
+    redirectTo: "",
     color: "from-green-400 to-green-600",
     order: 1,
     active: true,
@@ -50,7 +53,17 @@ const BannerManagement = () => {
   // 🔹 Load all banners from backend
   useEffect(() => {
     fetchBanners()
+    fetchCategories()
   }, [])
+
+  const fetchCategories = async () => {
+    try {
+      const res = await axiosInstance.get("/api/categories"); // 🔹 adjust endpoint as per backend
+      setCategories(res.data);
+    } catch (err) {
+      console.error("Error fetching categories:", err);
+    }
+  };
 
   const fetchBanners = async () => {
     try {
@@ -60,6 +73,8 @@ const BannerManagement = () => {
       console.error("Error fetching banners:", err)
     }
   }
+
+
 
   // 🔹 File upload handler
   const handleFileUpload = (event) => {
@@ -85,6 +100,7 @@ const BannerManagement = () => {
       const data = new FormData();
       data.append("title", formData.title);
       data.append("subtitle", formData.subtitle);
+      data.append("redirectTo", formData.redirectTo);
       data.append("color", formData.color);
       data.append("order", formData.order);
       data.append("active", formData.active);
@@ -146,6 +162,7 @@ const BannerManagement = () => {
     setFormData({
       title: banner.title || "",
       subtitle: banner.subtitle || "",
+      redirectTo: banner.redirectTo || "",
       color: banner.color || "",
       order: banner.order || 0,
       active: banner.active ?? true,
@@ -222,29 +239,29 @@ const BannerManagement = () => {
 
 
   // frontend: BannerManagement.tsx
- const handleReorder = async (id, direction) => {
-  const index = bannersList.findIndex((b) => b.id === id);
-  if (index === -1) return;
+  const handleReorder = async (id, direction) => {
+    const index = bannersList.findIndex((b) => b.id === id);
+    if (index === -1) return;
 
-  const swapIndex = direction === "up" ? index - 1 : index + 1;
-  if (swapIndex < 0 || swapIndex >= bannersList.length) return;
+    const swapIndex = direction === "up" ? index - 1 : index + 1;
+    if (swapIndex < 0 || swapIndex >= bannersList.length) return;
 
-  // Clone and swap
-  const newList = [...bannersList];
-  [newList[index], newList[swapIndex]] = [newList[swapIndex], newList[index]];
+    // Clone and swap
+    const newList = [...bannersList];
+    [newList[index], newList[swapIndex]] = [newList[swapIndex], newList[index]];
 
-  // ✅ Reassign sequential orders
-  const reordered = newList.map((b, i) => ({ ...b, order: i + 1 }));
+    // ✅ Reassign sequential orders
+    const reordered = newList.map((b, i) => ({ ...b, order: i + 1 }));
 
-  setBannersList(reordered);
+    setBannersList(reordered);
 
-  try {
-    // ✅ Send entire updated order list to backend
-    await axiosInstance.put(`/banners/reorder`, { orders: reordered });
-  } catch (err) {
-    console.error("Error reordering banner:", err);
-  }
-};
+    try {
+      // ✅ Send entire updated order list to backend
+      await axiosInstance.put(`/banners/reorder`, { orders: reordered });
+    } catch (err) {
+      console.error("Error reordering banner:", err);
+    }
+  };
 
 
 
@@ -309,6 +326,27 @@ const BannerManagement = () => {
                   required
                 />
               </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="redirectto">Redirect To Category</Label>
+                <select
+                  id="redirectto"
+                  value={formData.redirectTo}
+                  onChange={(e) => setFormData((p) => ({ ...p, redirectTo: e.target.value }))}
+                  className="w-full border rounded-md p-2"
+                  required
+                >
+
+                  <option value="">Select Category</option>
+                  <option value="all">All Products</option>
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
 
               {/* Image Upload */}
               <div className="space-y-2">

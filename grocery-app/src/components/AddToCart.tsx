@@ -450,8 +450,14 @@ export default function AddToCart() {
 
       const rzp = new window.Razorpay(options);
       rzp.open();
+
       rzp.on("payment.failed", function (response: any) {
-        Swal.fire({ icon: "error", title: "Payment Failed", text: response.error.description, confirmButtonColor: "#ef4444" });
+        Swal.fire({
+          icon: "error",
+          title: "Payment Failed",
+          text: response.error.description,
+          confirmButtonColor: "#ef4444",
+        });
       });
     } catch (error) {
       console.error("Payment Error:", error);

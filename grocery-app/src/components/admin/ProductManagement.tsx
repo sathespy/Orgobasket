@@ -177,19 +177,26 @@ const loadProducts = async () => {
     const data: ProductDTO[] = await getProducts(); // fetch from API
     console.log("Raw products fetched from API:", data);
 
-    const mappedProducts: Product[] = data.map((p) => ({
-      id: p.id ?? 0,
-      name: p.name ?? "Unknown",
-      category: cat?.slug ?? p.categoryName?.toLowerCase().replace(/\s+/g, "-") ?? "uncategorized",
-      price: p.price ?? 0,
-      originalPrice: p.originalPrice ?? undefined,
-      rating: p.rating ?? 0,
-      stock: p.stockQuantity ?? 0,
-      image: getViewUrl(p.image), // ✅ Use helper here
-      badge: p.badge,
-      description: p.description ?? "",
-      isActive: true,
-    }));
+    const mappedProducts: Product[] = data.map((p) => {
+      const cat = categories.find((c) => c.name === p.categoryName);
+
+      return {
+        id: p.id ?? 0,
+        name: p.name ?? "Unknown",
+        category:
+          cat?.slug ??
+          p.categoryName?.toLowerCase().replace(/\s+/g, "-") ??
+          "uncategorized",
+        price: p.price ?? 0,
+        originalPrice: p.originalPrice ?? undefined,
+        rating: p.rating ?? 0,
+        stock: p.stockQuantity ?? 0,
+        image: getViewUrl(p.image),
+        badge: p.badge,
+        description: p.description ?? "",
+        isActive: true,
+      };
+    });
 
     console.log("Mapped products for frontend state:", mappedProducts);
     setProducts(mappedProducts);

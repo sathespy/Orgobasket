@@ -73,6 +73,10 @@ export default function PromoBanners() {
     return `${BASE_URL}/file/download/${fileName}`
   }
 
+  function handleShopNow(banner: Banner): void {
+    throw new Error("Function not implemented.");
+  }
+
   return (
     <div className="relative w-full overflow-hidden bg-muted">
       {/* ✅ Animated Offer Scroller (React-based) */}
@@ -170,10 +174,16 @@ export default function PromoBanners() {
 
                   {/* ✅ Text Content */}
                   <div className="relative z-20 text-center text-white px-4">
-                    <h2 className="text-3xl md:text-4xl font-bold mb-2 drop-shadow-lg">
-                      {banner.title}
-                    </h2>
-                    <p className="text-lg md:text-xl mb-4 drop-shadow-md">{banner.subtitle}</p>
+                    <h2 className="text-3xl md:text-4xl font-bold mb-2">{banner.title}</h2>
+                    <p className="text-lg md:text-xl mb-4">{banner.subtitle}</p>
+
+                    {/* ✅ Shop Now Button */}
+                    <button
+                      onClick={() => handleShopNow(banner)}
+                      className="bg-white text-primary px-6 py-2 rounded-full font-semibold hover:shadow-lg transition"
+                    >
+                      Shop Now
+                    </button>
                   </div>
                 </div>
               </div>
