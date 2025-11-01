@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import Header from "./header";
+import { useNavigate } from "react-router-dom"; // ✅ missing import fixed
 import Footer from "./footer";
 import CategoryIcons from "./category-icons";
 import { useAuth } from "@/context/AuthContext";
@@ -33,7 +34,7 @@ const ProductList: React.FC = () => {
   const [addedProductId, setAddedProductId] = useState<number | null>(null);
 
   const { addToCart, selectedCategory } = useAuth();
-
+   const navigate = useNavigate();
   const mapProduct = (p: ProductDTO): Product => ({
     id: p.id ?? 0,
     name: p.name,
@@ -99,6 +100,7 @@ const ProductList: React.FC = () => {
       : products.filter((p) => p.category.toLowerCase() === currentCategory);
 
   const handleAddToCart = (product: Product) => {
+     e.stopPropagation(); // ✅ Prevent navigation when clicking "Add to Cart"
     addToCart({ ...product, quantity: 1 });
     setAddedProductId(product.id);
 
@@ -127,6 +129,7 @@ const ProductList: React.FC = () => {
                     <motion.div
                       key={product.id}
                       whileHover={{ scale: 1.02 }}
+                       onClick={() => navigate(`/product/${product.id}`)} // ✅ navigate to view page
                       className="border rounded-xl shadow-md hover:shadow-lg transition-all bg-white overflow-hidden flex flex-col justify-between"
                     >
                       <img

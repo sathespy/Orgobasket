@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
 import { Search, Eye, Package, Truck, CheckCircle, Clock, XCircle, Coins, Receipt, Printer } from "lucide-react"
 
+
 interface OrderItem {
   id: number
   name: string
@@ -126,8 +127,8 @@ const OrderManagement = () => {
 
   const filteredOrders = orders.filter(order => {
     const matchesSearch = order.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         order.customerEmail.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         order.id.toString().includes(searchTerm)
+      order.customerEmail.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      order.id.toString().includes(searchTerm)
     const matchesStatus = statusFilter === "all" || order.status === statusFilter
     return matchesSearch && matchesStatus
   })
@@ -136,59 +137,192 @@ const OrderManagement = () => {
     if (newStatus === "cancelled") {
       const order = orders.find(o => o.id === orderId)
       if (order && order.status !== "cancelled" && order.paymentStatus === "paid") {
-        setOrders(prev => prev.map(o => 
-          o.id === orderId 
-            ? { 
-                ...o, 
-                status: newStatus,
-                refundCoins: o.totalAmount,
-                refundedBy: "system"
-              }
+        setOrders(prev => prev.map(o =>
+          o.id === orderId
+            ? {
+              ...o,
+              status: newStatus,
+              refundCoins: o.totalAmount,
+              refundedBy: "system"
+            }
             : o
         ))
-        
+
         const userId = order.customerEmail === "john@example.com" ? 1 :
-                      order.customerEmail === "jane@example.com" ? 2 :
-                      order.customerEmail === "mike@example.com" ? 3 : 4
-        
-        setUserCoins(prev => prev.map(uc => 
-          uc.userId === userId 
+          order.customerEmail === "jane@example.com" ? 2 :
+            order.customerEmail === "mike@example.com" ? 3 : 4
+
+        setUserCoins(prev => prev.map(uc =>
+          uc.userId === userId
             ? { ...uc, coinBalance: uc.coinBalance + order.totalAmount }
             : uc
         ))
       } else {
-        setOrders(prev => prev.map(o => 
+        setOrders(prev => prev.map(o =>
           o.id === orderId ? { ...o, status: newStatus } : o
         ))
       }
     } else if (newStatus === "confirmed") {
-      setOrders(prev => prev.map(order => 
-        order.id === orderId 
-          ? { 
-              ...order, 
-              status: newStatus,
-              billGenerated: true,
-              confirmedAt: new Date().toISOString()
-            }
+      setOrders(prev => prev.map(order =>
+        order.id === orderId
+          ? {
+            ...order,
+            status: newStatus,
+            billGenerated: true,
+            confirmedAt: new Date().toISOString()
+          }
           : order
       ))
     } else {
-      setOrders(prev => prev.map(order => 
-        order.id === orderId 
+      setOrders(prev => prev.map(order =>
+        order.id === orderId
           ? { ...order, status: newStatus }
           : order
       ))
     }
   }
 
-  const handlePrintBill = () => {
-    window.print()
-  }
+  const printThermalBill = async (order: any) => {
+    if (!order) return;
 
-  const handleViewBill = (order: Order) => {
+    const { id, orderDate, totalAmount, items } = order;
+
+
+    const printWindow = window.open("", "_blank", "width=400,height=600");
+    if (!printWindow) return;
+
+    const htmlContent = `
+  <html>
+    <head>
+      <title>Bill - ${id}</title>
+      <style>
+        @page {
+          size: 80mm auto;
+          margin: 0;
+        }
+        * {
+          box-sizing: border-box;
+        }
+        body {
+          width: 80mm;
+          margin: 0;
+          padding: 6px;
+          font-family: 'Courier New', monospace;
+          font-size: 11px;
+          line-height: 1.2;
+          color: #000;
+          -webkit-print-color-adjust: exact;
+        }
+        h2, h3, p {
+          margin: 2px 0;
+          text-align: center;
+        }
+        .dashed-line {
+          border-top: 1px dashed #000;
+          margin: 6px 0;
+        }
+        table {
+          width: 100%;
+          border-collapse: collapse;
+        }
+        th, td {
+          padding: 2px 0;
+          vertical-align: top;
+        }
+        th {
+          text-align: left;
+        }
+        td:last-child, th:last-child {
+          text-align: right;
+        }
+        img.qr {
+          display: block;
+          margin: 10px auto;
+          width: 90px;
+          height: 90px;
+        }
+        .footer {
+          text-align: center;
+          font-size: 10px;
+          margin-top: 6px;
+        }
+      </style>
+    </head>
+    <body>
+      <h2>🛒 ORGO BASKET</h2>
+      <p>Gubalala Main Road, near Anjunaya Temple</p>
+      <p>Karnataka (29)</p>
+      <p>Ph: 8431187203</p>
+      <p>Email: freshbasket247@gmail.com</p>
+
+      <div class="dashed-line"></div>
+      <p><strong>Tax Invoice</strong></p>
+      <p>Order No: ${id}</p>
+      <p>Date: ${new Date(orderDate).toLocaleDateString()}</p>
+      <div class="dashed-line"></div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Item</th>
+            <th>Amt</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${items
+        .map(
+          (item: any, index: number) => `
+              <tr>
+                <td>${index + 1}</td>
+                <td>${item.name}</td>
+                <td>${(item.price * item.quantity).toFixed(2)}</td>
+              </tr>`
+        )
+        .join("")}
+        </tbody>
+      </table>
+
+      <div class="dashed-line"></div>
+      <p><strong>Total:</strong> ₹${totalAmount.toFixed(2)}</p>
+      <p><strong>Received:</strong> ₹${totalAmount.toFixed(2)}</p>
+      <p><strong>Balance:</strong> ₹0.00</p>
+      <div class="dashed-line"></div>
+
+      
+      <p>Scan to Pay</p>
+
+      <div class="dashed-line"></div>
+      <div class="footer">
+        <p><strong>Terms & Conditions</strong></p>
+        <p>Goods once sold will not be taken back.</p>
+        <p>Thank you for shopping with us!</p>
+      </div>
+    </body>
+  </html>
+  `;
+
+    printWindow.document.write(htmlContent);
+    printWindow.document.close();
+
+    // Ensure print scaling is correct
+    printWindow.onload = () => {
+      printWindow.focus();
+      printWindow.print();
+      setTimeout(() => printWindow.close(), 500);
+    };
+  };
+  // const handleViewBill = (order: Order) => {
+  //   setSelectedBillOrder(order)
+  //   setIsBillDialogOpen(true)
+  // }
+
+  const handlePrintBill = async (order: Order) => {
     setSelectedBillOrder(order)
     setIsBillDialogOpen(true)
-  }
+    await printThermalBill(order);
+  };
+
 
   const getStatusIcon = (status: Order["status"]) => {
     switch (status) {
@@ -368,8 +502,8 @@ const OrderManagement = () => {
                     <div className="space-y-1">
                       {order.items.map((item) => (
                         <div key={item.id} className="flex items-center space-x-2">
-                          <img 
-                            src={item.image} 
+                          <img
+                            src={item.image}
                             alt={item.name}
                             className="w-6 h-6 object-cover rounded"
                             onError={(e) => {
@@ -407,11 +541,16 @@ const OrderManagement = () => {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => handleViewBill(order)}
+                        onClick={() => {
+                          setSelectedBillOrder(order);
+                          setIsBillDialogOpen(true);
+                        }}
+                        className="flex items-center gap-1"
                       >
-                        <Receipt className="h-4 w-4 mr-1" />
-                        View Bill
+                        <Printer className="h-4 w-4" /> Print Bill
                       </Button>
+
+
                     ) : (
                       <span className="text-sm text-gray-400">N/A</span>
                     )}
@@ -466,8 +605,8 @@ const OrderManagement = () => {
                                 {order.items.map((item) => (
                                   <div key={item.id} className="flex items-center justify-between border-b pb-2">
                                     <div className="flex items-center space-x-3">
-                                      <img 
-                                        src={item.image} 
+                                      <img
+                                        src={item.image}
                                         alt={item.name}
                                         className="w-10 h-10 object-cover rounded"
                                         onError={(e) => {
@@ -550,11 +689,20 @@ const OrderManagement = () => {
                   <DialogTitle className="text-2xl font-bold">Bill</DialogTitle>
                   <DialogDescription>Order Invoice</DialogDescription>
                 </DialogHeader>
-                <Button onClick={handlePrintBill} className="gap-2">
-                  <Printer className="h-4 w-4" />
-                  Print Bill
+
+                {/* Print Button inside dialog */}
+                <Button
+                  onClick={() => {
+                    if (selectedBillOrder) {
+                      printThermalBill(selectedBillOrder);
+                    }
+                  }}
+                  className="flex items-center gap-2 bg-green-600 text-white hover:bg-green-700"
+                >
+                  <Printer className="h-4 w-4" /> Print Bill
                 </Button>
               </div>
+
 
               {/* Bill Content */}
               <div id="bill-content" className="space-y-6">
