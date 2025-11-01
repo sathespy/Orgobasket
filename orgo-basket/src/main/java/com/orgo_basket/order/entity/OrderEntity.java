@@ -48,7 +48,7 @@ public class OrderEntity {
     
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private OrderStatus orderStatus = OrderStatus.PENDING;
+    private OrderStatus orderStatus;
 
     private String address;
     private String city;

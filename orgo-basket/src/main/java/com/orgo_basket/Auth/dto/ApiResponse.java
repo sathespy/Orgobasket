@@ -12,7 +12,5 @@ import lombok.Setter;
 public class ApiResponse {
     private boolean success;
     private String message;
-    private Object data;
-
-   
+    private Object data; 
 }

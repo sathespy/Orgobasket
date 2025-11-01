@@ -7,6 +7,9 @@ import { Trash2, ShoppingCart, Plus, Minus, ArrowLeft, MapPin, User, Mail, Phone
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import Swal from "sweetalert2";
+import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
+import axiosInstance from "@/Service/axiosInstance";
+
 
 interface CustomerDetails {
   name: string;
@@ -23,20 +26,18 @@ declare global {
     Razorpay: any;
   }
 }
+// ✅ Move this OUTSIDE component
+const libraries: ("places")[] = ["places"];
 
-import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
-import axiosInstance from "@/Service/axiosInstance"
-
-
+// ✅ You can also move BASE_LOCATION here
 const BASE_LOCATION = { lat: 18.968322, lng: 73.131884 }; // Panvel
 
-// Distance in km using Haversine formula
 function haversineDistance(lat1, lng1, lat2, lng2) {
   const R = 6371;
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
   const dLng = ((lng2 - lng1) * Math.PI) / 180;
   const a =
-    Math.sin(dLat / 2) ** 2 +
+    Math.sin(dLat / 2) ** 2 +zz
     Math.cos((lat1 * Math.PI) / 180) *
     Math.cos((lat2 * Math.PI) / 180) *
     Math.sin(dLng / 2) ** 2;
@@ -68,11 +69,12 @@ const AddToCart: React.FC = () => {
   const [showSweetMessage, setShowSweetMessage] = useState(false);
 
   const { isLoaded } = useLoadScript({
-    googleMapsApiKey: "YOUR_GOOGLE_MAPS_API_KEY",
+   googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "",
+    libraries,
   });
 
-
   const [isSubmitted, setIsSubmitted] = useState(false);
+
   // 🧮 Calculations
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0)
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
@@ -87,18 +89,36 @@ const AddToCart: React.FC = () => {
     if (userInfo) {
       const parsedUser = JSON.parse(userInfo);
       setUserId(parsedUser.id);
-      fetchUserAddresses(parsedUser.id); 
+      fetchAddress(parsedUser.id);
     }
     console.log("Add To Cart ", cart);
   }, []);
 
-  const fetchUserAddresses = async (Id:any) => {
+  const fetchAddress = async (id: any) => {
     try {
-      const response = await axiosInstance.get(`/api/user/${Id}/addresses`);
-      console.log("✅ User Addresses:", response.data[0]);
-      console.log("✅ Form Data ", formData);
+      const response = await axiosInstance.get(`/api/user/${id}/addresses`);
+      console.log("✅ User Addresses:", response.data);
+
+      if (response.data && response.data.length > 0) {
+        const firstAddress = response.data[0];
+        const { user, addressLine, city, pincode } = firstAddress;
+
+        // ✅ Set only 0th index address into formData
+        setFormData({
+          name: user.name || "",
+          email: user.email || "",
+          phone: user.phone || "",
+          address: addressLine || "",
+          city: city || "",
+          zipCode: pincode || "",
+          location: {
+            label: `${addressLine}, ${city}`,
+            coords: { lat: null, lng: null }, // you can later update these if needed
+          },
+        });
+      }
     } catch (error: any) {
-      console.error("❌ Error fetching user addresses:", error.message);
+      console.error("❌ Error fetching user address:", error.message);
     }
   };
 
@@ -278,6 +298,7 @@ const AddToCart: React.FC = () => {
             zipCode: formData.zipCode,
             location: formData.location,
             items: cart,
+            orderStatus:"PENDING",
             total: amount,
             paymentId: response.razorpay_payment_id,
             orderIdRazorpay: response.razorpay_order_id,
@@ -286,6 +307,7 @@ const AddToCart: React.FC = () => {
             amountPaid: total,
             userId: userId, // logged-in user id
           };
+
           console.log("Final Order Data : ", finalOrder);
           await axiosInstance.post("/api/orders/create", finalOrder);
           Swal.fire({

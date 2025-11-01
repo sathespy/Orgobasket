@@ -1,0 +1,16 @@
+package com.orgo_basket.order.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.orgo_basket.Auth.User;
+import com.orgo_basket.order.entity.AddToCart;
+
+public interface AddToCartRepository extends JpaRepository<AddToCart, Long> {
+
+    List<AddToCart> findByUser(User user);
+
+    Optional<AddToCart> findByUserIdAndVariantId(Long userId, Long variantId);
+}
