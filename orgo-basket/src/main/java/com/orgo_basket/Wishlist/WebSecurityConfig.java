@@ -1,3 +1,4 @@
+package com.orgo_basket.Wishlist;
 //package com.orgo_basket.Auth;
 //
 //import org.springframework.context.annotation.Bean;

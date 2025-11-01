@@ -54,7 +54,7 @@ export default function AccountPage() {
 
   const navigate = useNavigate();
   const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
-  const userId = storedUser?.id;
+  const userId = storedUser?.id?.userId;
 
   useEffect(() => {
     if (!userId) {

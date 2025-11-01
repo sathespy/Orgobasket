@@ -17,6 +17,7 @@ import ProductList from "./components/ProductList"
 import AddToCart from "./components/AddToCart"
 import AllCategoriesProducts from "./components/AllCategoriesProducts"
 import CategorySection from "./components/CategorySection"
+
 function HomePage() {
 
   return (

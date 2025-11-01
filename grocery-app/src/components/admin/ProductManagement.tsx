@@ -172,45 +172,45 @@ const ProductManagement: React.FC = () => {
   loadCategories();
 }, []);
 
-const loadProducts = async () => {
-  try {
-    const data: ProductDTO[] = await getProducts(); // fetch from API
-    console.log("Raw products fetched from API:", data);
+// const loadProducts = async () => {
+//   try {
+//     // const data: ProductDTO[] = await getProducts(); // fetch from API
+//     console.log("Raw products fetched from API:", data);
 
-    const mappedProducts: Product[] = data.map((p) => {
-      const cat = categories.find((c) => c.name === p.categoryName);
+//     const mappedProducts: Product[] = data.map((p) => {
+//       const cat = categories.find((c) => c.name === p.categoryName);
 
-      return {
-        id: p.id ?? 0,
-        name: p.name ?? "Unknown",
-        category:
-          cat?.slug ??
-          p.categoryName?.toLowerCase().replace(/\s+/g, "-") ??
-          "uncategorized",
-        price: p.price ?? 0,
-        originalPrice: p.originalPrice ?? undefined,
-        rating: p.rating ?? 0,
-        stock: p.stockQuantity ?? 0,
-        image: getViewUrl(p.image),
-        badge: p.badge,
-        description: p.description ?? "",
-        isActive: true,
-      };
-    });
+//       return {
+//         id: p.id ?? 0,
+//         name: p.name ?? "Unknown",
+//         category:
+//           cat?.slug ??
+//           p.categoryName?.toLowerCase().replace(/\s+/g, "-") ??
+//           "uncategorized",
+//         price: p.price ?? 0,
+//         originalPrice: p.originalPrice ?? undefined,
+//         rating: p.rating ?? 0,
+//         stock: p.stockQuantity ?? 0,
+//         image: getViewUrl(p.image),
+//         badge: p.badge,
+//         description: p.description ?? "",
+//         isActive: true,
+//       };
+//     });
 
-    console.log("Mapped products for frontend state:", mappedProducts);
-    setProducts(mappedProducts);
-  } catch (error) {
-    console.error("Failed to fetch products:", error);
-    alert("Failed to fetch products. Check console.");
-  }
-};
+//     console.log("Mapped products for frontend state:", mappedProducts);
+//     setProducts(mappedProducts);
+//   } catch (error) {
+//     console.error("Failed to fetch products:", error);
+//     alert("Failed to fetch products. Check console.");
+//   }
+// };
 
 
 
 // Call on component mount
 useEffect(() => {
-  loadProducts();
+  // loadProducts();
 }, []);
 
 // Update filteredProducts whenever products or filters change
@@ -263,17 +263,17 @@ const handleSubmit = async (e: React.FormEvent) => {
   try {
     let response;
 
-    if (editingProduct) {
-      // ✅ Update existing product
-      response = await updateProduct(editingProduct.id, payload);
-      console.log("✅ Product updated successfully:", response);
-    } else {
-      // ✅ Create new product
-      response = await createProduct(payload);
-      console.log("✅ Product created successfully:", response);
-    }
+    // if (editingProduct) {
+    //   // ✅ Update existing product
+    //   response = await updateProduct(editingProduct.id, payload);
+    //   console.log("✅ Product updated successfully:", response);
+    // } else {
+    //   // ✅ Create new product
+    //   response = await createProduct(payload);
+    //   console.log("✅ Product created successfully:", response);
+    // }
 
-    await loadProducts(); // Refresh products list
+    // await loadProducts(); // Refresh products list
     resetForm();
   } catch (error: any) {
     console.error("❌ Failed to save product:", error.response?.data || error.message);

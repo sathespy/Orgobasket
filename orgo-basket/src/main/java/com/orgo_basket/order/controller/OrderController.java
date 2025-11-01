@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import com.orgo_basket.order.dto.OrderRequestDTO;
+//import com.orgo_basket.order.dto.OrderRequestDTO;
 import com.orgo_basket.order.entity.OrderEntity;
 import com.orgo_basket.order.service.OrderService;
 import com.orgo_basket.razorpay.RazorpayService;
@@ -25,10 +25,10 @@ public class OrderController {
     /**
      * Save Order in Database (Order + Items)
      */
-    @PostMapping("/create")
-    public OrderEntity createOrder(@RequestBody OrderRequestDTO dto) {
-        return orderService.createOrder(dto);
-    }
+//    @PostMapping("/create")
+//    public OrderEntity createOrder(@RequestBody OrderRequestDTO dto) {
+//        return orderService.createOrder(dto);
+//    }
 
     /**
      * Create Razorpay Order (returns payment order from Razorpay)
