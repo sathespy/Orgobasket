@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -20,9 +20,9 @@ import { Card } from "@/components/ui/card";
 import Swal from "sweetalert2";
 import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
 import axiosInstance from "@/Service/axiosInstance";
+import { motion } from "framer-motion";
 
-// ---------------------- types ----------------------
-interface CustomerDetails {
+type CustomerDetails = {
   name: string;
   email: string;
   phone: string;
@@ -30,13 +30,7 @@ interface CustomerDetails {
   city: string;
   zipCode: string;
   location: { label: string; coords: { lat: number | null; lng: number | null } };
-}
-
-declare global {
-  interface Window {
-    Razorpay: any;
-  }
-}
+};
 
 type BackendOfferRaw = {
   id: number;
@@ -67,11 +61,11 @@ type CartItem = {
   category?: string;
 };
 
-// ---------------------- constants & helpers ----------------------
-const BASE_LOCATION = { lat: 18.968322, lng: 73.131884 }; // Panvel
+const BASE_LOCATION = { lat: 18.968322, lng: 73.131884 };
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
 
 function haversineDistance(lat1: number, lng1: number, lat2: number, lng2: number) {
-  const R = 6371;
+  const R = 6371; // km
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
   const dLng = ((lng2 - lng1) * Math.PI) / 180;
   const a =
@@ -83,16 +77,13 @@ function haversineDistance(lat1: number, lng1: number, lat2: number, lng2: numbe
   return R * c;
 }
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
-
-const getViewUrl = (image: string | undefined) => {
+const getViewUrl = (image?: string) => {
   if (!image) return "/placeholder.jpg";
   if (image.startsWith("http") || image.startsWith("data:")) return image;
   const fileName = image.replace(/^\/?uploads\//, "").trim();
   return `${BASE_URL}/file/download/${fileName}`;
 };
 
-// ---------------------- small presentational components ----------------------
 function CartItemCard({ item, onDecrease, onIncrease, onRemove }: any) {
   return (
     <Card className="p-4 sm:p-6 hover:shadow-lg transition-shadow">
@@ -140,9 +131,7 @@ function CartItemCard({ item, onDecrease, onIncrease, onRemove }: any) {
   );
 }
 
-// ---------------------- main component ----------------------
 export default function AddToCart() {
-  // combine all from useAuth in one call
   const { cart, removeFromCart, clearCart, increaseQuantity, decreaseQuantity, user } = useAuth();
   const navigate = useNavigate();
 
@@ -162,7 +151,8 @@ export default function AddToCart() {
   const [marker, setMarker] = useState<{ lat: number; lng: number }>(BASE_LOCATION);
   const [showSweetMessage, setShowSweetMessage] = useState(false);
 
-  const { isLoaded } = useLoadScript({ googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "" });
+  const { isLoaded } = useLoadScript({ googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY ?? "" });
+
   const [showAddModal, setShowAddModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [newAddress, setNewAddress] = useState({
@@ -176,30 +166,64 @@ export default function AddToCart() {
   const [userId, setUserId] = useState<any>(null);
 
   useEffect(() => {
-    const userInfo = localStorage.getItem("user");
-    if (userInfo) {
-      const parsedUser = JSON.parse(userInfo);
-      setUserId(parsedUser.id);
-      // prefill some fields if available
-      setFormData((prev) => ({ ...prev, name: parsedUser.name || prev.name, email: parsedUser.email || prev.email }));
+    // Try to fill form name/email from localStorage -> fallback to context user
+    const raw = localStorage.getItem("user");
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        const uid = (parsed && (parsed.userId ?? parsed.id ?? (parsed.id?.userId ?? null))) ?? null;
+        setUserId(uid ?? parsed?.userId ?? parsed?.id ?? null);
+        setFormData((prev) => ({
+          ...prev,
+          name: parsed?.name ?? prev.name,
+          email: parsed?.email ?? prev.email,
+          phone: parsed?.phone ?? prev.phone,
+        }));
+      } catch {
+        if (user?.id) {
+          setUserId(user.id);
+          setFormData((prev) => ({ ...prev, name: user.name ?? prev.name, email: user.email ?? prev.email, phone: user.phone ?? prev.phone }));
+        }
+      }
     } else if (user?.id) {
       setUserId(user.id);
-      setFormData((prev) => ({ ...prev, name: user.name || prev.name, email: user.email || prev.email }));
+      setFormData((prev) => ({ ...prev, name: user.name ?? prev.name, email: user.email ?? prev.email, phone: user.phone ?? prev.phone }));
     }
   }, [user]);
 
-  // ADDRESS state
+  // ADDRESSES
   const [addresses, setAddresses] = useState<any[]>([]);
   const [selectedAddress, setSelectedAddress] = useState<string>("");
 
-  // fetch addresses function (reusable)
+  const getUserId = () => {
+    // robust extraction: userId from state, local user object, or nested shapes
+    try {
+      const raw = localStorage.getItem("user");
+      const r = raw ? JSON.parse(raw) : user;
+      if (!r) return null;
+      if (typeof r === "number" || typeof r === "string") return r;
+      if (typeof r === "object") {
+        if (r.userId && (typeof r.userId === "number" || typeof r.userId === "string")) return r.userId;
+        if (r.id && (typeof r.id === "number" || typeof r.id === "string")) return r.id;
+        // case where id is embedded object like { id: { userId: 1 } }
+        if (r.id && typeof r.id === "object" && (r.id.userId || r.id.id)) return r.id.userId ?? r.id.id;
+      }
+      return null;
+    } catch {
+      return user?.id ?? null;
+    }
+  };
+
   const fetchAddresses = async () => {
-    const uid = userId ?? user?.id;
-    if (!uid) return;
+    const uid = getUserId();
+    if (!uid) {
+      return;
+    }
     try {
       const res = await axiosInstance.get(`/api/user/${uid}/addresses`);
-      // backend might wrap data, adjust as needed
-      setAddresses(res.data || []);
+      const data = res?.data ?? [];
+      // Accept either array or { addresses: [...] } wrapper
+      setAddresses(Array.isArray(data) ? data : data?.addresses ?? []);
     } catch (err) {
       console.error("Error fetching addresses:", err);
     }
@@ -210,7 +234,6 @@ export default function AddToCart() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
-  // when selectedAddress changes, populate formData
   useEffect(() => {
     if (!selectedAddress) return;
     const addr = addresses.find((a) => String(a.id) === String(selectedAddress));
@@ -221,59 +244,58 @@ export default function AddToCart() {
         address: `${addr.street ?? ""}${addr.street && addr.city ? ", " : ""}${addr.city ?? ""}${addr.state ? ", " + addr.state : ""}`,
         city: addr.city ?? prev.city,
         zipCode: addr.pincode ?? prev.zipCode,
+        phone: addr.phone ?? prev.phone,
       }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedAddress]);
 
-  // handle add address
+  // ADD ADDRESS
   const handleAddAddress = async () => {
     if (!newAddress.fullName || !newAddress.street) {
-      alert("Please fill all required fields");
+      Swal.fire({ icon: "warning", title: "Please fill all required fields" });
       return;
     }
 
-    const uid = userId ?? user?.id;
+    const uid = getUserId();
     if (!uid) {
-      alert("User not identified. Please login.");
+      Swal.fire({ icon: "error", title: "User not identified. Please login." });
       return;
     }
 
     try {
       setLoading(true);
-      // Adjust endpoint to match your backend; using POST to create a new address
       await axiosInstance.post(`/api/user/${uid}/addresses`, newAddress);
       Swal.fire({ icon: "success", title: "Address added successfully!", confirmButtonColor: "#0f766e" });
       setShowAddModal(false);
       setNewAddress({ fullName: "", street: "", city: "", state: "", pincode: "" });
-      await fetchAddresses(); // Refresh address list
+      await fetchAddresses();
     } catch (err) {
-      console.error(err);
+      console.error("Failed to add address:", err);
       Swal.fire({ icon: "error", title: "Failed to add address" });
     } finally {
       setLoading(false);
     }
   };
 
-  // totals
+  // TOTALS
   const totalItems = useMemo(() => cart.reduce((s: number, i: any) => s + i.quantity, 0), [cart]);
   const subtotal = useMemo(() => cart.reduce((s: number, i: any) => s + i.price * i.quantity, 0), [cart]);
   const discount = subtotal > 5000 ? Math.round(subtotal * 0.1) : 0;
   const coins = Math.floor(subtotal / 100);
   const total = subtotal - discount;
 
-  // offers state
+  // OFFERS
   const [offers, setOffers] = useState<Offer[]>([]);
   const [selectedOffer, setSelectedOffer] = useState<Offer | null>(null);
   const [offerItem, setOfferItem] = useState<CartItem | null>(null);
 
-  // fetch offers and normalize shape
   useEffect(() => {
     let mounted = true;
     (async () => {
       try {
-        const res = await fetch(`${BASE_URL}/api/special-offers/active`);
-        const data: BackendOfferRaw[] = await res.json();
+        const res = await axiosInstance.get(`/api/special-offers/active`);
+        const data: BackendOfferRaw[] = res?.data ?? [];
         if (!mounted) return;
         const normalized: Offer[] = (data || [])
           .filter((d) => d && d.active)
@@ -281,7 +303,7 @@ export default function AddToCart() {
             id: d.id,
             offerName: d.product?.name ? `${d.product.name} — Special` : `Special Offer #${d.id}`,
             minCartValue: Number(d.minCartValue ?? 0),
-            offerProductName: d.product?.name ?? `Offer Product`,
+            offerProductName: d.product?.name ?? "Offer Product",
             offerPrice: Number(d.offerPrice ?? d.actualPrice ?? 0),
             offerImage: d.product?.image ?? undefined,
           }));
@@ -295,7 +317,6 @@ export default function AddToCart() {
     };
   }, []);
 
-  // apply offer by id (safe)
   const handleApplyOfferById = (offerId: number | string) => {
     const sel = offers.find((o) => o.id === Number(offerId));
     if (!sel) return;
@@ -305,15 +326,24 @@ export default function AddToCart() {
         name: sel.offerProductName,
         price: sel.offerPrice,
         quantity: 1,
-        image: getViewUrl(sel.offerImage ?? undefined),
+        image: sel.offerImage ? getViewUrl(sel.offerImage) : undefined,
         category: "Offer",
       };
       setSelectedOffer(sel);
       setOfferItem(cartOfferItem);
-
-      Swal.fire({ icon: "success", title: "Offer Applied!", text: `You got ${sel.offerProductName} for ₹${sel.offerPrice}.`, confirmButtonColor: "#0f766e" });
+      Swal.fire({
+        icon: "success",
+        title: "Offer Applied!",
+        text: `You got ${sel.offerProductName} for ₹${sel.offerPrice}.`,
+        confirmButtonColor: "#0f766e",
+      });
     } else {
-      Swal.fire({ icon: "warning", title: "Cart Value Too Low", text: `Add items worth ₹${sel.minCartValue - subtotal} more to avail this offer.`, confirmButtonColor: "#2563eb" });
+      Swal.fire({
+        icon: "warning",
+        title: "Cart Value Too Low",
+        text: `Add items worth ₹${sel.minCartValue - subtotal} more to avail this offer.`,
+        confirmButtonColor: "#2563eb",
+      });
     }
   };
 
@@ -323,9 +353,9 @@ export default function AddToCart() {
     Swal.fire({ icon: "info", title: "Offer Removed", confirmButtonColor: "#2563eb" });
   };
 
-  // location helpers
+  // LOCATION helpers
   const saveLocation = (loc: any) => {
-    setFormData((prev) => ({ ...prev, location: loc }));
+    setFormData((prev) => ({ ...prev, location: loc, address: prev.address || loc.label }));
     setShowLocationModal(false);
     setShowMapModal(false);
   };
@@ -347,8 +377,8 @@ export default function AddToCart() {
           return;
         }
         try {
-          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`);
-          const data = await res.json();
+          const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`);
+          const data = await resp.json();
           const name = data?.address?.suburb || data?.address?.village || data?.address?.city || data?.display_name || "Your Location";
           saveLocation({ label: name, coords: { lat: latitude, lng: longitude } });
         } catch (e) {
@@ -376,8 +406,8 @@ export default function AddToCart() {
       return;
     }
     try {
-      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${marker.lat}&lon=${marker.lng}&format=json`);
-      const data = await res.json();
+      const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${marker.lat}&lon=${marker.lng}&format=json`);
+      const data = await resp.json();
       const name = data?.address?.suburb || data?.address?.village || data?.address?.city || data?.display_name || "Selected Location";
       saveLocation({ label: name, coords: { lat: marker.lat, lng: marker.lng } });
     } catch (e) {
@@ -385,7 +415,7 @@ export default function AddToCart() {
     }
   };
 
-  // payment
+  // PAYMENT & ORDER
   const offerTotal = offerItem ? offerItem.price * offerItem.quantity : 0;
   const finalTotal = total + offerTotal;
 
@@ -394,13 +424,15 @@ export default function AddToCart() {
       Swal.fire({ icon: "warning", title: "Incomplete Details", text: "Please fill all required delivery details.", confirmButtonColor: "#2563eb" });
       return;
     }
-    if (!userId) {
+    const uid = getUserId();
+    if (!uid) {
       Swal.fire({ icon: "error", title: "User Not Logged In", text: "Please log in to place an order.", confirmButtonColor: "#2563eb" });
       return;
     }
 
     try {
       const amount = finalTotal;
+      // create razorpay order on backend
       const razorpayOrder = await axiosInstance.post(`/api/orders/razorpay-order?amount=${amount}`);
       const order = razorpayOrder.data;
 
@@ -432,7 +464,7 @@ export default function AddToCart() {
             paymentStatus: "PAID",
             paymentMethod: "Razorpay",
             amountPaid: finalTotal,
-            userId: userId,
+            userId: uid,
             appliedOffer: selectedOffer ? { offerId: selectedOffer.id, offerName: selectedOffer.offerName, offerProductName: selectedOffer.offerProductName, offerPrice: selectedOffer.offerPrice } : null,
           };
 
@@ -448,14 +480,14 @@ export default function AddToCart() {
         theme: { color: "#0f766e" },
       };
 
-      const rzp = new window.Razorpay(options);
+      const rzp = new (window as any).Razorpay(options);
       rzp.open();
 
       rzp.on("payment.failed", function (response: any) {
         Swal.fire({
           icon: "error",
           title: "Payment Failed",
-          text: response.error.description,
+          text: response.error?.description ?? "Payment failed",
           confirmButtonColor: "#ef4444",
         });
       });
@@ -465,14 +497,12 @@ export default function AddToCart() {
     }
   };
 
-  // UI handlers
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Render
-  if (cart.length === 0 && !offerItem) {
+  if ((cart.length === 0 || cart.length === undefined) && !offerItem) {
     return (
       <div className="relative min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-4">
         <button onClick={() => navigate("/")} className="absolute top-6 left-6 inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-semibold transition-colors">
@@ -543,8 +573,9 @@ export default function AddToCart() {
                 </Card>
               )}
             </div>
-          </div>
+          </div> {/* End of Your Items section */}
 
+          {/* Delivery & Addresses */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
             <Card className="p-6 sm:p-8 bg-white shadow-md rounded-2xl">
               <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-6 flex items-center gap-2"><MapPin className="w-5 h-5 text-blue-600" /> <span>Delivery Details</span></h2>
@@ -588,84 +619,34 @@ export default function AddToCart() {
                       <p className="text-gray-500 italic">No saved addresses found for this user.</p>
                     )}
 
-                    {/* Add New Address Button */}
                     <div className="mt-4 flex justify-end">
-                      <Button
-                        onClick={() => setShowAddModal(true)}
-                        className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white"
-                      >
+                      <Button onClick={() => setShowAddModal(true)} className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white">
                         <Plus size={16} /> Add New Address
                       </Button>
                     </div>
 
-                    {/* Add Address Modal */}
                     {showAddModal && (
                       <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50">
-                        <div className="bg-white p-6 rounded-xl shadow-xl w-full max-w-md relative animate-in fade-in duration-200">
-                          <button
-                            onClick={() => setShowAddModal(false)}
-                            className="absolute top-3 right-3 text-gray-500 hover:text-black"
-                          >
+                        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="bg-white p-6 rounded-xl shadow-xl w-full max-w-md relative">
+                          <button onClick={() => setShowAddModal(false)} className="absolute top-3 right-3 text-gray-500 hover:text-black">
                             <X size={20} />
                           </button>
 
                           <h3 className="text-lg font-semibold mb-4">Add New Address</h3>
 
                           <div className="space-y-3">
-                            <input
-                              type="text"
-                              placeholder="Full Name"
-                              value={newAddress.fullName}
-                              onChange={(e) => setNewAddress({ ...newAddress, fullName: e.target.value })}
-                              className="w-full border rounded-lg p-2 focus:ring-green-500 focus:border-green-500"
-                            />
-                            <input
-                              type="text"
-                              placeholder="Street"
-                              value={newAddress.street}
-                              onChange={(e) => setNewAddress({ ...newAddress, street: e.target.value })}
-                              className="w-full border rounded-lg p-2"
-                            />
-                            <input
-                              type="text"
-                              placeholder="City"
-                              value={newAddress.city}
-                              onChange={(e) => setNewAddress({ ...newAddress, city: e.target.value })}
-                              className="w-full border rounded-lg p-2"
-                            />
-                            <input
-                              type="text"
-                              placeholder="State"
-                              value={newAddress.state}
-                              onChange={(e) => setNewAddress({ ...newAddress, state: e.target.value })}
-                              className="w-full border rounded-lg p-2"
-                            />
-                            <input
-                              type="text"
-                              placeholder="Pincode"
-                              value={newAddress.pincode}
-                              onChange={(e) => setNewAddress({ ...newAddress, pincode: e.target.value })}
-                              className="w-full border rounded-lg p-2"
-                            />
+                            <input type="text" placeholder="Full Name" value={newAddress.fullName} onChange={(e) => setNewAddress({ ...newAddress, fullName: e.target.value })} className="w-full border rounded-lg p-2 focus:ring-green-500 focus:border-green-500" />
+                            <input type="text" placeholder="Street" value={newAddress.street} onChange={(e) => setNewAddress({ ...newAddress, street: e.target.value })} className="w-full border rounded-lg p-2" />
+                            <input type="text" placeholder="City" value={newAddress.city} onChange={(e) => setNewAddress({ ...newAddress, city: e.target.value })} className="w-full border rounded-lg p-2" />
+                            <input type="text" placeholder="State" value={newAddress.state} onChange={(e) => setNewAddress({ ...newAddress, state: e.target.value })} className="w-full border rounded-lg p-2" />
+                            <input type="text" placeholder="Pincode" value={newAddress.pincode} onChange={(e) => setNewAddress({ ...newAddress, pincode: e.target.value })} className="w-full border rounded-lg p-2" />
                           </div>
 
                           <div className="flex justify-end gap-3 mt-5">
-                            <Button
-                              onClick={() => setShowAddModal(false)}
-                              variant="outline"
-                              className="border-gray-300"
-                            >
-                              Cancel
-                            </Button>
-                            <Button
-                              onClick={handleAddAddress}
-                              disabled={loading}
-                              className="bg-green-600 hover:bg-green-700 text-white"
-                            >
-                              {loading ? "Saving..." : "Save Address"}
-                            </Button>
+                            <Button onClick={() => setShowAddModal(false)} variant="outline" className="border-gray-300">Cancel</Button>
+                            <Button onClick={handleAddAddress} disabled={loading} className="bg-green-600 hover:bg-green-700 text-white">{loading ? "Saving..." : "Save Address"}</Button>
                           </div>
-                        </div>
+                        </motion.div>
                       </div>
                     )}
                   </Card>
@@ -703,9 +684,9 @@ export default function AddToCart() {
                     <div className="fixed inset-0 z-50 flex items-center justify-center">
                       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
                       <div className="relative bg-white rounded-xl shadow-xl p-6 z-10 w-full max-w-md">
-                        <h3 className="text-lg font-semibold flex items-center gap-2 text-primary mb-4"><MapPin className="text-accent" /> Choose your delivery location</h3>
+                        <h3 className="text-lg font-semibold flex items-center gap-2 mb-4"><MapPin className="text-accent" /> Choose your delivery location</h3>
                         <button onClick={handleUseCurrentLocation} disabled={geoLoading} className="w-full py-2.5 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium shadow hover:opacity-90 transition mb-3">{geoLoading ? "Fetching location..." : "📍 Use Current Location"}</button>
-                        <button onClick={() => { setShowLocationModal(false); setShowMapModal(true); }} className="w-full py-2.5 rounded-full bg-gray-100 text-gray-800 font-medium border border-gray-200 hover:bg-gray-200 transition">🗺️ Select on Map</button>
+                        <button onClick={() => { setShowLocationModal(false); setShowMapModal(true); }} className="w-full py-2.5 rounded-full bg-gray-100 text-gray-800 font-medium border border-gray-200 hover:bg-gray-200 transition">🗺 Select on Map</button>
                         <button onClick={() => setShowLocationModal(false)} className="mt-4 text-sm text-gray-500 underline w-full">Cancel</button>
                       </div>
                     </div>
@@ -716,7 +697,7 @@ export default function AddToCart() {
                       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowMapModal(false)} />
                       <div className="relative bg-white rounded-xl shadow-xl w-full max-w-3xl h-[70vh] z-10 overflow-hidden">
                         <div className="flex items-center justify-between p-3 border-b">
-                          <h3 className="text-lg font-semibold flex items-center gap-2 text-primary"><MapPin size={20} className="text-accent" /> Select on Map</h3>
+                          <h3 className="text-lg font-semibold flex items-center gap-2"><MapPin size={20} /> Select on Map</h3>
                           <button onClick={() => setShowMapModal(false)} className="p-1.5 rounded-full hover:bg-gray-100 transition"><X size={18} /></button>
                         </div>
                         <GoogleMap mapContainerStyle={{ width: "100%", height: "100%" }} center={marker} zoom={13} onClick={handleMapClick}>
@@ -737,7 +718,7 @@ export default function AddToCart() {
                     <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
                       <div className="absolute inset-0 bg-black/40" />
                       <div className="relative bg-white rounded-xl shadow-xl p-6 max-w-sm text-center z-10">
-                        <h2 className="text-lg font-semibold text-primary mb-2">We’re not available in your area 😔</h2>
+                        <h2 className="text-lg font-semibold mb-2">We’re not available in your area 😔</h2>
                         <p className="text-sm text-gray-600">But don’t worry — we’re working hard to reach your neighborhood soon!</p>
                         <button onClick={() => setShowSweetMessage(false)} className="mt-4 px-4 py-2 bg-accent text-white rounded-full hover:opacity-90 transition">Got it</button>
                       </div>
