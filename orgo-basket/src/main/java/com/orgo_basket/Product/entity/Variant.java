@@ -45,7 +45,7 @@ public class Variant {
     private Double rating;
 
     // Images stored as list of URLs using ElementCollection
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(
         name = "variant_images",
         joinColumns = @JoinColumn(name = "variant_id")
@@ -54,7 +54,7 @@ public class Variant {
     private List<String> images;
 
     // Many variants -> One product
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "product_id")
     @ToString.Exclude
     @EqualsAndHashCode.Exclude

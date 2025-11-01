@@ -6,20 +6,14 @@
 //import org.springframework.security.web.SecurityFilterChain;
 //
 //@Configuration
-//public class SecurityConfig {
+//public class CategorySecurityConfig {
 //
-//    @Bean
-//    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+//    @Bean(name = "categorySecurityFilterChain")
+//    public SecurityFilterChain categorySecurityFilterChain(HttpSecurity http) throws Exception {
 //        http
-//            // Disable CSRF (important for Postman & REST APIs)
+//            .securityMatcher("/category/**") // Apply only to category endpoints
 //            .csrf(csrf -> csrf.disable())
-//
-//            // Allow all requests without authentication
-//            .authorizeHttpRequests(auth -> auth
-//                .anyRequest().permitAll()
-//            )
-//
-//            // Optional — disable frame options (useful for H2 console)
+//            .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
 //            .headers(headers -> headers.frameOptions(frame -> frame.disable()));
 //
 //        return http.build();

@@ -49,12 +49,12 @@ public class ProductController {
     }
 
     // Variant endpoints (nested under products)
-    @PostMapping("/{productId}/variants")
+    @PostMapping("/variants/{productId}")
     public ResponseEntity<VariantDto> createVariant(@PathVariable Long productId, @RequestBody VariantDto dto) {
         return ResponseEntity.ok(variantService.createVariant(productId, dto));
     }
 
-    @GetMapping("/{productId}/variants")
+    @GetMapping("/variants/{productId}")
     public ResponseEntity<List<VariantDto>> getVariants(@PathVariable Long productId) {
         return ResponseEntity.ok(variantService.getVariantsByProduct(productId));
     }

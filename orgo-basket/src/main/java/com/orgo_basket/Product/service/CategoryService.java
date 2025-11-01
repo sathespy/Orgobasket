@@ -1,14 +1,18 @@
 package com.orgo_basket.Product.service;
 
-import com.orgo_basket.Product.dto.CategoryDto;
 import java.util.List;
-
 import org.springframework.web.multipart.MultipartFile;
+import com.orgo_basket.Product.entity.Category;
 
 public interface CategoryService {
-    CategoryDto createCategory(CategoryDto dto, MultipartFile bannerFile);
-    CategoryDto getCategory(Long id);
-    List<CategoryDto> getAllCategories();
-    CategoryDto updateCategory(Long id, CategoryDto dto, MultipartFile bannerFile);
+
+    Category createCategory(String name, MultipartFile file);
+
+    Category updateCategory(Long id, String name, MultipartFile file);
+
+    List<Category> getAllCategories();
+
+    Category getCategoryById(Long id);
+
     void deleteCategory(Long id);
 }

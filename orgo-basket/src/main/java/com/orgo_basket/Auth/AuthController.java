@@ -3,8 +3,10 @@ package com.orgo_basket.Auth;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import com.orgo_basket.Auth.dto.*;
+import com.orgo_basket.config.JwtUtil;
 
 import java.util.List;
 import java.util.Map;
@@ -16,6 +18,11 @@ public class AuthController {
 
     private final UserService userService;
     private final UserDataService userDataService;
+    
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
     @Autowired
     public AuthController(UserService svc, UserDataService userDataService) {

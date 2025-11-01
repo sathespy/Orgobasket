@@ -34,6 +34,7 @@ public class BannerController {
     public Banner createBanner(
             @RequestParam("title") String title,
             @RequestParam(value = "subtitle", required = false) String subtitle,
+            @RequestParam(value = "redirectTo", required = false) Long redirectTo,
             @RequestParam(value = "color", required = false) String color,
             @RequestParam(value = "order", required = false) Integer order,
             @RequestParam(value = "active", required = false, defaultValue = "true") boolean active,
@@ -42,6 +43,7 @@ public class BannerController {
         Banner banner = new Banner();
         banner.setTitle(title);
         banner.setSubtitle(subtitle);
+        banner.setRedirectTo(redirectTo);
         //banner.setColor(color);
         banner.setOrder(order);
         //banner.setActive(active);
@@ -54,6 +56,7 @@ public class BannerController {
             @PathVariable Long id,
             @RequestParam("title") String title,
             @RequestParam(value = "subtitle", required = false) String subtitle,
+            @RequestParam(value = "redirectTo", required = false) Long redirectTo,
             @RequestParam(value = "color", required = false) String color,
             @RequestParam(value = "order", required = false) Integer order,
             @RequestParam(value = "active", required = false, defaultValue = "true") boolean active,
@@ -62,6 +65,7 @@ public class BannerController {
         Banner banner = new Banner();
         banner.setTitle(title);
         banner.setSubtitle(subtitle);
+        banner.setRedirectTo(redirectTo);
        // banner.setColor(color);
         banner.setOrder(order);
         //banner.setActive(active);

@@ -3,55 +3,55 @@ package com.orgo_basket.Product.controller;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestPart;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.orgo_basket.Product.dto.CategoryDto;
+import com.orgo_basket.Product.entity.Category;
 import com.orgo_basket.Product.service.CategoryService;
 
 import lombok.RequiredArgsConstructor;
+
 @RestController
-@RequestMapping("/api/categories1")
+@CrossOrigin("*")
+@RequestMapping("/api/categories")
 @RequiredArgsConstructor
 public class CategoryController {
 
     private final CategoryService categoryService;
 
-    @PostMapping
-    public ResponseEntity<CategoryDto> create(
-            @RequestPart("category") CategoryDto dto,
-            @RequestPart(value = "bannerFile", required = false) MultipartFile bannerFile) {
-        return ResponseEntity.ok(categoryService.createCategory(dto, bannerFile));
-    }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<CategoryDto> get(@PathVariable Long id) {
-        return ResponseEntity.ok(categoryService.getCategory(id));
-    }
-
+    // ✅ Get all categories
     @GetMapping
-    public ResponseEntity<List<CategoryDto>> list() {
-        return ResponseEntity.ok(categoryService.getAllCategories());
+    public List<Category> getAllCategories() {
+        return categoryService.getAllCategories();
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<CategoryDto> update(
+    // ✅ Get one category
+    @GetMapping("/{id}")
+    public Category getCategory(@PathVariable Long id) {
+        return categoryService.getCategoryById(id);
+    }
+
+    // ✅ Create category with optional image upload
+    @PostMapping(consumes = "multipart/form-data")
+    public Category createCategory(
+            @RequestParam("name") String name,
+            @RequestParam(value = "file", required = false) MultipartFile file) {
+        return categoryService.createCategory(name, file);
+    }
+
+    // ✅ Update category
+    @PutMapping(value = "/{id}", consumes = "multipart/form-data")
+    public Category updateCategory(
             @PathVariable Long id,
-            @RequestPart("category") CategoryDto dto,
-            @RequestPart(value = "bannerFile", required = false) MultipartFile bannerFile) {
-        return ResponseEntity.ok(categoryService.updateCategory(id, dto, bannerFile));
+            @RequestParam("name") String name,
+            @RequestParam(value = "file", required = false) MultipartFile file) {
+        return categoryService.updateCategory(id, name, file);
     }
 
+    // ✅ Delete category
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<String> deleteCategory(@PathVariable Long id) {
         categoryService.deleteCategory(id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok("Category deleted successfully");
     }
 }
