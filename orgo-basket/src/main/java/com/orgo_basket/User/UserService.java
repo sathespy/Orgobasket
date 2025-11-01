@@ -1,7 +1,10 @@
 package com.orgo_basket.User;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 
@@ -10,10 +13,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.orgo_basket.Auth.dto.*;
+import com.orgo_basket.Auth.service.JwtService;
 
 @Service
 public class UserService {
-    
+
     @Autowired
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
@@ -21,6 +25,8 @@ public class UserService {
     public UserService(UserRepository repo) { this.userRepository = repo; }
 
     // ✅ Existing methods remain unchanged...
+    @Autowired
+    private JwtService jwtService; // ✅ Spring will inject it
 
     public ApiResponse getUserProfile(Long userId) {
         Optional<User> opt = userRepository.findById(userId);
@@ -129,6 +135,7 @@ public class UserService {
         u.setEmail(req.getEmail());
         u.setPhone(req.getPhone());
         u.setPassword(passwordEncoder.encode(req.getPassword()));
+        u.setWalletBalance(0.0);
         u.setJoinDate(LocalDateTime.now());
 
         // generate OTP
@@ -137,10 +144,15 @@ public class UserService {
         u.setOtpExpiry(LocalDateTime.now().plusMinutes(10));
         u.setVerified(false);
 
+        // save user to get the generated ID
         userRepository.save(u);
 
-        // Send OTP back in response for frontend popup (in real app send via SMS/Email)
-        return new ApiResponse(true, "Registered. OTP sent (for demo returned in response).", otp);
+        // ✅ include both OTP and userId in response
+        Map<String, Object> data = new HashMap<>();
+        data.put("otp", otp);
+        data.put("userId", u.getId());
+
+        return new ApiResponse(true, "Registered. OTP sent (for demo returned in response).", data);
     }
 
     public ApiResponse verifyOtp(OtpVerifyRequest req) {
@@ -167,23 +179,53 @@ public class UserService {
         return new ApiResponse(true, "OTP verified", null);
     }
 
+
+ // ✅ Login with JWT token generation
     public ApiResponse login(LoginRequest req) {
         Optional<User> opt = userRepository.findByEmail(req.getEmailOrPhone())
                 .or(() -> userRepository.findByPhone(req.getEmailOrPhone()));
 
-        if (opt.isEmpty()) return new ApiResponse(false, "Invalid credentials", null);
+        if (opt.isEmpty())
+            return new ApiResponse(false, "Invalid credentials", null);
 
         User u = opt.get();
+
         if (!passwordEncoder.matches(req.getPassword(), u.getPassword())) {
             return new ApiResponse(false, "Invalid credentials", null);
         }
+
         if (!u.isVerified()) {
             return new ApiResponse(false, "Account not verified (OTP)", null);
         }
 
-        // For simplicity, return success + user id or basic info (in real app return JWT)
-        return new ApiResponse(true, "Login successful", u.getId());
+        // ✅ Use fully qualified Spring Security User class
+        org.springframework.security.core.userdetails.User userDetails =
+                new org.springframework.security.core.userdetails.User(
+                        u.getEmail() != null ? u.getEmail() : u.getPhone(),
+                        u.getPassword(),
+                        new ArrayList<>()
+                );
+
+        // ✅ Add custom claims (optional)
+        Map<String, Object> extraClaims = new HashMap<>();
+        extraClaims.put("userId", u.getId());
+        extraClaims.put("email", u.getEmail());
+        extraClaims.put("phone", u.getPhone());
+
+        // ✅ Generate JWT token using your JwtService
+        String jwtToken = jwtService.generateToken(extraClaims, userDetails);
+
+        // ✅ Create response object
+        Map<String, Object> data = new HashMap<>();
+        data.put("token", jwtToken);
+        data.put("userId", u.getId());
+        data.put("name", u.getName());
+        data.put("email", u.getEmail());
+        data.put("phone", u.getPhone());
+
+        return new ApiResponse(true, "Login successful", data);
     }
+
 
     private String generateSixDigitOtp() {
         Random r = new Random();

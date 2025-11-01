@@ -20,6 +20,8 @@ import CustomerManagement from "./CustomerManagement"
 import AdminUserManagement from "./AdminUserManagement"
 import BannerManagement from "./BannerManagement"
 import AdminLogin from "./AdminLogin"
+import CreateOffer from "./CreateOffer"
+
 
 const AdminDashboard = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
@@ -34,6 +36,8 @@ const AdminDashboard = () => {
     { name: "Customers", href: "/admin/customers", icon: Users },
     { name: "Banners", href: "/admin/banners", icon: Image },
     { name: "Admin Users", href: "/admin/users", icon: Settings },
+    // Add more navigation items as needed
+     { name: "Special Offers for  Users", href: "/admin/offer", icon: Image },
   ]
 
   const stats = [
@@ -168,6 +172,7 @@ const AdminDashboard = () => {
               <Route path="/customers" element={<CustomerManagement />} />
               <Route path="/banners" element={<BannerManagement />} />
               <Route path="/users" element={<AdminUserManagement />} />
+              <Route path="/offer" element={<CreateOffer />} />
             </Routes>
           </div>
         </main>

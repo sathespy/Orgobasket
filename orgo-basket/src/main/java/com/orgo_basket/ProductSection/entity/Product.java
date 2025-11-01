@@ -1,5 +1,7 @@
 package com.orgo_basket.ProductSection.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.orgo_basket.CatergorySection.entity.Category;
 
 import jakarta.persistence.*;
@@ -11,6 +13,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Product {
 
     @Id
@@ -34,6 +37,7 @@ public class Product {
     // ✅ Each product belongs to one category
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")
+    @JsonIgnore 
     private Category category;
     
 }
