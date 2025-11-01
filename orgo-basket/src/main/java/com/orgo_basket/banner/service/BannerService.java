@@ -3,20 +3,11 @@ package com.orgo_basket.banner.service;
 import com.orgo_basket.banner.entity.Banner;
 import com.orgo_basket.banner.repository.BannerRepository;
 import com.orgo_basket.service.FileStorageService;
-
 import jakarta.transaction.Transactional;
-
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 public class BannerService {

@@ -1,16 +1,20 @@
-package com.orgo_basket.Auth;
+package com.orgo_basket.User;
 
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.orgo_basket.Address.Address;
+import com.orgo_basket.Address.AddressRepository;
+import com.orgo_basket.Invoice.Invoice;
+import com.orgo_basket.Invoice.InvoiceRepository;
+import com.orgo_basket.Wishlist.Wishlist;
+import com.orgo_basket.Wishlist.WishlistRepository;
 import com.orgo_basket.order.entity.OrderEntity;
 import com.orgo_basket.order.repository.OrderRepository;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 
 @RestController
@@ -25,58 +29,72 @@ public class UserController {
     private final WishlistRepository wishlistRepo;
     private final AddressRepository addressRepo;
     private final InvoiceRepository invoiceRepo;
+    private final UserService userService;
 
-    // 🟢 Fetch all data at once
     @GetMapping("/{userId}/getAll")
     public ResponseEntity<?> getAllUserData(@PathVariable Long userId) {
         return ResponseEntity.ok(userDataService.getUserData(userId));
     }
-
-    @GetMapping("/all")
-    public List<User> getMethodName() {
-        return userRepository.findAll(); 
-    }
     
-
-    // 🟢 Orders
     @GetMapping("/{userId}/orders")
     public List<OrderEntity> getOrders(@PathVariable Long userId) {
         return orderRepo.findByUserId(userId);
     }
 
-    // 🟢 Wishlist
     @GetMapping("/{userId}/wishlist")
     public List<Wishlist> getWishlist(@PathVariable Long userId) {
         return wishlistRepo.findByUserId(userId);
     }
 
-    // 🟢 Addresses
     @GetMapping("/{userId}/addresses")
     public List<Address> getAddresses(@PathVariable Long userId) {
         return addressRepo.findByUserId(userId);
     }
 
-    // 🟢 Invoices
     @GetMapping("/{userId}/invoices")
     public List<Invoice> getInvoices(@PathVariable Long userId) {
         return invoiceRepo.findByUserId(userId);
     }
 
-    // 🟢 Wallet — Add or Update Balance
     @PutMapping("/{userId}/wallet")
     public ResponseEntity<?> updateWallet(@PathVariable Long userId, @RequestParam Double amount) {
         return ResponseEntity.ok(userDataService.updateWalletBalance(userId, amount));
     }
 
-    // 🟢 Address — Update
     @PutMapping("/{userId}/address")
     public ResponseEntity<?> updateAddress(@PathVariable Long userId, @RequestBody Address newAddress) {
         return ResponseEntity.ok(userDataService.updateAddress(userId, newAddress));
     }
 
-    // 🟢 Address — Delete
     @DeleteMapping("/{userId}/address/{addressId}")
     public ResponseEntity<?> deleteAddress(@PathVariable Long userId, @PathVariable Long addressId) {
         return ResponseEntity.ok(userDataService.deleteAddress(userId, addressId));
+    }
+
+    @GetMapping("/all")
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<User> getUserById(@PathVariable Long id) {
+        return userRepository.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PutMapping("/update/{id}")
+    public ResponseEntity<?> updateUserDetails(@PathVariable Long id, @RequestBody UserUpdateRequest req) {
+        try {
+            User updatedUser = userService.updateUserDetails(id, req);
+            return ResponseEntity.ok(updatedUser);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteUser(@PathVariable Long id) {
+        return userDataService.deleteUser(id);
     }
 }

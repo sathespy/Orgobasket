@@ -1,12 +1,15 @@
 package com.orgo_basket.Auth;
 
-import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import com.orgo_basket.Auth.dto.*;
 import com.orgo_basket.config.JwtUtil;
+import com.orgo_basket.User.User;
+import com.orgo_basket.User.UserDataService;
+import com.orgo_basket.User.UserService;
 
 import java.util.List;
 import java.util.Map;
@@ -18,7 +21,7 @@ public class AuthController {
 
     private final UserService userService;
     private final UserDataService userDataService;
-    
+
     @Autowired
     private JwtUtil jwtUtil;
 
@@ -51,10 +54,10 @@ public class AuthController {
         return userService.getUserProfile(userId);
     }
 
-    @PutMapping("/profile/{userId}")
-    public ApiResponse updateProfile(@PathVariable Long userId, @RequestBody UserProfileResponse req) {
-        return userService.updateUserProfile(userId, req);
-    }
+//    @PutMapping("/profile/{userId}")
+//    public ApiResponse updateProfile(@PathVariable Long userId, @RequestBody UserProfileResponse req) {
+//        return userService.updateUserProfile(userId, req);
+//    }
 
     // Wallet update API
     @PutMapping("/wallet/{userId}/add")
@@ -79,10 +82,10 @@ public class AuthController {
         return userDataService.getUserData(userId);
     }
     
-    @PutMapping("/password/{userId}")
-    public ApiResponse changePassword(@PathVariable Long userId, @RequestBody ChangePasswordRequest req) {
-        return userService.changePassword(userId, req);
-    }
+//    @PutMapping("/password/{userId}")
+//    public ApiResponse changePassword(@PathVariable Long userId, @RequestBody ChangePasswordRequest req) {
+//        return userService.changePassword(userId, req);
+//    }
     
     @GetMapping("/allusers")
     public ResponseEntity<List<User>> getAllUsers() {

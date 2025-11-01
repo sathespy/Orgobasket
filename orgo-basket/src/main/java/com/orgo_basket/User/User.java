@@ -1,4 +1,4 @@
-package com.orgo_basket.Auth;
+package com.orgo_basket.User;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
@@ -21,6 +21,8 @@ public class User {
     private String email;
     private String phone;
     private String password;
+    private LocalDateTime joinDate;
+    
 
     private boolean verified = false;
 
@@ -29,7 +31,6 @@ public class User {
 
     private String dob;
 
-    // Keep address as a single field (can store multiple as comma-separated or JSON string if needed)
     @Column(length = 1000)
     private String address;
 

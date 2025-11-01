@@ -1,9 +1,19 @@
-package com.orgo_basket.Auth;
+package com.orgo_basket.User;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
+
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+
+import com.orgo_basket.Address.Address;
+import com.orgo_basket.Address.AddressRepository;
+import com.orgo_basket.Invoice.InvoiceRepository;
+import com.orgo_basket.Wishlist.WishlistRepository;
 import com.orgo_basket.order.repository.OrderRepository;
+
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -102,5 +112,18 @@ public class UserDataService {
         result.put("addresses", addressRepo.findByUserId(userId));
 
         return result;
+    }
+
+    @Transactional
+    public ResponseEntity<?> deleteUser(Long userId) {
+        Optional<User> userOpt = userRepository.findById(userId);
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.badRequest().body("User not found");
+        }
+        invoiceRepo.deleteByUserId(userId);
+        orderRepo.deleteByUserId(userId);
+        addressRepo.deleteByUserId(userId);
+        userRepository.deleteById(userId);
+        return ResponseEntity.ok("User deleted successfully");
     }
 }
