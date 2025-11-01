@@ -1,4 +1,4 @@
-package com.orgo_basket.Auth;
+package com.orgo_basket.Wishlist;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

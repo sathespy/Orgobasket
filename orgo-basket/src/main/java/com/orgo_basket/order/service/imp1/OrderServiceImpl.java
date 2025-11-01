@@ -7,8 +7,8 @@ import java.util.Random;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.orgo_basket.Auth.User;
-import com.orgo_basket.Auth.UserRepository;
+import com.orgo_basket.User.User;
+import com.orgo_basket.User.UserRepository;
 import com.orgo_basket.order.dto.OrderRequestDTO;
 import com.orgo_basket.order.entity.OrderEntity;
 import com.orgo_basket.order.entity.OrderEntity.OrderItem;

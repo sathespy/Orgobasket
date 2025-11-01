@@ -1,4 +1,4 @@
-package com.orgo_basket.Auth;
+package com.orgo_basket.User;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -13,10 +13,11 @@ import com.orgo_basket.Auth.dto.*;
 
 @Service
 public class UserService {
+    
+    @Autowired
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    @Autowired
     public UserService(UserRepository repo) { this.userRepository = repo; }
 
     // ✅ Existing methods remain unchanged...
@@ -39,7 +40,23 @@ public class UserService {
         return new ApiResponse(true, "Profile fetched", resp);
     }
 
-    
+    public User updateUserDetails(Long id, UserUpdateRequest req) {
+        Optional<User> optionalUser = userRepository.findById(id);
+
+        if (optionalUser.isEmpty()) {
+            throw new RuntimeException("User not found with ID: " + id);
+        }
+
+        User user = optionalUser.get();
+
+        // ✅ Update only fields provided in the request
+        if (req.getName() != null) user.setName(req.getName());
+        if (req.getEmail() != null) user.setEmail(req.getEmail());
+        if (req.getPhone() != null) user.setPhone(req.getPhone());
+        if (req.getAddress() != null) user.setAddress(req.getAddress());
+
+        return userRepository.save(user);
+    }
     
     public ApiResponse updateUserProfile(Long userId, UserProfileResponse updateReq) {
         Optional<User> opt = userRepository.findById(userId);
@@ -112,6 +129,7 @@ public class UserService {
         u.setEmail(req.getEmail());
         u.setPhone(req.getPhone());
         u.setPassword(passwordEncoder.encode(req.getPassword()));
+        u.setJoinDate(LocalDateTime.now());
 
         // generate OTP
         String otp = generateSixDigitOtp();

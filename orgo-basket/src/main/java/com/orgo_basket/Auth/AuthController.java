@@ -1,10 +1,12 @@
 package com.orgo_basket.Auth;
 
 import org.springframework.web.bind.annotation.*;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 
 import com.orgo_basket.Auth.dto.*;
+import com.orgo_basket.User.User;
+import com.orgo_basket.User.UserDataService;
+import com.orgo_basket.User.UserService;
 
 import java.util.List;
 import java.util.Map;
@@ -17,7 +19,6 @@ public class AuthController {
     private final UserService userService;
     private final UserDataService userDataService;
 
-    @Autowired
     public AuthController(UserService svc, UserDataService userDataService) {
         this.userService = svc;
         this.userDataService = userDataService;

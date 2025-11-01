@@ -3,7 +3,7 @@ package com.orgo_basket.order.entity;
 import java.time.LocalDate;
 import java.util.List;
 
-import com.orgo_basket.Auth.User;
+import com.orgo_basket.User.User;
 
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
