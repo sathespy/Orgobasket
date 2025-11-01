@@ -23,10 +23,14 @@ export default function Login() {
       const res = await axiosInstance.post("/api/auth/login", form);
       setMsg(res.data.message);
       if (res.data.success) {
-        // example: res.data.data might contain user object or id
-        const userData = { id: res.data.data, name: res.data.userName || "AgroUser", emailOrPhone: form.emailOrPhone };
-        login(userData); // save to context + localStorage
-        navigate("/"); // redirect to home
+       const userData = {
+        id: res.data.data,
+        name: res.data.name || res.data.userName || "",
+        emailOrPhone: form.emailOrPhone,
+
+        };
+        login(userData); 
+        navigate("/"); 
       }
     } catch (err: any) {
       setMsg("Login error: " + (err.response?.data?.message || err.message));

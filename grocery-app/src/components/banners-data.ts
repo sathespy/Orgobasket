@@ -34,25 +34,25 @@ const getFullImageUrl = (image: string) => {
   const fileName = image.replace(/^\/?uploads\//, "").trim()
   const fullUrl = `${BASE_URL}/file/download/${fileName}`
 
-  console.log("🖼️ Converting image path:", image, "➡️", fullUrl)
+  // console.log("🖼️ Converting image path:", image, "➡️", fullUrl)
   return fullUrl
 }
 
 // ✅ Fetch all banners
 export const fetchBanners = async (): Promise<Banner[]> => {
   try {
-    console.log("📡 Fetching banners from backend...")
+    // console.log("📡 Fetching banners from backend...")
 
     const response = await axiosInstance.get("/banners")
 
-    console.log("✅ Raw banner data from backend:", response.data)
+    // console.log("✅ Raw banner data from backend:", response.data)
 
     const banners: Banner[] = response.data.map((b: any) => ({
       ...b,
       image: getFullImageUrl(b.image),
     }))
 
-    console.log("🎨 Processed banners with full image URLs:", banners)
+    // console.log("🎨 Processed banners with full image URLs:", banners)
 
     return banners.sort((a, b) => a.order - b.order)
   } catch (error) {
@@ -64,16 +64,16 @@ export const fetchBanners = async (): Promise<Banner[]> => {
 // ✅ Fetch banner by ID
 export const fetchBannerById = async (id: number): Promise<Banner | null> => {
   try {
-    console.log(`📡 Fetching banner with ID: ${id}`)
+    // console.log(`📡 Fetching banner with ID: ${id}`)
 
     const response = await axiosInstance.get(`/banners/${id}`)
 
-    console.log("✅ Raw banner data (single):", response.data)
+    // console.log("✅ Raw banner data (single):", response.data)
 
     const banner = response.data
     banner.image = getFullImageUrl(banner.image)
 
-    console.log("🎨 Processed single banner:", banner)
+    // console.log("🎨 Processed single banner:", banner)
     return banner
   } catch (error) {
     console.error(`❌ Error fetching banner with id ${id}:`, error)

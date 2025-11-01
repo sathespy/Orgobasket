@@ -1,4 +1,6 @@
-package com.orgo_basket.Auth;
+package com.orgo_basket.Address;
+
+import com.orgo_basket.User.User;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

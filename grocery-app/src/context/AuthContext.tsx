@@ -50,6 +50,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // ✅ Login & Logout
   const login = (userData: any) => {
     setUser(userData);
+    console.log("USERDATA ",userData);
     localStorage.setItem("user", JSON.stringify(userData));
   };
 

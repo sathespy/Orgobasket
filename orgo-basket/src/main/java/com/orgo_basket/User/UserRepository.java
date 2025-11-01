@@ -1,4 +1,4 @@
-package com.orgo_basket.Auth;
+package com.orgo_basket.User;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
