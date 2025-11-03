@@ -1,59 +1,86 @@
 import React, { useEffect, useRef, useState } from "react";
 import { MessageCircle, X, Send, Sparkles } from "lucide-react";
+import axiosInstance from "@/Service/axiosInstance";
 
 type Message = {
   id: string;
-  sender: "bot" | "user" | "system";
+  sender: "bot" | "user";
   text: string;
   time: string;
   type?: "text" | "faq";
-  options?: { id: string; q: string }[];
+  options?: { id: number; q: string }[];
 };
 
-const FAQ = [
-  { id: "faq1", q: "What are your shipping options?", a: "We offer standard (3–7 days) and express (1–2 days) delivery." },
-  { id: "faq2", q: "What is your return policy?", a: "You can return items within 7 days of delivery if unopened." },
-  { id: "faq3", q: "Do you offer bulk discounts?", a: "Yes, we offer special pricing for bulk orders. Please share your requirements." },
-  { id: "faq4", q: "How can I track my order?", a: "You’ll receive an email with tracking details once your order ships." },
-];
-
 const makeId = (prefix = "") => prefix + Math.random().toString(36).substring(2, 9);
-const nowTime = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const nowTime = () =>
+  new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
 export default function ChatBot() {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: makeId("bot_"),
-      sender: "bot",
-      text: "👋 Hi! I’m OrgoBot — your shopping assistant.",
-      time: nowTime(),
-      type: "text",
-    },
-    {
-      id: makeId("bot_"),
-      sender: "bot",
-      text: "Here are some quick questions to get you started:",
-      time: nowTime(),
-      type: "faq",
-      options: FAQ,
-    },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [faqList, setFaqList] = useState<{ id: number; q: string; a: string }[]>([]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
-  // Auto-scroll when new message arrives
+  // Auto scroll when messages update
   useEffect(() => {
-    const container = scrollRef.current;
-    if (container) {
-      container.scrollTo({
-        top: container.scrollHeight,
+    if (scrollRef.current) {
+      scrollRef.current.scrollTo({
+        top: scrollRef.current.scrollHeight,
         behavior: "smooth",
       });
     }
   }, [messages, isTyping]);
 
+  // Fetch backend FAQs on load
+  useEffect(() => {
+    fetchFAQs();
+  }, []);
+
+  const fetchFAQs = async () => {
+    try {
+      const res = await axiosInstance.get("/api/chatbot/all");
+      const formatted = res.data.map((item: any) => ({
+        id: item.id,
+        q: item.question,
+        a: item.answer,
+      }));
+      setFaqList(formatted);
+
+      // Initial bot welcome message
+      setMessages([
+        {
+          id: makeId("bot_"),
+          sender: "bot",
+          text: "👋 Hi! I’m OrgoBot — your grocery assistant.",
+          time: nowTime(),
+          type: "text",
+        },
+        {
+          id: makeId("bot_"),
+          sender: "bot",
+          text: "Here are some common questions you can ask:",
+          time: nowTime(),
+          type: "faq",
+          options: formatted,
+        },
+      ]);
+    } catch (error) {
+      console.error("❌ Failed to fetch chatbot data:", error);
+      setMessages([
+        {
+          id: makeId("bot_"),
+          sender: "bot",
+          text: "⚠️ Sorry, I couldn't load FAQs. Please try again later.",
+          time: nowTime(),
+          type: "text",
+        },
+      ]);
+    }
+  };
+
+  // Handle sending user messages
   const handleSend = (text?: string) => {
     const messageText = (text || input).trim();
     if (!messageText) return;
@@ -66,23 +93,24 @@ export default function ChatBot() {
     setIsTyping(true);
 
     setTimeout(() => {
-      const foundFAQ = FAQ.find((f) => f.q === messageText);
+      const foundFAQ = faqList.find(
+        (f) => f.q.toLowerCase() === messageText.toLowerCase()
+      );
       const botReply = foundFAQ
         ? foundFAQ.a
-        : "Thanks for reaching out! Our team will get back to you soon. 😊";
+        : "Thanks for your question! Our team will get back to you soon. 😊";
 
       setMessages((prev) => [
         ...prev,
         { id: makeId("bot_"), sender: "bot", text: botReply, time: nowTime() },
       ]);
       setIsTyping(false);
-    }, 700);
+    }, 800);
   };
 
-  const handleFAQClick = (faqId: string) => {
-    const faq = FAQ.find((f) => f.id === faqId);
-    if (!faq) return;
-    handleSend(faq.q);
+  const handleFAQClick = (faqId: number) => {
+    const faq = faqList.find((f) => f.id === faqId);
+    if (faq) handleSend(faq.q);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -91,7 +119,7 @@ export default function ChatBot() {
 
   return (
     <>
-      {/* Floating Chat Icon */}
+      {/* Floating Chat Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="fixed bottom-6 right-6 bg-gradient-to-r from-blue-600 to-indigo-500 text-white p-4 rounded-full shadow-lg hover:shadow-xl hover:scale-110 transition-all duration-300 z-50"
@@ -101,14 +129,14 @@ export default function ChatBot() {
 
       {/* Chat Window */}
       {isOpen && (
-        <div
-          className="fixed bottom-20 right-6 w-80 sm:w-96 h-[520px] bg-white border border-gray-200 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.15)] z-50 flex flex-col overflow-hidden animate-[fadeIn_0.3s_ease-in-out]"
-        >
+        <div className="fixed bottom-20 right-6 w-80 sm:w-96 h-[520px] bg-white border border-gray-200 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.15)] z-50 flex flex-col overflow-hidden animate-[fadeIn_0.3s_ease-in-out]">
           {/* Header */}
           <div className="bg-gradient-to-r from-blue-600 to-indigo-500 text-white p-4 rounded-t-2xl flex justify-between items-center shadow-md">
             <div className="flex items-center gap-2">
               <Sparkles size={18} className="text-yellow-300 animate-spin-slow" />
-              <span className="font-semibold text-sm tracking-wide">OrgoBot Assistant</span>
+              <span className="font-semibold text-sm tracking-wide">
+                OrgoBot Assistant
+              </span>
             </div>
             <button
               onClick={() => setIsOpen(false)}
@@ -126,7 +154,9 @@ export default function ChatBot() {
             {messages.map((msg) => (
               <div
                 key={msg.id}
-                className={`flex ${msg.sender === "user" ? "justify-end" : "justify-start"}`}
+                className={`flex ${
+                  msg.sender === "user" ? "justify-end" : "justify-start"
+                }`}
               >
                 <div
                   className={`p-3 rounded-2xl shadow-sm max-w-[80%] text-sm ${
@@ -137,7 +167,6 @@ export default function ChatBot() {
                 >
                   <div>{msg.text}</div>
 
-                  {/* FAQ Options (in scrollable area) */}
                   {msg.type === "faq" && (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {msg.options?.map((opt) => (
@@ -151,8 +180,9 @@ export default function ChatBot() {
                       ))}
                     </div>
                   )}
-
-                  <div className="text-[10px] mt-1 opacity-50 text-right">{msg.time}</div>
+                  <div className="text-[10px] mt-1 opacity-50 text-right">
+                    {msg.time}
+                  </div>
                 </div>
               </div>
             ))}
