@@ -8,7 +8,7 @@ import ProductSection from "@/components/product-section"
 import Footer from "@/components/footer"
 import AdminDashboard from "@/components/admin/AdminDashboard"
 import { AuthProvider, useAuth } from "@/context/AuthContext";
-
+import ProductView from "./components/ProductView";
 
 import Login from "@/components/Login";
 import Register from "./components/Register";
@@ -50,6 +50,7 @@ export default function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/admin/*" element={<AdminDashboard />} />
         <Route path="/categories/:id" element={<ProductList />} />
+         <Route path="/product/:id" element={<ProductView />} /> {/* ✅ added */}
         <Route path="/cart" element={<AddToCart />} />
         <Route
           path="/account"

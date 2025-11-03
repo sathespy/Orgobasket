@@ -3,6 +3,7 @@ import { ShoppingCart, Heart, Check } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { getProductsByCategory, ProductDTO } from "@/api/products";
 import { useAuth } from "@/context/AuthContext";
+import { useNavigate } from "react-router-dom"; // ✅ IMPORT THIS
 
 // Convert backend image path to full URL
 const getProductImageUrl = (image?: string) => {
@@ -25,6 +26,8 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
   const [loading, setLoading] = useState(true);
   const [addedProductId, setAddedProductId] = useState<number | null>(null); // ✅ for animation
   const { addToCart } = useAuth();
+   const navigate = useNavigate(); // ✅ INITIALIZED HERE
+
 
   useEffect(() => {
     const loadProducts = async () => {
@@ -50,12 +53,14 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
   }, [categoryId, title]);
 
   const toggleWishlist = (id: number) => {
+     e.stopPropagation(); // ✅ prevent navigation
     setWishlist((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
 
   const handleAddToCart = (product: ProductDTO) => {
+     e.stopPropagation(); // ✅ prevent navigation
     addToCart({ ...product, quantity: 1 });
     setAddedProductId(product.id!);
     setTimeout(() => setAddedProductId(null), 1500); // Reset after 1.5 sec
@@ -85,6 +90,7 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
               <motion.div
                 key={product.id}
                 whileHover={{ scale: 1.02 }}
+                 onClick={() => navigate(`/product/${product.id}`)} // ✅ Navigate to ProductView
                 className="bg-card rounded-lg overflow-hidden border border-border hover:shadow-lg transition-all duration-300 group flex-shrink-0"
                 style={{
                   width: "calc(25% - 18px)",
