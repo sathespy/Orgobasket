@@ -6,11 +6,11 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
-import com.orgo_basket.Auth.User;
-import com.orgo_basket.Auth.UserRepository;
 import com.orgo_basket.Product.entity.Variant;
 import com.orgo_basket.Product.repository.ProductRepository;
 import com.orgo_basket.Product.repository.VariantRepository;
+import com.orgo_basket.User.User;
+import com.orgo_basket.User.UserRepository;
 import com.orgo_basket.order.dto.AddToCartDto;
 import com.orgo_basket.order.entity.AddToCart;
 import com.orgo_basket.order.repository.AddToCartRepository;

@@ -42,16 +42,16 @@ export default function PromoBanners() {
 
   // ✅ Load active offers
   useEffect(() => {
-    // const loadOffers = async () => {
-    //   try {
-    //     const res = await fetch(`${BASE_URL}/api/special-offers/active`)
-    //     const data = await res.json()
-    //     setOffers(data)
-    //   } catch (err) {
-    //     console.error("Failed to fetch offers", err)
-    //   }
-    // }
-    // loadOffers()
+    const loadOffers = async () => {
+      try {
+        const res = await fetch(`${BASE_URL}/api/special-offers/active`)
+        const data = await res.json()
+        setOffers(data)
+      } catch (err) {
+        console.error("Failed to fetch offers", err)
+      }
+    }
+    loadOffers()
   }, [])
 
   // ✅ Auto-slide banners

@@ -2,9 +2,9 @@ package com.orgo_basket.order.entity;
 
 import java.math.BigDecimal;
 
-import com.orgo_basket.Auth.User;
 import com.orgo_basket.Product.entity.Product;
 import com.orgo_basket.Product.entity.Variant;
+import com.orgo_basket.User.User;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
