@@ -12,6 +12,7 @@ import com.orgo_basket.User.UserRepository;
 import com.orgo_basket.order.dto.OrderRequestDTO;
 import com.orgo_basket.order.entity.OrderEntity;
 import com.orgo_basket.order.entity.OrderEntity.OrderItem;
+import com.orgo_basket.order.entity.OrderStatus;
 import com.orgo_basket.order.repository.OrderRepository;
 import com.orgo_basket.order.service.OrderService;
 
@@ -24,7 +25,6 @@ public class OrderServiceImpl implements OrderService {
 	@Autowired
 	private UserRepository userRepository;
 
-	@Override
 	public OrderEntity createOrder(OrderRequestDTO dto) {
 
 		OrderEntity order = new OrderEntity();
@@ -59,7 +59,10 @@ public class OrderServiceImpl implements OrderService {
 		order.setPaymentStatus(dto.getPaymentStatus());
 		order.setPaymentMethod(dto.getPaymentMethod());
 		order.setAmountPaid(dto.getAmountPaid());
-
+		
+		if (dto.getOrderStatus() != null) {
+		    order.setOrderStatus(OrderStatus.valueOf(dto.getOrderStatus()));
+		}
 		// ✅ set user
 		User user = userRepository.findById(dto.getUserId())
 				.orElseThrow(() -> new RuntimeException("User not found with id: " + dto.getUserId()));

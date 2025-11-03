@@ -1,23 +1,36 @@
-import axiosInstance from "@/Service/axiosInstance"; // use your configured axios instance
+// api/products.ts
+import axiosInstance from "@/Service/axiosInstance";
+
+// ------------------ TYPES ------------------
+export interface VariantDTO {
+  id?: number;
+  variantName: string;
+  price: number;
+  mrp: number;
+  stockQty: number;
+  rating?: number;
+  images?: string[];
+  productId?: number;
+}
 
 export interface ProductDTO {
   id?: number;
   name: string;
-  category?: { id: number; name: string };
-  categoryName?: string;
-  price: number;          // MUST be a number
-  originalPrice?: number;
-  rating: number;         // MUST be a number
-  image: string;
-  stockQuantity: number;  // MUST be a number
-  badge?: string;
   description?: string;
+  section?: string;
+  isActive?: boolean;
+  categoryId?: number;
+  categoryName?: string;
+  badge?: string;
+  variants?: VariantDTO[];
 }
 
-
+// ------------------ API BASE ------------------
 const API = "/api/products";
 
-// GET all products
+// ------------------ PRODUCT APIs ------------------
+
+// Get all products
 export const getProducts = async (): Promise<ProductDTO[]> => {
   try {
     const res = await axiosInstance.get<ProductDTO[]>(API);
@@ -28,7 +41,7 @@ export const getProducts = async (): Promise<ProductDTO[]> => {
   }
 };
 
-// GET single product by ID
+// Get product by ID
 export const getProduct = async (id: number): Promise<ProductDTO | null> => {
   try {
     const res = await axiosInstance.get<ProductDTO>(`${API}/${id}`);
@@ -39,108 +52,111 @@ export const getProduct = async (id: number): Promise<ProductDTO | null> => {
   }
 };
 
-// CREATE product
-// CREATE product with FormData
-export const createProduct = async (product: ProductDTO & { imageFile?: File }): Promise<ProductDTO | null> => {
+// Create product
+export const createProduct = async (product: ProductDTO): Promise<ProductDTO | null> => {
   try {
-    const formData = new FormData();
-
-    formData.append("name", product.name || "");
-    formData.append("price", product.price?.toString() || "0");
-    formData.append("originalPrice", product.originalPrice?.toString() || "0");
-    formData.append("rating", product.rating?.toString() || "0");
-    formData.append("stockQuantity", product.stockQuantity?.toString() || "0");
-    formData.append("badge", product.badge || "");
-    formData.append("description", product.description || "");
-
-    if (product.category?.id) {
-      formData.append("category.id", product.category.id.toString());
-    }
-
-    // ✅ Include file if selected
-    if (product.imageFile instanceof File) {
-      formData.append("file", product.imageFile);
-    }
-
-    const res = await axiosInstance.post<ProductDTO>(API, formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
-
+    const res = await axiosInstance.post<ProductDTO>(API, product);
     return res.data;
   } catch (error: any) {
-    console.error("❌ Failed to create product:", error.response?.data || error.message);
+    console.error("Failed to create product:", error.response?.data || error.message);
     return null;
   }
 };
 
-
-// UPDATE product
-export const updateProduct = async (
-  id: number,
-  product: ProductDTO & { imageFile?: File }
-): Promise<ProductDTO | null> => {
+// Update product
+export const updateProduct = async (id: number, product: ProductDTO): Promise<ProductDTO | null> => {
   try {
-    const formData = new FormData();
-
-    // Basic fields
-    formData.append("name", product.name ?? "");
-    formData.append("price", product.price?.toString() ?? "0");
-    formData.append("originalPrice", product.originalPrice?.toString() ?? "0");
-    formData.append("rating", product.rating?.toString() ?? "0");
-    formData.append("stockQuantity", product.stockQuantity?.toString() ?? "0");
-    formData.append("badge", product.badge ?? "");
-    formData.append("description", product.description ?? "");
-
-    // Category
-    if (product.category?.id) {
-      formData.append("category.id", product.category.id.toString());
-    }
-
-    // Optional file upload
-    if (product.imageFile instanceof File) {
-      formData.append("file", product.imageFile);
-    }
-
-    // Send PUT request
-    const res = await axiosInstance.put<ProductDTO>(`${API}/${id}`, formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
-
-    console.log("✅ Product updated successfully:", res.data);
+    const res = await axiosInstance.put<ProductDTO>(`${API}/${id}`, product);
     return res.data;
   } catch (error: any) {
-    console.error(
-      `❌ Failed to update product ${id}:`,
-      error.response?.data || error.message
-    );
+    console.error(`Failed to update product ${id}:`, error.response?.data || error.message);
     return null;
   }
 };
 
-
-// DELETE product
+// Delete product
 export const deleteProduct = async (id: number): Promise<boolean> => {
   try {
-    const res = await axiosInstance.delete(`${API}/${id}`);
-    console.log(`🗑️ Product ${id} deleted successfully`, res.status);
+    await axiosInstance.delete(`${API}/${id}`);
     return true;
   } catch (error: any) {
-    console.error(
-      `❌ Failed to delete product ${id}:`,
-      error.response?.data || error.message
-    );
+    console.error(`Failed to delete product ${id}:`, error.response?.data || error.message);
     return false;
   }
-  
 };
 
-export const getProductsByCategory = async (categoryId: number): Promise<ProductDTO[]> => {
+// Get products by category (paginated)
+export const getProductsByCategory = async (
+  categoryId: number,
+  page: number = 0,
+  size: number = 20
+): Promise<{ products: ProductDTO[]; totalElements: number; totalPages: number }> => {
   try {
-    const res = await axiosInstance.get<ProductDTO[]>(`${API}?categoryId=${categoryId}`);
-    return Array.isArray(res.data) ? res.data : [];
+    const res = await axiosInstance.get(`${API}/category/${categoryId}?page=${page}&size=${size}`);
+    return {
+      products: res.data.content || [],
+      totalElements: res.data.totalElements || 0,
+      totalPages: res.data.totalPages || 0,
+    };
   } catch (error: any) {
     console.error(`Failed to fetch products for category ${categoryId}:`, error.response?.data || error.message);
+    return { products: [], totalElements: 0, totalPages: 0 };
+  }
+};
+
+// ------------------ VARIANT APIs ------------------
+
+// Create variant for a product
+export const createVariant = async (productId: number, variant: VariantDTO): Promise<VariantDTO | null> => {
+  try {
+    const res = await axiosInstance.post<VariantDTO>(`${API}/variants/${productId}`, variant);
+    return res.data;
+  } catch (error: any) {
+    console.error(`Failed to create variant for product ${productId}:`, error.response?.data || error.message);
+    return null;
+  }
+};
+
+// Get all variants of a product
+export const getVariantsByProduct = async (productId: number): Promise<VariantDTO[]> => {
+  try {
+    const res = await axiosInstance.get<VariantDTO[]>(`${API}/variants/${productId}`);
+    return Array.isArray(res.data) ? res.data : [];
+  } catch (error: any) {
+    console.error(`Failed to fetch variants for product ${productId}:`, error.response?.data || error.message);
     return [];
   }
 };
 
+// Get single variant
+export const getVariant = async (variantId: number): Promise<VariantDTO | null> => {
+  try {
+    const res = await axiosInstance.get<VariantDTO>(`${API}/variant/${variantId}`);
+    return res.data;
+  } catch (error: any) {
+    console.error(`Failed to fetch variant ${variantId}:`, error.response?.data || error.message);
+    return null;
+  }
+};
+
+// Update variant
+export const updateVariant = async (variantId: number, variant: VariantDTO): Promise<VariantDTO | null> => {
+  try {
+    const res = await axiosInstance.put<VariantDTO>(`${API}/variant/${variantId}`, variant);
+    return res.data;
+  } catch (error: any) {
+    console.error(`Failed to update variant ${variantId}:`, error.response?.data || error.message);
+    return null;
+  }
+};
+
+// Delete variant
+export const deleteVariant = async (variantId: number): Promise<boolean> => {
+  try {
+    await axiosInstance.delete(`${API}/variant/${variantId}`);
+    return true;
+  } catch (error: any) {
+    console.error(`Failed to delete variant ${variantId}:`, error.response?.data || error.message);
+    return false;
+  }
+};

@@ -90,10 +90,11 @@ const CategoryManagement = () => {
       return;
     }
 
+    console.log("Category ",formData);
     try {
       const data = new FormData();
       data.append("name", formData.name);
-      data.append("description", formData.description);
+      data.append("description", "ABC");
       if (fileInputRef.current?.files?.[0]) {
         data.append("file", fileInputRef.current.files[0]);
       }
@@ -104,6 +105,9 @@ const CategoryManagement = () => {
           prev.map((cat) => (cat.id === editingCategory.id ? updated : cat))
         );
       } else {
+        for(let [key,value] of data){
+          console.log(key," : ",value);
+        }
         const newCategory = await createCategory(data);
         setCategoriesList((prev) => [...prev, newCategory]);
       }

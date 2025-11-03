@@ -19,6 +19,7 @@ public class OrderRequestDTO {
     private Double total;
     private LocalDate date;
     private Long userId; 
+    private String orderStatus;
 
     // Payment info
     private String paymentId;

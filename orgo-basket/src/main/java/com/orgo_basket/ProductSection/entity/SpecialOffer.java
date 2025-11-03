@@ -1,27 +1,27 @@
-package com.orgo_basket.ProductSection.entity;
+// package com.orgo_basket.ProductSection.entity;
 
-import jakarta.persistence.*;
-import lombok.*;
+// import jakarta.persistence.*;
+// import lombok.*;
 
-@Entity
-@Table(name = "special_offers")
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-public class SpecialOffer {
+// @Entity
+// @Table(name = "special_offers")
+// @Data
+// @NoArgsConstructor
+// @AllArgsConstructor
+// @Builder
+// public class SpecialOffer {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+//     @Id
+//     @GeneratedValue(strategy = GenerationType.IDENTITY)
+//     private Long id;
 
-    // ✅ Offer belongs to an existing product
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "product_id", nullable = false)
-    private Product product;
+//     // ✅ Offer belongs to an existing product
+//     @ManyToOne(fetch = FetchType.EAGER)
+//     @JoinColumn(name = "product_id", nullable = false)
+//     private Product product;
 
-    private Double actualPrice;
-    private Double offerPrice;
-    private Double minCartValue;
-    private Boolean active = true;
-}
+//     private Double actualPrice;
+//     private Double offerPrice;
+//     private Double minCartValue;
+//     private Boolean active = true;
+// }

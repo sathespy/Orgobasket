@@ -42,7 +42,7 @@ app.post("/backend/login", async (req, res) => {
     process.env.JWT_SECRET,
     { expiresIn: process.env.TOKEN_EXPIRY }
   );
-
+  console.log("Tocken ",token)
   res.json({ token, user });
 });
 
@@ -58,7 +58,7 @@ function verifyToken(req, res, next) {
 
   const token = header.split(" ")[1];
 
-  jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
+  jwt.verify(token, process.env.JWT_SECRET, (err:any, decoded:any) => {
     if (err) return res.status(401).json({ message: "Invalid or expired token" });
     req.user = decoded;
     next();
