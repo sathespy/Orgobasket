@@ -43,17 +43,31 @@ export default function PromoBanners() {
 
   // ✅ Load active offers
   useEffect(() => {
-    const loadOffers = async () => {
-      try {
-        const res = await fetch(`${BASE_URL}/api/special-offers/active`)
-        const data = await res.json()
-        setOffers(data)
-      } catch (err) {
-        console.error("Failed to fetch offers", err)
-      }
+  const loadOffers = async () => {
+    try {
+      const res = await fetch(`${BASE_URL}/api/special-offers/active/light`);
+      const data = await res.json();
+
+      // 🧠 Map backend structure → frontend structure
+      const formattedOffers: SpecialOffer[] = data.map((item: any) => ({
+        id: item.id,
+        product: {
+          name: `${item.productName}${item.variantName ? ` (${item.variantName})` : ""}`,
+          image: item.imageUrl,
+        },
+        offerPrice: item.offerPrice,
+        actualPrice: item.actualPrice,
+        minCartValue: item.minCartValue,
+      }));
+
+      setOffers(formattedOffers);
+    } catch (err) {
+      console.error("Failed to fetch offers", err);
     }
-    loadOffers()
-  }, [])
+  };
+  loadOffers();
+}, []);
+
 
   // ✅ Auto-slide banners
   useEffect(() => {
@@ -95,26 +109,28 @@ export default function PromoBanners() {
             speed={60}
             className="cursor-pointer"
           >
-            {offers.map((offer) => (
-              <span
-                key={offer.id}
-                onClick={() => setSelectedOffer(offer)}
-                className="mx-10 flex items-center gap-2 hover:scale-110 transition-all duration-300"
-              >
-                <span className="text-yellow-300 animate-bounce">🎉</span>
-                <span className="text-white text-base">
-                  Buy above ₹{offer.minCartValue} & get{" "}
-                  <span className="font-semibold underline decoration-yellow-300">
-                    {offer.product.name}
-                  </span>{" "}
-                  for{" "}
-                  <span className="text-yellow-300 font-bold">
-                    ₹{offer.offerPrice}
-                  </span>{" "}
-                  (MRP ₹{offer.actualPrice})
-                </span>
-              </span>
-            ))}
+   {offers
+  .filter((offer) => offer.product) // ✅ skip offers without a valid product
+  .map((offer) => (
+    <span
+      key={offer.id}
+      onClick={() => setSelectedOffer(offer)}
+      className="mx-10 flex items-center gap-2 hover:scale-110 transition-all duration-300"
+    >
+      <span className="text-yellow-300 animate-bounce">🎉</span>
+      <span className="text-white text-base">
+        Buy above ₹{offer.minCartValue} & get{" "}
+        <span className="font-semibold underline decoration-yellow-300">
+          {offer.product?.name || "Unknown Product"}
+        </span>{" "}
+        for{" "}
+        <span className="text-yellow-300 font-bold">
+          ₹{offer.offerPrice}
+        </span>{" "}
+        (MRP ₹{offer.actualPrice})
+      </span>
+    </span>
+  ))}
           </Marquee>
         </div>
       )}
@@ -185,7 +201,7 @@ export default function PromoBanners() {
 
                     {/* ✅ Shop Now Button */}
                     <button
-                      onClick={() => handleShopNow(banner.redirectTo)}
+                      onClick={() => handleShopNow(banner.redirectId)}
                       className="bg-white text-primary px-6 py-2 rounded-full font-semibold hover:shadow-lg transition"
                     >
                       Shop Now

@@ -1,17 +1,9 @@
 package com.orgo_basket.Product.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import java.math.BigDecimal;
+
+import jakarta.persistence.*;
+import lombok.*;
 
 @Entity
 @Table(name = "special_offers")
@@ -21,16 +13,27 @@ import lombok.NoArgsConstructor;
 @Builder
 public class SpecialOffer {
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "product_id", nullable = false)
-	private Product product;
+    // Offer is linked to a product
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(
+        name = "product_id",
+        referencedColumnName = "id",
+        foreignKey = @ForeignKey(name = "fk_special_offer_product", foreignKeyDefinition = "FOREIGN KEY (product_id) REFERENCES products1(id)")
+    )
+    private Product product;
 
-	private Double actualPrice;
-	private Double offerPrice;
-	private Double minCartValue;
-	private Boolean active = true;
+
+    // Offer is also linked to a variant
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "variant_id", nullable = false)
+    private Variant variant;
+
+    private BigDecimal actualPrice;
+    private Double offerPrice;
+    private Double minCartValue;
+    private Boolean active = true;
 }

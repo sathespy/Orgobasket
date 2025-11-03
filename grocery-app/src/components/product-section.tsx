@@ -5,6 +5,7 @@ import { getProductsByCategory, ProductDTO } from "@/api/products";
 import { useAuth } from "@/context/AuthContext";
 import { useNavigate } from "react-router-dom"; // ✅ IMPORT THIS
 
+
 // Convert backend image path to full URL
 const getProductImageUrl = (image?: string) => {
   if (!image) return "/placeholder.svg";
@@ -26,7 +27,9 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
   const [loading, setLoading] = useState(true);
   const [addedProductId, setAddedProductId] = useState<number | null>(null); // ✅ for animation
   const { addToCart } = useAuth();
-   const navigate = useNavigate(); // ✅ INITIALIZED HERE
+  const navigate = useNavigate(); // ✅ INITIALIZED HERE
+  const [openDropdown, setOpenDropdown] = useState<{ [key: number]: boolean }>({});
+  const [selectedVariants, setSelectedVariants] = useState<{ [key: number]: any }>({});
 
 
   useEffect(() => {
@@ -36,9 +39,9 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
         const data = await getProductsByCategory(categoryId);
         const filteredProducts = Array.isArray(data)
           ? data.map((p) => ({
-              ...p,
-              image: getProductImageUrl(p.image),
-            }))
+            ...p,
+            image: getProductImageUrl(p.image),
+          }))
           : [];
         setProducts(filteredProducts);
       } catch (err) {
@@ -52,15 +55,28 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
     loadProducts();
   }, [categoryId, title]);
 
-  const toggleWishlist = (id: number) => {
-     e.stopPropagation(); // ✅ prevent navigation
+  const handleSelectVariant = (productId: number, variant: any) => {
+    setSelectedVariants((prev) => ({ ...prev, [productId]: variant }));
+    setOpenDropdown((prev) => ({ ...prev, [productId]: false }));
+  };
+
+  const toggleDropdown = (productId: number) => {
+    setOpenDropdown((prev) => ({
+      ...prev,
+      [productId]: !prev[productId],
+    }));
+  };
+
+
+  const toggleWishlist = (e: React.MouseEvent, id: number) => {
+    e.stopPropagation(); // ✅ prevent navigation to ProductView
     setWishlist((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
 
-  const handleAddToCart = (product: ProductDTO) => {
-     e.stopPropagation(); // ✅ prevent navigation
+  const handleAddToCart = (e: React.MouseEvent, product: ProductDTO) => {
+    e.stopPropagation(); // ✅ prevent navigation to ProductView
     addToCart({ ...product, quantity: 1 });
     setAddedProductId(product.id!);
     setTimeout(() => setAddedProductId(null), 1500); // Reset after 1.5 sec
@@ -90,7 +106,7 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
               <motion.div
                 key={product.id}
                 whileHover={{ scale: 1.02 }}
-                 onClick={() => navigate(`/product/${product.id}`)} // ✅ Navigate to ProductView
+                onClick={() => navigate(`/product/${product.id}`)} // ✅ Navigate to ProductView
                 className="bg-card rounded-lg overflow-hidden border border-border hover:shadow-lg transition-all duration-300 group flex-shrink-0"
                 style={{
                   width: "calc(25% - 18px)",
@@ -100,6 +116,14 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
               >
                 {/* Image */}
                 <div className="relative overflow-hidden bg-muted h-48">
+                  {/* ✅ Discount Badge */}
+                  {product.originalPrice && product.originalPrice > product.price && (
+                    <div className="absolute top-2 left-2 bg-green-700 text-white text-xs font-semibold px-2 py-1 rounded-md shadow-md z-10">
+                      {Math.round(
+                        ((product.originalPrice - product.price) / product.originalPrice) * 100
+                      )}% OFF
+                    </div>
+                  )}
                   <img
                     src={product.image}
                     alt={product.name}
@@ -140,26 +164,115 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2 mb-4">
-                    <span className="text-lg font-bold text-primary">
-                      ₹{product.price}
-                    </span>
-                    {product.originalPrice && (
-                      <span className="text-sm text-muted-foreground line-through">
-                        ₹{product.originalPrice}
+                  {/* ✅ Price, Savings, and Discount */}
+                  <div className="mb-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-lg font-bold text-primary">
+                        ₹{product.price}
                       </span>
-                    )}
+                      {product.originalPrice && (
+                        <>
+                          <span className="text-sm text-muted-foreground line-through">
+                            ₹{product.originalPrice}
+                          </span>
+                          <span className="text-green-600 font-semibold">
+                            {Math.round(
+                              ((product.originalPrice - product.price) / product.originalPrice) * 100
+                            )}
+                            % OFF
+                          </span>
+                        </>
+                      )}
+                    </div>
+
+                    {/* {product.originalPrice && product.originalPrice > product.price && (
+                      <p className="text-sm text-green-700 font-medium mt-1">
+                        You Save ₹{(product.originalPrice - product.price).toFixed(2)}!
+                      </p>
+                    )} */}
                   </div>
+
+                  {product.variants && product.variants.length > 1 && (
+                    <div className="relative mb-4">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleDropdown(product.id!);
+                        }}
+                        className="w-full border border-gray-300 bg-white px-3 py-2 rounded-lg flex justify-between items-center hover:border-blue-500 transition"
+                      >
+                        <span className="text-sm font-medium text-gray-700">
+                          {selectedVariants[product.id!]?.variantName || "Select Variant"}
+                        </span>
+                        {openDropdown[product.id!] ? (
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-4 w-4 text-gray-600"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+                          </svg>
+                        ) : (
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-4 w-4 text-gray-600"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                          </svg>
+                        )}
+                      </button>
+
+                      <AnimatePresence>
+                        {openDropdown[product.id!] && (
+                          <motion.div
+                            initial={{ opacity: 0, y: -5 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -5 }}
+                            transition={{ duration: 0.2 }}
+                            className="absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-md overflow-hidden"
+                          >
+                            {product.variants.map((variant) => (
+                              <button
+                                key={variant.id}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleSelectVariant(product.id!, variant);
+                                }}
+                                className={`w-full flex justify-between items-center text-left px-3 py-2 text-sm hover:bg-blue-50 ${selectedVariants[product.id!]?.id === variant.id
+                                  ? "bg-blue-100 font-semibold border-l-4 border-blue-500"
+                                  : ""
+                                  }`}
+                              >
+                                <span>{variant.variantName}</span>
+                                <span>₹{variant.price}</span>
+                              </button>
+                            ))}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  )}
+
 
                   {/* ✅ Add to Cart Button with animation */}
                   <motion.button
-                    onClick={() => handleAddToCart(product)}
+                    onClick={(e) =>
+                      handleAddToCart(e, {
+                        ...product,
+                        ...(selectedVariants[product.id!] || {}),
+                      })
+                    }
+
                     whileTap={{ scale: 0.9 }}
-                    className={`w-full py-2 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all duration-300 ${
-                      isAdded
-                        ? "bg-green-600 text-white"
-                        : "bg-blue-600 text-white hover:bg-blue-700r:bg-primary/90"
-                    }`}
+                    className={`w-full py-2 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all duration-300 ${isAdded
+                      ? "bg-green-600 text-white"
+                      : "bg-blue-600 text-white hover:bg-blue-700r:bg-primary/90"
+                      }`}
                   >
                     <AnimatePresence mode="wait" initial={false}>
                       {isAdded ? (
