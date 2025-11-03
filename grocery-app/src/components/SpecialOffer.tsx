@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import axiosInstance from "@/Service/axiosInstance";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 type Offer = {
   id: number;
-  productId: number;
-  product: { name: string; price: number; image?: string };
+  productName: string;
+  variantName: string;
+  actualPrice: number;
   offerPrice: number;
   minCartValue: number;
   active: boolean;
+  imageUrl?: string;
 };
 
 type CartItem = {
@@ -21,20 +23,32 @@ type CartItem = {
 
 export default function SpecialOffer() {
   const BASE_URL = "http://localhost:8181/backend";
-
   const [offers, setOffers] = useState<Offer[]>([]);
   const [cart, setCart] = useState<CartItem[]>([
     { id: 1, name: "Organic Rice", price: 80, quantity: 1 },
     { id: 2, name: "Wheat Flour", price: 90, quantity: 1 },
   ]);
-  const [eligibleOffers, setEligibleOffers] = useState<Offer[]>([]);
 
-  // ✅ Fetch active offers
+  // ✅ Fetch offers with detailed logging
   useEffect(() => {
-    axios
-      .get(`${BASE_URL}/api/special-offers/active`)
-      .then((res) => setOffers(res.data))
-      .catch((err) => console.error("Failed to fetch active offers:", err));
+    console.log("🔄 Fetching special offers...");
+
+    axiosInstance
+      .get(`/api/special-offers/active/light`)
+      .then((res) => {
+        console.log("✅ Full API Response:", res);
+        console.log("✅ Offer Data:", res.data);
+
+        if (Array.isArray(res.data)) {
+          setOffers(res.data);
+        } else {
+          console.warn("⚠️ Offer data is not an array. Received:", res.data);
+          setOffers([]);
+        }
+      })
+      .catch((err) => {
+        console.error("❌ Failed to fetch active offers:", err);
+      });
   }, []);
 
   const totalCartValue = cart.reduce(
@@ -42,58 +56,70 @@ export default function SpecialOffer() {
     0
   );
 
-  // ✅ Check eligibility for each offer
-  useEffect(() => {
-    const eligible = offers.filter((offer) => totalCartValue >= offer.minCartValue);
-    setEligibleOffers(eligible);
-  }, [offers, totalCartValue]);
-
   const handleAddOfferProduct = (offer: Offer) => {
+    console.log("🛒 Adding Offer Product to Cart:", offer);
+
     setCart((prev) => [
       ...prev,
       {
-        id: offer.productId,
-        name: offer.product?.name,
+        id: offer.id,
+        name: `${offer.productName} (${offer.variantName})`,
         price: offer.offerPrice,
         quantity: 1,
       },
     ]);
-    alert(`🎉 ${offer.product?.name} added to cart for ₹${offer.offerPrice}`);
+
+    alert(`🎉 ${offer.productName} added to cart for ₹${offer.offerPrice}`);
   };
 
   const getViewUrl = (image?: string) => {
-    if (!image) return "/placeholder.jpg";
-    if (image.startsWith("http") || image.startsWith("data:")) return image;
+    if (!image) {
+      console.log("🖼️ No image provided, using placeholder");
+      return "/placeholder.jpg";
+    }
+
+    if (image.startsWith("http") || image.startsWith("data:")) {
+      return image;
+    }
+
     const fileName = image.replace(/^\/?uploads\//, "").trim();
-    return `${BASE_URL}/file/download/${fileName}`;
+    const finalUrl = `${BASE_URL}/file/download/${fileName}`;
+    console.log("🖼️ Resolved image URL:", finalUrl);
+    return finalUrl;
   };
+
+  console.log("🧾 Current Offers:", offers);
+  console.log("🛍️ Current Cart:", cart);
+  console.log("💰 Total Cart Value:", totalCartValue);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 flex flex-col items-center py-10 px-4">
-      {/* ✅ Marquee Section */}
+      {/* ✅ Marquee Banner */}
       {offers.length > 0 && (
         <div className="w-full bg-green-600 text-white py-3 mb-6 overflow-hidden rounded-lg shadow-md">
-          <div className="overflow-hidden whitespace-nowrap">
+          <div className="overflow-hidden whitespace-nowrap animate-marquee">
             {offers.map((offer) => (
               <span key={offer.id} className="mx-8 text-sm font-medium">
-                🎁 Get{" "}
-                <span className="font-bold">{offer.product?.name}</span> for{" "}
+                🎉 Buy above ₹
+                <span className="font-bold">{offer.minCartValue}</span> & get{" "}
+                <span className="font-bold">{offer.productName}</span> for ₹
                 <span className="font-bold text-yellow-300">
-                  ₹{offer.offerPrice}
+                  {offer.offerPrice}
                 </span>{" "}
-                on spending ₹{offer.minCartValue} or more! 💚
+                (MRP ₹{offer.actualPrice}) 🎉
               </span>
-            ))}</div>
+            ))}
+          </div>
         </div>
       )}
 
-      {/* ✅ Offers + Cart Section */}
+      {/* ✅ Offer and Cart Section */}
       <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* ✅ Offer Display */}
+        {/* ✅ Offer Card */}
         <Card className="shadow-lg border-green-200 rounded-2xl">
           <CardHeader className="text-center border-b pb-3">
             <CardTitle className="text-xl font-bold text-green-700">
-              Active Special Offers 🎉
+              Special Offer Details 🎁
             </CardTitle>
           </CardHeader>
 
@@ -105,27 +131,39 @@ export default function SpecialOffer() {
             ) : (
               offers.map((offer) => {
                 const eligible = totalCartValue >= offer.minCartValue;
+                console.log(
+                  `🎯 Offer: ${offer.productName} | Eligible: ${eligible}`
+                );
+
                 return (
                   <div
                     key={offer.id}
-                    className="flex items-center justify-between bg-green-50 hover:bg-green-100 border border-green-100 p-3 rounded-lg transition-all"
+                    className="flex flex-col md:flex-row md:items-center justify-between bg-green-50 hover:bg-green-100 border border-green-100 p-4 rounded-lg transition-all"
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 mb-3 md:mb-0">
                       <img
-                        src={getViewUrl(offer.product?.image)}
-                        alt={offer.product?.name}
-                        className="w-14 h-14 object-cover rounded-lg border"
+                        src={getViewUrl(offer.imageUrl)}
+                        alt={offer.productName}
+                        className="w-16 h-16 object-cover rounded-lg border"
                       />
                       <div>
                         <p className="font-semibold text-gray-800">
-                          {offer.product?.name}
+                          {offer.productName}
                         </p>
-                        <p className="text-sm text-gray-600">
-                          Spend ₹{offer.minCartValue} → Get it for{" "}
-                          <span className="text-green-700 font-bold">
-                            ₹{offer.offerPrice}
-                          </span>{" "}
-                          (was ₹{offer.product?.price})
+                        <p className="text-xs text-gray-500">
+                          {offer.variantName}
+                        </p>
+                        <p className="text-sm text-gray-700">
+                          Original Price: ₹
+                          <span className="line-through">
+                            {offer.actualPrice}
+                          </span>
+                        </p>
+                        <p className="text-sm text-green-700 font-bold">
+                          Offer Price: ₹{offer.offerPrice}
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          *Min cart value: ₹{offer.minCartValue}
                         </p>
                       </div>
                     </div>
@@ -135,11 +173,11 @@ export default function SpecialOffer() {
                         onClick={() => handleAddOfferProduct(offer)}
                         className="bg-green-600 hover:bg-green-700 text-white text-sm"
                       >
-                        Claim
+                        Claim Offer
                       </Button>
                     ) : (
-                      <p className="text-xs text-gray-500">
-                        Add ₹{offer.minCartValue - totalCartValue} more
+                      <p className="text-xs text-gray-500 text-center md:text-right">
+                        Add ₹{offer.minCartValue - totalCartValue} more to unlock
                       </p>
                     )}
                   </div>
