@@ -30,7 +30,15 @@ type CustomerDetails = {
   city: string;
   zipCode: string;
   location: { label: string; coords: { lat: number | null; lng: number | null } };
-};
+}
+
+declare global {
+  interface Window {
+    Razorpay: any;
+  }
+}
+// ✅ Move this OUTSIDE component
+const libraries: ("places")[] = ["places"];
 
 type BackendOfferRaw = {
   id: number;
@@ -69,7 +77,7 @@ function haversineDistance(lat1: number, lng1: number, lat2: number, lng2: numbe
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
   const dLng = ((lng2 - lng1) * Math.PI) / 180;
   const a =
-    Math.sin(dLat / 2) ** 2 +
+    Math.sin(dLat / 2) ** 2 +zz
     Math.cos((lat1 * Math.PI) / 180) *
       Math.cos((lat2 * Math.PI) / 180) *
       Math.sin(dLng / 2) ** 2;
