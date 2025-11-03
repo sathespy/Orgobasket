@@ -116,6 +116,7 @@ const ProductView: React.FC = () => {
           </div>
 
           <div className="flex-1 flex justify-center items-center bg-gray-50 rounded-lg shadow-md relative overflow-hidden group">
+            
             <img
               src={getViewUrl(selectedVariant?.images?.[selectedImage])}
               alt={product.name}
@@ -131,74 +132,100 @@ const ProductView: React.FC = () => {
             {product.name}
           </h1>
 
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-3xl font-bold text-gray-900">
-              ₹{selectedVariant?.price ?? 0}
-            </span>
-            <span className="text-gray-400 line-through text-lg">
-              ₹{selectedVariant?.mrp ?? 0}
-            </span>
-            <span className="text-green-600 font-semibold">
-              {selectedVariant && selectedVariant.mrp
-                ? Math.round(
-                  ((selectedVariant.mrp - selectedVariant.price) /
-                    selectedVariant.mrp) *
-                  100
-                )
-                : 0}
-              % OFF
-            </span>
-          </div>
+          {/* ✅ Price, Savings, and Discount */}
+<div className="flex flex-col mb-3">
+  <div className="flex items-center gap-2">
+    <span className="text-3xl font-bold text-gray-900">
+      ₹{selectedVariant?.price ?? 0}
+    </span>
+    {selectedVariant?.mrp && selectedVariant.mrp > selectedVariant.price && (
+      <>
+        <span className="text-gray-400 line-through text-lg">
+          ₹{selectedVariant.mrp}
+        </span>
+        <span className="text-green-600 font-semibold">
+          {Math.round(
+            ((selectedVariant.mrp - selectedVariant.price) /
+              selectedVariant.mrp) *
+              100
+          )}
+          % OFF
+        </span>
+      </>
+    )}
+  </div>
+
+  {/* ✅ You Save Section */}
+  {selectedVariant?.mrp && selectedVariant.mrp > selectedVariant.price && (
+    <p className="text-sm text-green-700 mt-1 font-medium">
+      You Save ₹{(selectedVariant.mrp - selectedVariant.price).toFixed(2)}!
+    </p>
+  )}
+</div>
+
 
           <p className="text-sm text-gray-500 mb-4">(Inclusive of all taxes)</p>
 
-          {/* Buttons */}
-          <div className="flex gap-3 mb-6">
-            <motion.button
-              whileTap={{ scale: 0.95 }}
-              onClick={handleAddToCart}
-              className={`flex items-center justify-center gap-2 px-8 py-3 rounded-lg font-semibold text-white transition-all duration-300 shadow-md ${added ? "bg-green-600" : "bg-red-600 hover:bg-red-700"
-                }`}
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                {added ? (
-                  <motion.div
-                    key="added"
-                    initial={{ scale: 0, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    exit={{ scale: 0, opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="flex items-center justify-center gap-2"
-                  >
-                    <Check size={20} /> Added
-                  </motion.div>
-                ) : (
-                  <>
-                    <img
-                      src="https://cdn-icons-png.flaticon.com/512/1170/1170678.png"
-                      alt="Cart Icon"
-                      className="w-5 h-5"
-                    />
-                    Add to Cart
-                  </>
-                )}
-              </AnimatePresence>
-            </motion.button>
+         {/* Buttons */}
+<div className="flex gap-3 mb-6">
+  <motion.button
+    whileTap={{ scale: 0.95 }}
+    onClick={handleAddToCart}
+    className={`flex items-center justify-center gap-2 px-8 py-3 rounded-lg font-semibold text-white transition-all duration-300 shadow-md 
+      ${added ? "bg-green-600" : "bg-green-600 hover:bg-green-700"}
+    `}
+  >
+    <AnimatePresence mode="wait" initial={false}>
+      {added ? (
+        <motion.div
+          key="added"
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          exit={{ scale: 0, opacity: 0 }}
+          transition={{ duration: 0.3 }}
+          className="flex items-center justify-center gap-2"
+        >
+          <Check size={20} /> Added
+        </motion.div>
+      ) : (
+        <motion.div
+          key="add"
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          exit={{ scale: 0.8, opacity: 0 }}
+          transition={{ duration: 0.3 }}
+          className="flex items-center justify-center gap-2"
+        >
+          <img
+            src="https://cdn-icons-png.flaticon.com/512/1170/1170678.png"
+            alt="Cart Icon"
+            className="w-5 h-5"
+          />
+          Add to Cart
+        </motion.div>
+      )}
+    </AnimatePresence>
+  </motion.button>
 
-            {/* <button
-              onClick={() => setSaved(!saved)}
-              className={`px-6 py-3 rounded-lg border flex items-center gap-2 font-semibold transition ${saved
-                  ? "bg-red-100 text-red-600 border-red-300"
-                  : "text-gray-600 border-gray-300 hover:bg-gray-50"
-                }`}
-            >
-              <Heart
-                size={20}
-                className={saved ? "fill-red-500 text-red-500" : ""}
-              />
-              {saved ? "Saved" : "Save"}
-            </button> */}
-          </div>
+  {/* Optional Save button */}
+  {/* 
+  <button
+    onClick={() => setSaved(!saved)}
+    className={`px-6 py-3 rounded-lg border flex items-center gap-2 font-semibold transition ${
+      saved
+        ? "bg-green-100 text-green-700 border-green-300"
+        : "text-gray-600 border-gray-300 hover:bg-gray-50"
+    }`}
+  >
+    <Heart
+      size={20}
+      className={saved ? "fill-green-600 text-green-600" : ""}
+    />
+    {saved ? "Saved" : "Save"}
+  </button>
+  */}
+</div>
+
 
           {/* Variant Dropdown */}
           {product.variants && product.variants.length > 1 && (
