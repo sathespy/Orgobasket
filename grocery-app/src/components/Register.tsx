@@ -110,7 +110,6 @@ export default function Register() {
 
         {message && <div className="mt-4 text-center text-sm text-red-600">{message}</div>}
 
-        {/* ✅ OTP Modal */}
 {/* ✅ OTP Modal */}
 {showOtpModal && otpFromServer && (
   <OtpModal
