@@ -52,19 +52,19 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
     loadProducts();
   }, [categoryId, title]);
 
-  const toggleWishlist = (id: number) => {
-     e.stopPropagation(); // ✅ prevent navigation
-    setWishlist((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
+  const toggleWishlist = (e: React.MouseEvent, id: number) => {
+  e.stopPropagation(); // ✅ prevent navigation to ProductView
+  setWishlist((prev) =>
+    prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+  );
+};
 
-  const handleAddToCart = (product: ProductDTO) => {
-     e.stopPropagation(); // ✅ prevent navigation
-    addToCart({ ...product, quantity: 1 });
-    setAddedProductId(product.id!);
-    setTimeout(() => setAddedProductId(null), 1500); // Reset after 1.5 sec
-  };
+const handleAddToCart = (e: React.MouseEvent, product: ProductDTO) => {
+  e.stopPropagation(); // ✅ prevent navigation to ProductView
+  addToCart({ ...product, quantity: 1 });
+  setAddedProductId(product.id!);
+  setTimeout(() => setAddedProductId(null), 1500); // Reset after 1.5 sec
+};
 
   if (loading) return <p className="text-center py-8">Loading {title}...</p>;
   if (!products.length) return null;
@@ -153,7 +153,7 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
 
                   {/* ✅ Add to Cart Button with animation */}
                   <motion.button
-                    onClick={() => handleAddToCart(product)}
+                    onClick={() => handleAddToCart(e,product)}
                     whileTap={{ scale: 0.9 }}
                     className={`w-full py-2 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all duration-300 ${
                       isAdded

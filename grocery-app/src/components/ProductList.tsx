@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from "react";
 import Header from "./header";
-import { useNavigate } from "react-router-dom"; // ✅ missing import fixed
+// ✅ missing import fixed
 import Footer from "./footer";
 import CategoryIcons from "./category-icons";
 import { useAuth } from "@/context/AuthContext";
 import { getProductsByCategory, ProductDTO, VariantDTO } from "@/api/products";
-import { useParams } from "react-router-dom";
+
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, ShoppingCart } from "lucide-react";
+import { useNavigate, useParams } from "react-router-dom"; // ✅ only once
+// other imports...
 
 // ✅ Product Interface (includes all variants)
 interface Product {
@@ -26,12 +28,12 @@ const ProductList: React.FC = () => {
   const [addedProductId, setAddedProductId] = useState<number | null>(null);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
-
-  // const { addToCart } = useAuth();
+  const navigate = useNavigate(); // ✅ define navigate here
+  const { addToCart } = useAuth();
   const { id } = useParams<{ id: string }>();
   const categoryId = Number(id);
 
-  // ✅ Build correct image URL
+  // ✅ Build correct image URLhandleAddToCart
   const getViewUrl = (image?: string) => {
     if (!image) return "/placeholder.jpg";
     if (image.startsWith("http") || image.startsWith("data:")) return image;
@@ -45,17 +47,17 @@ const ProductList: React.FC = () => {
     const variants = p.variants && p.variants.length > 0
       ? p.variants
       : [
-          {
-            id: 0,
-            variantName: "Default",
-            price: 0,
-            mrp: 0,
-            stockQty: 0,
-            rating: 0,
-            images: ["/placeholder.jpg"],
-            productId: p.id!,
-          },
-        ];
+        {
+          id: 0,
+          variantName: "Default",
+          price: 0,
+          mrp: 0,
+          stockQty: 0,
+          rating: 0,
+          images: ["/placeholder.jpg"],
+          productId: p.id!,
+        },
+      ];
 
     return {
       id: p.id!,
@@ -93,10 +95,10 @@ const ProductList: React.FC = () => {
       prev.map((p) =>
         p.id === productId
           ? {
-              ...p,
-              selectedVariant:
-                p.variants.find((v) => v.id === variantId) ?? p.selectedVariant,
-            }
+            ...p,
+            selectedVariant:
+              p.variants.find((v) => v.id === variantId) ?? p.selectedVariant,
+          }
           : p
       )
     );
@@ -104,12 +106,12 @@ const ProductList: React.FC = () => {
 
   // ✅ Add to cart (connect later to global cart)
   const handleAddToCart = (product: Product) => {
-    // addToCart?.({
-    //   ...product,
-    //   variantId: product.selectedVariant.id,
-    //   quantity: 1,
-    //   price: product.selectedVariant.price,
-    // });
+    addToCart?.({
+      ...product,
+      variantId: product.selectedVariant.id,
+      quantity: 1,
+      price: product.selectedVariant.price,
+    });
     setAddedProductId(product.id);
     setTimeout(() => setAddedProductId(null), 1500);
   };
@@ -130,7 +132,7 @@ const ProductList: React.FC = () => {
         ) : (
           <>
             <h2 className="text-3xl font-bold mb-6 text-gray-800">Products</h2>
-            {console.log("Product List ",products)}
+            {console.log("Product List ", products)}
             {products.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 {products.map((product) => {
@@ -141,7 +143,7 @@ const ProductList: React.FC = () => {
                     <motion.div
                       key={product.id}
                       whileHover={{ scale: 1.02 }}
-                       onClick={() => navigate(`/product/${product.id}`)} // ✅ navigate to view page
+                      onClick={() => navigate(`/product/${product.id}`)} // ✅ navigate to view page
                       className="border rounded-xl shadow-md hover:shadow-lg transition-all bg-white overflow-hidden flex flex-col justify-between"
                     >
                       <img
@@ -175,6 +177,7 @@ const ProductList: React.FC = () => {
                             <select
                               className="mt-2 border rounded px-2 py-1 w-full text-sm"
                               value={selectedVariant.id}
+                               onClick={(e) => e.stopPropagation()} // ✅ stop bubbling to card click
                               onChange={(e) =>
                                 handleVariantChange(product.id, Number(e.target.value))
                               }
@@ -191,13 +194,16 @@ const ProductList: React.FC = () => {
                         {/* ✅ Add to cart button */}
                         <div className="mt-auto">
                           <motion.button
-                            onClick={() => handleAddToCart(product)}
+                            onClick={(e) => {
+                              e.stopPropagation(); // ✅ prevents triggering navigate()
+                              handleAddToCart(product);
+                            }}
+
                             whileTap={{ scale: 0.9 }}
-                            className={`w-full flex items-center justify-center gap-2 py-3 rounded-b-xl text-sm font-medium transition-all ${
-                              isAdded
+                            className={`w-full flex items-center justify-center gap-2 py-3 rounded-b-xl text-sm font-medium transition-all ${isAdded
                                 ? "bg-green-600 text-white"
                                 : "bg-blue-600 text-white hover:bg-blue-700"
-                            }`}
+                              }`}
                           >
                             <AnimatePresence mode="wait" initial={false}>
                               {isAdded ? (
@@ -244,11 +250,10 @@ const ProductList: React.FC = () => {
                   <button
                     key={i}
                     onClick={() => handlePageChange(i)}
-                    className={`px-3 py-1 border rounded ${
-                      page === i
+                    className={`px-3 py-1 border rounded ${page === i
                         ? "bg-blue-600 text-white"
                         : "bg-white text-gray-700"
-                    }`}
+                      }`}
                   >
                     {i + 1}
                   </button>

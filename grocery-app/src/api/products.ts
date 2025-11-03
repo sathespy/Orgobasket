@@ -177,3 +177,13 @@ export const getProductsByCategory = async (
   }
 };
 
+// ✅ Fetch a single product by ID
+export const getProductById = async (id: number): Promise<ProductDTO | null> => {
+  try {
+    const res = await axiosInstance.get<ProductDTO>(`${API}/${id}`);
+    return res.data;
+  } catch (error: any) {
+    console.error(`Failed to fetch product with ID ${id}:`, error.response?.data || error.message);
+    return null;
+  }
+};
