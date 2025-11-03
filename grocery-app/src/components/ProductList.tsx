@@ -1,11 +1,17 @@
 import React, { useEffect, useState } from "react";
 import Header from "./header";
+// ✅ missing import fixed
 import { useNavigate, useParams } from "react-router-dom";
 import Footer from "./footer";
 import CategoryIcons from "./category-icons";
 import { getProductsByCategory, ProductDTO, VariantDTO } from "@/api/products";
+
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, ShoppingCart } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+
+// import { useNavigate, useParams } from "react-router-dom"; // ✅ only once
+// other imports...
 
 // ✅ Product Interface
 interface Product {
@@ -24,13 +30,14 @@ const ProductList: React.FC = () => {
   const [addedProductId, setAddedProductId] = useState<number | null>(null);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
-  const [categoryName, setCategoryName] = useState<string>(""); // ✅ category name state
-
+  // const navigate = useNavigate(); // ✅ define navigate here
+  const { addToCart } = useAuth();
   const { id } = useParams<{ id: string }>();
   const categoryId = Number(id);
   const navigate = useNavigate();
+const [categoryName, setCategoryName] = useState<string>("");
 
-  // ✅ Build correct image URL
+  // ✅ Build correct image URLhandleAddToCart
   const getViewUrl = (image?: string) => {
     if (!image) return "/placeholder.jpg";
     if (image.startsWith("http") || image.startsWith("data:")) return image;
@@ -42,21 +49,20 @@ const ProductList: React.FC = () => {
 
   // ✅ Map backend ProductDTO → frontend Product
   const mapProduct = (p: ProductDTO): Product => {
-    const variants =
-      p.variants && p.variants.length > 0
-        ? p.variants
-        : [
-          {
-            id: 0,
-            variantName: "Default",
-            price: 0,
-            mrp: 0,
-            stockQty: 0,
-            rating: 0,
-            images: ["/placeholder.jpg"],
-            productId: p.id!,
-          },
-        ];
+    const variants = p.variants && p.variants.length > 0
+      ? p.variants
+      : [
+        {
+          id: 0,
+          variantName: "Default",
+          price: 0,
+          mrp: 0,
+          stockQty: 0,
+          rating: 0,
+          images: ["/placeholder.jpg"],
+          productId: p.id!,
+        },
+      ];
 
     return {
       id: p.id!,
@@ -105,8 +111,7 @@ const ProductList: React.FC = () => {
           ? {
             ...p,
             selectedVariant:
-              p.variants.find((v) => v.id === variantId) ??
-              p.selectedVariant,
+              p.variants.find((v) => v.id === variantId) ?? p.selectedVariant,
           }
           : p
       )
@@ -115,6 +120,12 @@ const ProductList: React.FC = () => {
 
   // ✅ Add to cart (connect later)
   const handleAddToCart = (product: Product) => {
+    addToCart?.({
+      ...product,
+      variantId: product.selectedVariant.id,
+      quantity: 1,
+      price: product.selectedVariant.price,
+    });
     setAddedProductId(product.id);
     setTimeout(() => setAddedProductId(null), 1500);
   };
@@ -137,12 +148,8 @@ const ProductList: React.FC = () => {
           </p>
         ) : (
           <>
-            {/* ✅ Dynamic Category Heading */}
-            <h2 className="text-3xl font-bold mb-6 text-gray-800 capitalize">
-              {categoryName || "Products"}
-            </h2>
-
-
+            <h2 className="text-3xl font-bold mb-6 text-gray-800">Products</h2>
+            {console.log("Product List ", products)}
             {products.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 {products.map((product) => {
@@ -154,7 +161,7 @@ const ProductList: React.FC = () => {
                       key={product.id}
                       whileHover={{ scale: 1.02 }}
                       onClick={() => navigate(`/product/${product.id}`)} // ✅ navigate to view page
-                      className="border rounded-xl shadow-md hover:shadow-lg transition-all bg-white overflow-hidden flex flex-col justify-between cursor-pointer"
+                      className="border rounded-xl shadow-md hover:shadow-lg transition-all bg-white overflow-hidden flex flex-col justify-between"
                     >
                       <img
                         src={getViewUrl(selectedVariant.images[0])}
@@ -191,6 +198,7 @@ const ProductList: React.FC = () => {
                             <select
                               className="mt-2 border rounded px-2 py-1 w-full text-sm"
                               value={selectedVariant.id}
+                               onClick={(e) => e.stopPropagation()} // ✅ stop bubbling to card click
                               onChange={(e) =>
                                 handleVariantChange(
                                   product.id,
@@ -211,9 +219,10 @@ const ProductList: React.FC = () => {
                         <div className="mt-auto">
                           <motion.button
                             onClick={(e) => {
-                              e.stopPropagation(); // prevent navigation
+                              e.stopPropagation(); // ✅ prevents triggering navigate()
                               handleAddToCart(product);
                             }}
+
                             whileTap={{ scale: 0.9 }}
                             className={`w-full flex items-center justify-center gap-2 py-3 rounded-b-xl text-sm font-medium transition-all ${isAdded
                                 ? "bg-green-600 text-white"
