@@ -1,9 +1,7 @@
-import { useState } from "react"
 import { Routes, Route, Navigate } from "react-router-dom"
 import Header from "@/components/header"
 import PromoBanners from "@/components/promo-banners"
 import CategoryIcons from "@/components/category-icons"
-import ProductSection from "@/components/product-section"
 
 import Footer from "@/components/footer"
 import AdminDashboard from "@/components/admin/AdminDashboard"
@@ -17,6 +15,7 @@ import ProductList from "./components/ProductList"
 import AddToCart from "./components/AddToCart"
 import AllCategoriesProducts from "./components/AllCategoriesProducts"
 import CategorySection from "./components/CategorySection"
+import ChatBot from "./components/ChatBot"
 
 function HomePage() {
 
@@ -31,6 +30,7 @@ function HomePage() {
         <AllCategoriesProducts />  {/* ✅ Corrected */}
       </div>
       <Footer />
+      <ChatBot />
     </>
   );
 }
