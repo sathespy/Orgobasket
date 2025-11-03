@@ -1,15 +1,13 @@
 import React, { useEffect, useState } from "react";
 import Header from "./header";
-import { useNavigate } from "react-router-dom"; // ✅ missing import fixed
+import { useNavigate, useParams } from "react-router-dom";
 import Footer from "./footer";
 import CategoryIcons from "./category-icons";
-import { useAuth } from "@/context/AuthContext";
 import { getProductsByCategory, ProductDTO, VariantDTO } from "@/api/products";
-import { useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, ShoppingCart } from "lucide-react";
 
-// ✅ Product Interface (includes all variants)
+// ✅ Product Interface
 interface Product {
   id: number;
   name: string;
@@ -26,25 +24,28 @@ const ProductList: React.FC = () => {
   const [addedProductId, setAddedProductId] = useState<number | null>(null);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [categoryName, setCategoryName] = useState<string>(""); // ✅ category name state
 
-  // const { addToCart } = useAuth();
   const { id } = useParams<{ id: string }>();
   const categoryId = Number(id);
+  const navigate = useNavigate();
 
   // ✅ Build correct image URL
   const getViewUrl = (image?: string) => {
     if (!image) return "/placeholder.jpg";
     if (image.startsWith("http") || image.startsWith("data:")) return image;
-    const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
+    const baseUrl =
+      import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
     const fileName = image.replace(/^\/?uploads\//, "").trim();
     return `${baseUrl}/file/download/${fileName}`;
   };
 
   // ✅ Map backend ProductDTO → frontend Product
   const mapProduct = (p: ProductDTO): Product => {
-    const variants = p.variants && p.variants.length > 0
-      ? p.variants
-      : [
+    const variants =
+      p.variants && p.variants.length > 0
+        ? p.variants
+        : [
           {
             id: 0,
             variantName: "Default",
@@ -62,7 +63,7 @@ const ProductList: React.FC = () => {
       name: p.name,
       category: p.categoryName ?? "Uncategorized",
       variants,
-      selectedVariant: variants[0], // ✅ default first variant
+      selectedVariant: variants[0],
       badge: p.badge,
       description: p.description,
     };
@@ -72,9 +73,18 @@ const ProductList: React.FC = () => {
   const fetchProducts = async (pageNum: number = 0) => {
     setLoading(true);
     try {
-      const { products: apiProducts, totalPages } = await getProductsByCategory(categoryId, pageNum);
-      setProducts(apiProducts.map(mapProduct));
+      const { products: apiProducts, totalPages } = await getProductsByCategory(
+        categoryId,
+        pageNum
+      );
+      const mapped = apiProducts.map(mapProduct);
+      setProducts(mapped);
       setTotalPages(totalPages);
+
+      // ✅ Auto-detect category name from first product
+      if (mapped.length > 0 && mapped[0].category) {
+        setCategoryName(mapped[0].category);
+      }
     } catch (error) {
       console.error("Failed to fetch products:", error);
       setProducts([]);
@@ -87,33 +97,29 @@ const ProductList: React.FC = () => {
     if (categoryId) fetchProducts(0);
   }, [categoryId]);
 
-  // ✅ Dropdown handler (updates selectedVariant)
+  // ✅ Handle variant change
   const handleVariantChange = (productId: number, variantId: number) => {
     setProducts((prev) =>
       prev.map((p) =>
         p.id === productId
           ? {
-              ...p,
-              selectedVariant:
-                p.variants.find((v) => v.id === variantId) ?? p.selectedVariant,
-            }
+            ...p,
+            selectedVariant:
+              p.variants.find((v) => v.id === variantId) ??
+              p.selectedVariant,
+          }
           : p
       )
     );
   };
 
-  // ✅ Add to cart (connect later to global cart)
+  // ✅ Add to cart (connect later)
   const handleAddToCart = (product: Product) => {
-    // addToCart?.({
-    //   ...product,
-    //   variantId: product.selectedVariant.id,
-    //   quantity: 1,
-    //   price: product.selectedVariant.price,
-    // });
     setAddedProductId(product.id);
     setTimeout(() => setAddedProductId(null), 1500);
   };
 
+  // ✅ Page change
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
     fetchProducts(newPage);
@@ -126,11 +132,17 @@ const ProductList: React.FC = () => {
 
       <div className="container mx-auto px-4 py-8">
         {loading ? (
-          <p className="text-gray-600 text-center py-8">Loading products...</p>
+          <p className="text-gray-600 text-center py-8">
+            Loading products...
+          </p>
         ) : (
           <>
-            <h2 className="text-3xl font-bold mb-6 text-gray-800">Products</h2>
-            {console.log("Product List ",products)}
+            {/* ✅ Dynamic Category Heading */}
+            <h2 className="text-3xl font-bold mb-6 text-gray-800 capitalize">
+              {categoryName || "Products"}
+            </h2>
+
+
             {products.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 {products.map((product) => {
@@ -141,8 +153,8 @@ const ProductList: React.FC = () => {
                     <motion.div
                       key={product.id}
                       whileHover={{ scale: 1.02 }}
-                       onClick={() => navigate(`/product/${product.id}`)} // ✅ navigate to view page
-                      className="border rounded-xl shadow-md hover:shadow-lg transition-all bg-white overflow-hidden flex flex-col justify-between"
+                      onClick={() => navigate(`/product/${product.id}`)} // ✅ navigate to view page
+                      className="border rounded-xl shadow-md hover:shadow-lg transition-all bg-white overflow-hidden flex flex-col justify-between cursor-pointer"
                     >
                       <img
                         src={getViewUrl(selectedVariant.images[0])}
@@ -152,8 +164,12 @@ const ProductList: React.FC = () => {
 
                       <div className="p-4 flex flex-col flex-grow justify-between">
                         <div>
-                          <h3 className="font-semibold text-lg mb-1">{product.name}</h3>
-                          <p className="text-gray-500 text-sm capitalize">{product.category}</p>
+                          <h3 className="font-semibold text-lg mb-1">
+                            {product.name}
+                          </h3>
+                          <p className="text-gray-500 text-sm capitalize">
+                            {product.category}
+                          </p>
 
                           <div className="flex justify-between items-center mt-2">
                             <span className="text-primary font-semibold text-lg">
@@ -170,13 +186,16 @@ const ProductList: React.FC = () => {
                             </span>
                           )}
 
-                          {/* ✅ Variant dropdown */}
+                          {/* ✅ Variant Dropdown */}
                           {product.variants.length > 1 && (
                             <select
                               className="mt-2 border rounded px-2 py-1 w-full text-sm"
                               value={selectedVariant.id}
                               onChange={(e) =>
-                                handleVariantChange(product.id, Number(e.target.value))
+                                handleVariantChange(
+                                  product.id,
+                                  Number(e.target.value)
+                                )
                               }
                             >
                               {product.variants.map((v) => (
@@ -188,16 +207,18 @@ const ProductList: React.FC = () => {
                           )}
                         </div>
 
-                        {/* ✅ Add to cart button */}
+                        {/* ✅ Add to Cart Button */}
                         <div className="mt-auto">
                           <motion.button
-                            onClick={() => handleAddToCart(product)}
+                            onClick={(e) => {
+                              e.stopPropagation(); // prevent navigation
+                              handleAddToCart(product);
+                            }}
                             whileTap={{ scale: 0.9 }}
-                            className={`w-full flex items-center justify-center gap-2 py-3 rounded-b-xl text-sm font-medium transition-all ${
-                              isAdded
+                            className={`w-full flex items-center justify-center gap-2 py-3 rounded-b-xl text-sm font-medium transition-all ${isAdded
                                 ? "bg-green-600 text-white"
                                 : "bg-blue-600 text-white hover:bg-blue-700"
-                            }`}
+                              }`}
                           >
                             <AnimatePresence mode="wait" initial={false}>
                               {isAdded ? (
@@ -234,7 +255,9 @@ const ProductList: React.FC = () => {
                 })}
               </div>
             ) : (
-              <p className="text-gray-600">No products found for this category.</p>
+              <p className="text-gray-600">
+                No products found for this category.
+              </p>
             )}
 
             {/* ✅ Pagination */}
@@ -244,11 +267,10 @@ const ProductList: React.FC = () => {
                   <button
                     key={i}
                     onClick={() => handlePageChange(i)}
-                    className={`px-3 py-1 border rounded ${
-                      page === i
+                    className={`px-3 py-1 border rounded ${page === i
                         ? "bg-blue-600 text-white"
                         : "bg-white text-gray-700"
-                    }`}
+                      }`}
                   >
                     {i + 1}
                   </button>
@@ -258,6 +280,7 @@ const ProductList: React.FC = () => {
           </>
         )}
       </div>
+
       <Footer />
     </>
   );
