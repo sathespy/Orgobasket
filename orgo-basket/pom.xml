@@ -32,6 +32,39 @@
         <maven.compiler.target>17</maven.compiler.target>
     </properties>
 	<dependencies>
+<!-- Example: OpenAI Java client -->
+<dependency>
+    <groupId>com.theokanning.openai-gpt3-java</groupId>
+    <artifactId>client</artifactId>
+    <version>0.10.0</version>
+</dependency>
+<!-- relevant parts only -->
+  <dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-web</artifactId>
+  </dependency>
+
+  <!-- JSON handling -->
+  <dependency>
+    <groupId>com.fasterxml.jackson.core</groupId>
+    <artifactId>jackson-databind</artifactId>
+  </dependency>
+
+  <!-- Lombok -->
+  <dependency>
+    <groupId>org.projectlombok</groupId>
+    <artifactId>lombok</artifactId>
+    <optional>true</optional>
+  </dependency>
+
+  <!-- For RestTemplate (already with spring-web) -->
+  
+  <!-- Optional: OkHttp for better HTTP or use RestTemplate -->
+  <dependency>
+    <groupId>com.squareup.okhttp3</groupId>
+    <artifactId>okhttp</artifactId>
+    <version>4.9.3</version>
+  </dependency>
 
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

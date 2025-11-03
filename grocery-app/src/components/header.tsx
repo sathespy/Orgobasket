@@ -47,7 +47,7 @@ export default function Header() {
 
   // 🧠 Load Google Maps
   const { isLoaded } = useLoadScript({
-    googleMapsApiKey: "AIzaSyDi2mEBdRt6R6v-JUrUHEb_8YZMpfdVIL4", // 🔑 Replace with your key
+    googleMapsApiKey: "AIzaSyDi2mEBdRt6R6v-JUrUHEb_8YZMpfdVIL4", 
     libraries: ["places", "marker"],
   });
 
@@ -236,7 +236,7 @@ export default function Header() {
       </div>
 
       {/* 🏪 Main Header */}
-      <div className="container mx-auto px-1 py-4">
+      <div className="container mx-auto px-5 py-4">
         <div className="flex items-center justify-between gap-4">
           {/* Logo */}
           <div onClick={() => navigate("/")} className="cursor-pointer">

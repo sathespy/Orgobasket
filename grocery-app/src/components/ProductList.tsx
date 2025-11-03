@@ -1,17 +1,19 @@
 import React, { useEffect, useState } from "react";
 import Header from "./header";
 // ✅ missing import fixed
+import { useNavigate, useParams } from "react-router-dom";
 import Footer from "./footer";
 import CategoryIcons from "./category-icons";
-import { useAuth } from "@/context/AuthContext";
 import { getProductsByCategory, ProductDTO, VariantDTO } from "@/api/products";
 
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, ShoppingCart } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom"; // ✅ only once
+import { useAuth } from "@/context/AuthContext";
+
+// import { useNavigate, useParams } from "react-router-dom"; // ✅ only once
 // other imports...
 
-// ✅ Product Interface (includes all variants)
+// ✅ Product Interface
 interface Product {
   id: number;
   name: string;
@@ -28,16 +30,19 @@ const ProductList: React.FC = () => {
   const [addedProductId, setAddedProductId] = useState<number | null>(null);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
-  const navigate = useNavigate(); // ✅ define navigate here
+  // const navigate = useNavigate(); // ✅ define navigate here
   const { addToCart } = useAuth();
   const { id } = useParams<{ id: string }>();
   const categoryId = Number(id);
+  const navigate = useNavigate();
+const [categoryName, setCategoryName] = useState<string>("");
 
   // ✅ Build correct image URLhandleAddToCart
   const getViewUrl = (image?: string) => {
     if (!image) return "/placeholder.jpg";
     if (image.startsWith("http") || image.startsWith("data:")) return image;
-    const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
+    const baseUrl =
+      import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
     const fileName = image.replace(/^\/?uploads\//, "").trim();
     return `${baseUrl}/file/download/${fileName}`;
   };
@@ -64,7 +69,7 @@ const ProductList: React.FC = () => {
       name: p.name,
       category: p.categoryName ?? "Uncategorized",
       variants,
-      selectedVariant: variants[0], // ✅ default first variant
+      selectedVariant: variants[0],
       badge: p.badge,
       description: p.description,
     };
@@ -74,9 +79,18 @@ const ProductList: React.FC = () => {
   const fetchProducts = async (pageNum: number = 0) => {
     setLoading(true);
     try {
-      const { products: apiProducts, totalPages } = await getProductsByCategory(categoryId, pageNum);
-      setProducts(apiProducts.map(mapProduct));
+      const { products: apiProducts, totalPages } = await getProductsByCategory(
+        categoryId,
+        pageNum
+      );
+      const mapped = apiProducts.map(mapProduct);
+      setProducts(mapped);
       setTotalPages(totalPages);
+
+      // ✅ Auto-detect category name from first product
+      if (mapped.length > 0 && mapped[0].category) {
+        setCategoryName(mapped[0].category);
+      }
     } catch (error) {
       console.error("Failed to fetch products:", error);
       setProducts([]);
@@ -89,7 +103,7 @@ const ProductList: React.FC = () => {
     if (categoryId) fetchProducts(0);
   }, [categoryId]);
 
-  // ✅ Dropdown handler (updates selectedVariant)
+  // ✅ Handle variant change
   const handleVariantChange = (productId: number, variantId: number) => {
     setProducts((prev) =>
       prev.map((p) =>
@@ -104,7 +118,7 @@ const ProductList: React.FC = () => {
     );
   };
 
-  // ✅ Add to cart (connect later to global cart)
+  // ✅ Add to cart (connect later)
   const handleAddToCart = (product: Product) => {
     addToCart?.({
       ...product,
@@ -116,6 +130,7 @@ const ProductList: React.FC = () => {
     setTimeout(() => setAddedProductId(null), 1500);
   };
 
+  // ✅ Page change
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
     fetchProducts(newPage);
@@ -128,7 +143,9 @@ const ProductList: React.FC = () => {
 
       <div className="container mx-auto px-4 py-8">
         {loading ? (
-          <p className="text-gray-600 text-center py-8">Loading products...</p>
+          <p className="text-gray-600 text-center py-8">
+            Loading products...
+          </p>
         ) : (
           <>
             <h2 className="text-3xl font-bold mb-6 text-gray-800">Products</h2>
@@ -154,8 +171,12 @@ const ProductList: React.FC = () => {
 
                       <div className="p-4 flex flex-col flex-grow justify-between">
                         <div>
-                          <h3 className="font-semibold text-lg mb-1">{product.name}</h3>
-                          <p className="text-gray-500 text-sm capitalize">{product.category}</p>
+                          <h3 className="font-semibold text-lg mb-1">
+                            {product.name}
+                          </h3>
+                          <p className="text-gray-500 text-sm capitalize">
+                            {product.category}
+                          </p>
 
                           <div className="flex justify-between items-center mt-2">
                             <span className="text-primary font-semibold text-lg">
@@ -172,14 +193,17 @@ const ProductList: React.FC = () => {
                             </span>
                           )}
 
-                          {/* ✅ Variant dropdown */}
+                          {/* ✅ Variant Dropdown */}
                           {product.variants.length > 1 && (
                             <select
                               className="mt-2 border rounded px-2 py-1 w-full text-sm"
                               value={selectedVariant.id}
                                onClick={(e) => e.stopPropagation()} // ✅ stop bubbling to card click
                               onChange={(e) =>
-                                handleVariantChange(product.id, Number(e.target.value))
+                                handleVariantChange(
+                                  product.id,
+                                  Number(e.target.value)
+                                )
                               }
                             >
                               {product.variants.map((v) => (
@@ -191,7 +215,7 @@ const ProductList: React.FC = () => {
                           )}
                         </div>
 
-                        {/* ✅ Add to cart button */}
+                        {/* ✅ Add to Cart Button */}
                         <div className="mt-auto">
                           <motion.button
                             onClick={(e) => {
@@ -240,7 +264,9 @@ const ProductList: React.FC = () => {
                 })}
               </div>
             ) : (
-              <p className="text-gray-600">No products found for this category.</p>
+              <p className="text-gray-600">
+                No products found for this category.
+              </p>
             )}
 
             {/* ✅ Pagination */}
@@ -263,6 +289,7 @@ const ProductList: React.FC = () => {
           </>
         )}
       </div>
+
       <Footer />
     </>
   );

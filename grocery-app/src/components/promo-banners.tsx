@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { fetchBanners, Banner } from "@/components/banners-data"
 import Marquee from "react-fast-marquee";
+import { useNavigate } from "react-router-dom";
 
 import {
   Dialog,
@@ -42,16 +43,16 @@ export default function PromoBanners() {
 
   // ✅ Load active offers
   useEffect(() => {
-    // const loadOffers = async () => {
-    //   try {
-    //     const res = await fetch(`${BASE_URL}/api/special-offers/active`)
-    //     const data = await res.json()
-    //     setOffers(data)
-    //   } catch (err) {
-    //     console.error("Failed to fetch offers", err)
-    //   }
-    // }
-    // loadOffers()
+    const loadOffers = async () => {
+      try {
+        const res = await fetch(`${BASE_URL}/api/special-offers/active`)
+        const data = await res.json()
+        setOffers(data)
+      } catch (err) {
+        console.error("Failed to fetch offers", err)
+      }
+    }
+    loadOffers()
   }, [])
 
   // ✅ Auto-slide banners
@@ -72,45 +73,51 @@ export default function PromoBanners() {
     const fileName = image.replace(/^\/?uploads\//, "").trim()
     return `${BASE_URL}/file/download/${fileName}`
   }
+  const navigate = useNavigate();
+  const handleShopNow = (categoryId:any) => {
+    console.log("category",categoryId)
+    if (!categoryId) {
+      console.error("No category ID found for this banner");
+      return;
+    }
+     navigate(`/categories/${categoryId}`); // ✅ matches your route
+  };
 
-  function handleShopNow(banner: Banner): void {
-    throw new Error("Function not implemented.");
-  }
 
   return (
     <div className="relative w-full overflow-hidden bg-muted">
       {/* ✅ Animated Offer Scroller (React-based) */}
-{offers.length > 0 && (
-  <div className="relative bg-gradient-to-r from-green-700 via-green-600 to-green-700 text-white py-3 shadow-md border-b border-green-500">
-    <Marquee
-      gradient={false}
-      pauseOnHover={true}
-      speed={60}
-      className="cursor-pointer"
-    >
-      {offers.map((offer) => (
-        <span
-          key={offer.id}
-          onClick={() => setSelectedOffer(offer)}
-          className="mx-10 flex items-center gap-2 hover:scale-110 transition-all duration-300"
-        >
-          <span className="text-yellow-300 animate-bounce">🎉</span>
-          <span className="text-white text-base">
-            Buy above ₹{offer.minCartValue} & get{" "}
-            <span className="font-semibold underline decoration-yellow-300">
-              {offer.product.name}
-            </span>{" "}
-            for{" "}
-            <span className="text-yellow-300 font-bold">
-              ₹{offer.offerPrice}
-            </span>{" "}
-            (MRP ₹{offer.actualPrice})
-          </span>
-        </span>
-      ))}
-    </Marquee>
-  </div>
-)}
+      {offers.length > 0 && (
+        <div className="relative bg-gradient-to-r from-green-700 via-green-600 to-green-700 text-white py-3 shadow-md border-b border-green-500">
+          <Marquee
+            gradient={false}
+            pauseOnHover={true}
+            speed={60}
+            className="cursor-pointer"
+          >
+            {offers.map((offer) => (
+              <span
+                key={offer.id}
+                onClick={() => setSelectedOffer(offer)}
+                className="mx-10 flex items-center gap-2 hover:scale-110 transition-all duration-300"
+              >
+                <span className="text-yellow-300 animate-bounce">🎉</span>
+                <span className="text-white text-base">
+                  Buy above ₹{offer.minCartValue} & get{" "}
+                  <span className="font-semibold underline decoration-yellow-300">
+                    {offer.product.name}
+                  </span>{" "}
+                  for{" "}
+                  <span className="text-yellow-300 font-bold">
+                    ₹{offer.offerPrice}
+                  </span>{" "}
+                  (MRP ₹{offer.actualPrice})
+                </span>
+              </span>
+            ))}
+          </Marquee>
+        </div>
+      )}
       {/* ✅ Offer Detail Popup */}
       {selectedOffer && (
         <Dialog open={!!selectedOffer} onOpenChange={() => setSelectedOffer(null)}>
@@ -156,9 +163,8 @@ export default function PromoBanners() {
             {banners.map((banner, index) => (
               <div
                 key={banner.id}
-                className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-                  index === currentBanner ? "opacity-100" : "opacity-0"
-                }`}
+                className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${index === currentBanner ? "opacity-100" : "opacity-0"
+                  }`}
               >
                 <div className="w-full h-full relative overflow-hidden flex items-center justify-center">
                   {/* ✅ Background Image */}
@@ -179,7 +185,7 @@ export default function PromoBanners() {
 
                     {/* ✅ Shop Now Button */}
                     <button
-                      onClick={() => handleShopNow(banner)}
+                      onClick={() => handleShopNow(banner.redirectTo)}
                       className="bg-white text-primary px-6 py-2 rounded-full font-semibold hover:shadow-lg transition"
                     >
                       Shop Now
@@ -210,9 +216,8 @@ export default function PromoBanners() {
               <button
                 key={index}
                 onClick={() => setCurrentBanner(index)}
-                className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                  index === currentBanner ? "bg-white w-6" : "bg-white/50"
-                }`}
+                className={`w-2 h-2 rounded-full transition-all duration-300 ${index === currentBanner ? "bg-white w-6" : "bg-white/50"
+                  }`}
               />
             ))}
           </div>
