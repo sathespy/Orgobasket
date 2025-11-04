@@ -17,6 +17,7 @@ import com.orgo_basket.order.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 
 
+
 @RestController
 @RequestMapping("/api/user")
 @CrossOrigin(origins = "*")
@@ -96,5 +97,15 @@ public class UserController {
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteUser(@PathVariable Long id) {
         return userDataService.deleteUser(id);
+    }
+
+    @PutMapping("block/{id}")
+    public String blockUser(@PathVariable Long id) {
+       return userService.blockUser(id);
+    }
+
+    @PutMapping("unblock/{id}")
+    public String unblockUser(@PathVariable Long id) {
+       return userService.unblockUser(id);
     }
 }

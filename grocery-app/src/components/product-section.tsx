@@ -5,7 +5,6 @@ import { getProductsByCategory, ProductDTO } from "@/api/products";
 import { useAuth } from "@/context/AuthContext";
 import { useNavigate } from "react-router-dom"; // ✅ IMPORT THIS
 
-
 // Convert backend image path to full URL
 const getProductImageUrl = (image?: string) => {
   if (!image) return "/placeholder.svg";
@@ -21,29 +20,37 @@ interface ProductSectionProps {
   categoryId: number;
 }
 
-export default function ProductSection({ title, categoryId }: ProductSectionProps) {
+export default function ProductSection({
+  title,
+  categoryId,
+}: ProductSectionProps) {
   const [products, setProducts] = useState<ProductDTO[]>([]);
   const [wishlist, setWishlist] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
   const [addedProductId, setAddedProductId] = useState<number | null>(null); // ✅ for animation
   const { addToCart } = useAuth();
   const navigate = useNavigate(); // ✅ INITIALIZED HERE
-  const [openDropdown, setOpenDropdown] = useState<{ [key: number]: boolean }>({});
-  const [selectedVariants, setSelectedVariants] = useState<{ [key: number]: any }>({});
-
+  const [openDropdown, setOpenDropdown] = useState<{ [key: number]: boolean }>(
+    {}
+  );
+  const [selectedVariants, setSelectedVariants] = useState<{
+    [key: number]: any;
+  }>({});
 
   useEffect(() => {
     const loadProducts = async () => {
       setLoading(true);
       try {
         const data = await getProductsByCategory(categoryId);
-        const filteredProducts = Array.isArray(data)
-          ? data.map((p) => ({
-            ...p,
-            image: getProductImageUrl(p.image),
-          }))
-          : [];
-        setProducts(filteredProducts);
+        console.log("Products for category", title, "=>", data);
+
+        const productArray = Array.isArray(data.products) ? data.products : [];
+        const formattedProducts = productArray.map((p) => ({
+          ...p,
+          image: getProductImageUrl(p.image),
+        }));
+
+        setProducts(formattedProducts);
       } catch (err) {
         console.error(`Failed to fetch products for category ${title}:`, err);
         setProducts([]);
@@ -66,7 +73,6 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
       [productId]: !prev[productId],
     }));
   };
-
 
   const toggleWishlist = (e: React.MouseEvent, id: number) => {
     e.stopPropagation(); // ✅ prevent navigation to ProductView
@@ -117,13 +123,17 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
                 {/* Image */}
                 <div className="relative overflow-hidden bg-muted h-48">
                   {/* ✅ Discount Badge */}
-                  {product.originalPrice && product.originalPrice > product.price && (
-                    <div className="absolute top-2 left-2 bg-green-700 text-white text-xs font-semibold px-2 py-1 rounded-md shadow-md z-10">
-                      {Math.round(
-                        ((product.originalPrice - product.price) / product.originalPrice) * 100
-                      )}% OFF
-                    </div>
-                  )}
+                  {product.originalPrice &&
+                    product.originalPrice > product.price && (
+                      <div className="absolute top-2 left-2 bg-green-700 text-white text-xs font-semibold px-2 py-1 rounded-md shadow-md z-10">
+                        {Math.round(
+                          ((product.originalPrice - product.price) /
+                            product.originalPrice) *
+                            100
+                        )}
+                        % OFF
+                      </div>
+                    )}
                   <img
                     src={product.image}
                     alt={product.name}
@@ -177,7 +187,9 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
                           </span>
                           <span className="text-green-600 font-semibold">
                             {Math.round(
-                              ((product.originalPrice - product.price) / product.originalPrice) * 100
+                              ((product.originalPrice - product.price) /
+                                product.originalPrice) *
+                                100
                             )}
                             % OFF
                           </span>
@@ -202,7 +214,8 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
                         className="w-full border border-gray-300 bg-white px-3 py-2 rounded-lg flex justify-between items-center hover:border-blue-500 transition"
                       >
                         <span className="text-sm font-medium text-gray-700">
-                          {selectedVariants[product.id!]?.variantName || "Select Variant"}
+                          {selectedVariants[product.id!]?.variantName ||
+                            "Select Variant"}
                         </span>
                         {openDropdown[product.id!] ? (
                           <svg
@@ -212,7 +225,12 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
                             viewBox="0 0 24 24"
                             stroke="currentColor"
                           >
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M5 15l7-7 7 7"
+                            />
                           </svg>
                         ) : (
                           <svg
@@ -222,7 +240,12 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
                             viewBox="0 0 24 24"
                             stroke="currentColor"
                           >
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M19 9l-7 7-7-7"
+                            />
                           </svg>
                         )}
                       </button>
@@ -243,10 +266,12 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
                                   e.stopPropagation();
                                   handleSelectVariant(product.id!, variant);
                                 }}
-                                className={`w-full flex justify-between items-center text-left px-3 py-2 text-sm hover:bg-blue-50 ${selectedVariants[product.id!]?.id === variant.id
-                                  ? "bg-blue-100 font-semibold border-l-4 border-blue-500"
-                                  : ""
-                                  }`}
+                                className={`w-full flex justify-between items-center text-left px-3 py-2 text-sm hover:bg-blue-50 ${
+                                  selectedVariants[product.id!]?.id ===
+                                  variant.id
+                                    ? "bg-blue-100 font-semibold border-l-4 border-blue-500"
+                                    : ""
+                                }`}
                               >
                                 <span>{variant.variantName}</span>
                                 <span>₹{variant.price}</span>
@@ -258,7 +283,6 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
                     </div>
                   )}
 
-
                   {/* ✅ Add to Cart Button with animation */}
                   <motion.button
                     onClick={(e) =>
@@ -267,12 +291,12 @@ export default function ProductSection({ title, categoryId }: ProductSectionProp
                         ...(selectedVariants[product.id!] || {}),
                       })
                     }
-
                     whileTap={{ scale: 0.9 }}
-                    className={`w-full py-2 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all duration-300 ${isAdded
-                      ? "bg-green-600 text-white"
-                      : "bg-blue-600 text-white hover:bg-blue-700r:bg-primary/90"
-                      }`}
+                    className={`w-full py-2 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all duration-300 ${
+                      isAdded
+                        ? "bg-green-600 text-white"
+                        : "bg-blue-600 text-white hover:bg-blue-700r:bg-primary/90"
+                    }`}
                   >
                     <AnimatePresence mode="wait" initial={false}>
                       {isAdded ? (
