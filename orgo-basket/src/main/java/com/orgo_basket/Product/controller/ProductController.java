@@ -29,6 +29,13 @@ public class ProductController {
         return ResponseEntity.ok(productService.getProduct(id));
     }
 
+    @GetMapping("/all")
+    public ResponseEntity<Page<ProductDto>> getAllProducts(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(productService.getAllProducts(page, size));
+    }
+    
     @GetMapping("/category/{categoryId}")
     public ResponseEntity<Page<ProductDto>> listByCategory(
             @PathVariable Long categoryId,
@@ -79,4 +86,25 @@ public class ProductController {
     public ResponseEntity<List<ProductDto>> getAllProducts() {
         return ResponseEntity.ok(productService.getAllProducts());
     }
+    
+ // ✅ Check stock before checkout
+    @GetMapping("/variant/{variantId}/stock")
+    public ResponseEntity<Boolean> checkStock(
+            @PathVariable Long variantId,
+            @RequestParam int quantity
+    ) {
+        boolean available = variantService.isInStock(variantId, quantity);
+        return ResponseEntity.ok(available);
+    }
+
+    // ✅ Deduct stock after successful order
+    @PostMapping("/variant/{variantId}/reduce-stock")
+    public ResponseEntity<Void> reduceStock(
+            @PathVariable Long variantId,
+            @RequestParam int quantity
+    ) {
+        variantService.reduceStock(variantId, quantity);
+        return ResponseEntity.noContent().build();
+    }
+
 }

@@ -20,6 +20,8 @@ export interface ProductDTO {
   section?: string;
   isActive?: boolean;
   categoryId?: number;
+  createdAt?: any;
+  updatedAt?: any;
   categoryName?: string;
   badge?: string;
   variants?: VariantDTO[];
@@ -29,17 +31,6 @@ export interface ProductDTO {
 const API = "/api/products";
 
 // ------------------ PRODUCT APIs ------------------
-
-// Get all products
-export const getProducts = async (): Promise<ProductDTO[]> => {
-  try {
-    const res = await axiosInstance.get<ProductDTO[]>(API);
-    return Array.isArray(res.data) ? res.data : [];
-  } catch (error: any) {
-    console.error("Failed to fetch products:", error.response?.data || error.message);
-    return [];
-  }
-};
 
 // Get product by ID
 export const getProduct = async (id: number): Promise<ProductDTO | null> => {
@@ -84,6 +75,26 @@ export const deleteProduct = async (id: number): Promise<boolean> => {
     return false;
   }
 };
+
+// Get all products (newest first)
+export const getAllProducts = async (
+  page: number = 0,
+  size: number = 20
+): Promise<{ products: ProductDTO[]; totalElements: number; totalPages: number }> => {
+  try {
+    const res = await axiosInstance.get(`${API}/all?page=${page}&size=${size}`);
+    const data = res.data;
+    return {
+      products: data.content || [],
+      totalElements: data.totalElements || 0,
+      totalPages: data.totalPages || 0,
+    };
+  } catch (error: any) {
+    console.error("Failed to fetch products:", error.response?.data || error.message);
+    return { products: [], totalElements: 0, totalPages: 0 };
+  }
+};
+
 
 // Get products by category (paginated)
 export const getProductsByCategory = async (

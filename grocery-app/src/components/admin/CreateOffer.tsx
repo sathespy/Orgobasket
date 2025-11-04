@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import axiosInstance from "@/Service/axiosInstance";
 
+
 export default function CreateOffer() {
   const [offers, setOffers] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
@@ -18,6 +19,19 @@ export default function CreateOffer() {
   });
   const [loading, setLoading] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
+
+// utils/imageUtils.ts
+const getViewUrl = (image?: string): string => {
+  if (!image) return "/placeholder.jpg";
+  if (image.startsWith("http") || image.startsWith("data:")) return image;
+
+  const baseUrl =
+    import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
+
+  const fileName = image.replace(/^\/?uploads\//, "").trim();
+
+  return `${baseUrl}/file/download/${fileName}`;
+};
 
   // ✅ Fetch offers
   const fetchOffers = async () => {
@@ -132,15 +146,15 @@ export default function CreateOffer() {
               >
                 {/* 🖼️ Offer Image */}
                 {offer.imageUrl && offer.imageUrl.trim() !== "" ? (
-                  <img
-                    src={offer.imageUrl}
-                    alt={offer.productName}
-                    className="w-full h-44 object-cover rounded-t-2xl transition-transform duration-300 hover:scale-105"
-                    onError={(e) => {
-                      e.currentTarget.src = "/fallback-image.png"; // optional placeholder
-                    }}
-                  />
-                ) : (
+  <img
+    src={offer.imageUrl}
+    alt={offer.productName}
+    className="w-full h-44 object-cover rounded-t-2xl transition-transform duration-300 hover:scale-105"
+    onError={(e) => {
+      e.currentTarget.src = "/fallback-image.png";
+    }}
+  />
+) : (
                   <div className="w-full h-44 bg-gray-100 flex items-center justify-center text-gray-400 text-sm">
                     No Image Available
                   </div>
