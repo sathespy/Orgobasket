@@ -25,7 +25,6 @@ public class OrderServiceImpl implements OrderService {
 	@Autowired
 	private UserRepository userRepository;
 
-	@Override
 	public OrderEntity createOrder(OrderRequestDTO dto) {
 
 		OrderEntity order = new OrderEntity();

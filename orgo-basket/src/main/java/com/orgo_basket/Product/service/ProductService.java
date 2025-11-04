@@ -1,6 +1,9 @@
 package com.orgo_basket.Product.service;
 
 import com.orgo_basket.Product.dto.ProductDto;
+
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 
 public interface ProductService {
@@ -12,4 +15,6 @@ public interface ProductService {
     
     Page<ProductDto> getAllProducts(int page, int size);
     
+    List<ProductDto> getAllProducts();
+
 }

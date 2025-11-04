@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Routes, Route, Link, useLocation } from "react-router-dom"
 import { Button } from "@/components/ui/button"
+import { MessageCircle } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { 
   LayoutDashboard, 
@@ -21,6 +22,7 @@ import AdminUserManagement from "./AdminUserManagement"
 import BannerManagement from "./BannerManagement"
 import AdminLogin from "./AdminLogin"
 import CreateOffer from "./CreateOffer"
+import OrgoChatManagement from "./OrgoChatManagement";
 
 
 const AdminDashboard = () => {
@@ -38,6 +40,7 @@ const AdminDashboard = () => {
     { name: "Admin Users", href: "/admin/users", icon: Settings },
     // Add more navigation items as needed
      { name: "Special Offers for  Users", href: "/admin/offer", icon: Image },
+    { name: "OrgoChat", href: "/admin/orgochat", icon: MessageCircle }, 
   ]
 
   const stats = [
@@ -173,6 +176,7 @@ const AdminDashboard = () => {
               <Route path="/banners" element={<BannerManagement />} />
               <Route path="/users" element={<AdminUserManagement />} />
               <Route path="/offer" element={<CreateOffer />} />
+              <Route path="/orgochat" element={<OrgoChatManagement />} />
             </Routes>
           </div>
         </main>

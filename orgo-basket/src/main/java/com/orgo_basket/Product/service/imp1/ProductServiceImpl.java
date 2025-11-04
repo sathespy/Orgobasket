@@ -29,6 +29,16 @@ public class ProductServiceImpl implements ProductService {
 	private final CategoryRepository categoryRepository;
 	private final VariantRepository variantRepository;
 
+	
+	@Override
+	public List<ProductDto> getAllProducts() {
+	    List<Product> products = productRepository.findAll(Sort.by(Sort.Direction.ASC, "name"));
+
+	    return products.stream()
+	            .map(product -> toDto(product, true)) // includeVariants = true if you want variants too
+	            .collect(Collectors.toList());
+	}
+
 	@Override
 	public ProductDto createProduct(ProductDto dto) {
 		Category category = categoryRepository.findById(dto.getCategoryId())

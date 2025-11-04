@@ -81,4 +81,9 @@ public class ProductController {
         variantService.deleteVariant(variantId);
         return ResponseEntity.noContent().build();
     }
+    
+    @GetMapping
+    public ResponseEntity<List<ProductDto>> getAllProducts() {
+        return ResponseEntity.ok(productService.getAllProducts());
+    }
 }
