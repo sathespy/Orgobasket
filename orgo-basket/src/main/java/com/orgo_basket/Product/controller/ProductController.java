@@ -86,4 +86,25 @@ public class ProductController {
     public ResponseEntity<List<ProductDto>> getAllProducts() {
         return ResponseEntity.ok(productService.getAllProducts());
     }
+    
+ // ✅ Check stock before checkout
+    @GetMapping("/variant/{variantId}/stock")
+    public ResponseEntity<Boolean> checkStock(
+            @PathVariable Long variantId,
+            @RequestParam int quantity
+    ) {
+        boolean available = variantService.isInStock(variantId, quantity);
+        return ResponseEntity.ok(available);
+    }
+
+    // ✅ Deduct stock after successful order
+    @PostMapping("/variant/{variantId}/reduce-stock")
+    public ResponseEntity<Void> reduceStock(
+            @PathVariable Long variantId,
+            @RequestParam int quantity
+    ) {
+        variantService.reduceStock(variantId, quantity);
+        return ResponseEntity.noContent().build();
+    }
+
 }

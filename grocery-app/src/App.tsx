@@ -25,9 +25,9 @@ function HomePage() {
       <div className="container mx-auto px-4">
         <CategoryIcons />
         <PromoBanners />
-         <CategorySection title="Categories" />
-
-        <AllCategoriesProducts />  {/* ✅ Corrected */}
+        
+        <CategorySection title="Categories" />
+        <AllCategoriesProducts />
       </div>
       <Footer />
       <ChatBot />
@@ -50,7 +50,7 @@ export default function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/admin/*" element={<AdminDashboard />} />
         <Route path="/categories/:id" element={<ProductList />} />
-         <Route path="/product/:id" element={<ProductView />} /> {/* ✅ added */}
+         <Route path="/product/:id" element={<ProductView />} />
         <Route path="/cart" element={<AddToCart />} />
         <Route
           path="/account"

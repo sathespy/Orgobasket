@@ -75,6 +75,7 @@ export default function PromoBanners() {
     const timer = setInterval(() => {
       setCurrentBanner((prev) => (prev + 1) % banners.length)
     }, 5000)
+    console.log("Fetched banners:", banners);
     return () => clearInterval(timer)
   }, [banners])
 
@@ -201,7 +202,7 @@ export default function PromoBanners() {
 
                     {/* ✅ Shop Now Button */}
                     <button
-                      onClick={() => handleShopNow(banner.redirectId)}
+                      onClick={() => handleShopNow(banner.redirectTo)}
                       className="bg-white text-primary px-6 py-2 rounded-full font-semibold hover:shadow-lg transition"
                     >
                       Shop Now
