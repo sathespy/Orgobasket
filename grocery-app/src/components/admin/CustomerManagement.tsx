@@ -560,7 +560,7 @@ const handleEdit = (customer: Customer) => {
                 required
               />
             </div>
-            <div>
+            {/* <div>
               <Label>Address</Label>
               <Input
                 value={formData.address}
@@ -569,7 +569,7 @@ const handleEdit = (customer: Customer) => {
                 }
                 required
               />
-            </div>
+            </div> */}
             <DialogFooter>
               <Button variant="outline" type="button" onClick={resetForm}>
                 Cancel

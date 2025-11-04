@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLoadScript } from "@react-google-maps/api";
+import logo from "../assets/images/logo.png";
 
 // 🏠 Base store location (Panvel)
 const BASE_LOCATION = { lat: 18.968322, lng: 73.131884 };
@@ -47,7 +48,7 @@ export default function Header() {
 
   // 🧠 Load Google Maps
   const { isLoaded } = useLoadScript({
-    googleMapsApiKey: "AIzaSyDi2mEBdRt6R6v-JUrUHEb_8YZMpfdVIL4", 
+    googleMapsApiKey: "AIzaSyDi2mEBdRt6R6v-JUrUHEb_8YZMpfdVIL4",
     libraries: ["places", "marker"],
   });
 
@@ -208,10 +209,11 @@ export default function Header() {
 
   const handleAccountClick = () =>
     !user ? navigate("/login") : navigate("/account");
-  const handleCartClick = () => (!user ? navigate("/login") : navigate("/cart"));
+  const handleCartClick = () =>
+    !user ? navigate("/login") : navigate("/cart");
 
   return (
-    <header className="sticky top-0 z-50 bg-white shadow-md">
+    <header className="fixed sticky top-0 z-50 bg-white shadow-md">
       {/* 🌿 Top Bar */}
       <div className="bg-primary text-primary-foreground py-2 px-4">
         <div className="container mx-auto flex justify-between items-center text-sm">
@@ -223,7 +225,9 @@ export default function Header() {
             <MapPin size={16} />
             <span>
               Deliver to:{" "}
-              <b>{location ? location.label.split(",")[0] : "Select Location"}</b>
+              <b>
+                {location ? location.label.split(",")[0] : "Select Location"}
+              </b>
             </span>
           </div>
 
@@ -236,12 +240,21 @@ export default function Header() {
       </div>
 
       {/* 🏪 Main Header */}
-      <div className="container mx-auto px-5 py-4">
+      <div className="container mx-auto px-5 py-1.5">
         <div className="flex items-center justify-between gap-4">
           {/* Logo */}
-          <div onClick={() => navigate("/")} className="cursor-pointer">
-            <h1 className="text-2xl font-bold text-primary">
-              <span className="text-accent">Orgo</span>Basket
+          <div
+            onClick={() => navigate("/")}
+            className="cursor-pointer flex items-center space-x-4"
+          >
+            <img
+              src={logo}
+              alt="OrgoBasket Logo"
+              className="h-15 w-20 object-contain"
+            />
+            <h1 className="text-2xl font-bold text-primary leading-tight">
+              <span className="text-accent block">Orgo</span>
+              Basket
             </h1>
           </div>
 
@@ -263,27 +276,34 @@ export default function Header() {
           </div>
 
           {/* Actions */}
-          <div className="flex items-center gap-6">
-            <button
-              onClick={handleAccountClick}
-              className="flex items-center gap-2 hover:text-accent"
-            >
-              <User size={24} />
-              <span className="hidden sm:inline text-sm">
-                {user ? user.name || "Account" : "Login"}
-              </span>
-            </button>
-            <button
-              onClick={handleCartClick}
-              className="relative flex items-center gap-2 hover:text-accent"
-            >
-              <ShoppingCart size={24} />
-              <span className="hidden sm:inline text-sm">Cart</span>
-              <span className="absolute -top-2 -right-2 bg-accent text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                {cart.length}
-              </span>
-            </button>
-          </div>
+          {/* Actions */}
+<div className="flex items-center gap-6">
+  {/* 👤 Account/Login Button */}
+  <button
+    onClick={() => (user ? navigate("/account") : navigate("/login"))}
+    className="flex items-center gap-2 hover:text-accent transition"
+  >
+    <User size={24} />
+    <span className="hidden sm:inline text-sm font-medium">
+      {user ? user.id.name || "Account" : "Login"}
+    </span>
+  </button>
+
+  {/* 🛒 Cart Button */}
+  <button
+    onClick={() => (user ? navigate("/cart") : navigate("/login"))}
+    className="relative flex items-center gap-2 hover:text-accent transition"
+  >
+    <ShoppingCart size={24} />
+    <span className="hidden sm:inline text-sm font-medium">Cart</span>
+    {cart.length > 0 && (
+      <span className="absolute -top-2 -right-2 bg-accent text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+        {cart.length}
+      </span>
+    )}
+  </button>
+</div>
+
         </div>
       </div>
 
@@ -297,8 +317,8 @@ export default function Header() {
           >
             <div className="flex items-start justify-between mb-3">
               <h3 className="text-lg font-semibold flex items-center gap-2 text-primary">
-                <MapPin size={20} className="text-accent" /> Choose your delivery
-                location
+                <MapPin size={20} className="text-accent" /> Choose your
+                delivery location
               </h3>
               <button
                 onClick={() => setShowModal(false)}
@@ -328,7 +348,9 @@ export default function Header() {
                 disabled={geoLoading}
                 className="w-full py-2.5 rounded-full bg-gradient-to-r from-accent to-primary text-white font-medium shadow hover:opacity-90 transition"
               >
-                {geoLoading ? "Fetching location..." : "📍 Use Current Location"}
+                {geoLoading
+                  ? "Fetching location..."
+                  : "📍 Use Current Location"}
               </button>
 
               <button
