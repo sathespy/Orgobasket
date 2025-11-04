@@ -29,6 +29,13 @@ public class ProductController {
         return ResponseEntity.ok(productService.getProduct(id));
     }
 
+    @GetMapping("/all")
+    public ResponseEntity<Page<ProductDto>> getAllProducts(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(productService.getAllProducts(page, size));
+    }
+    
     @GetMapping("/category/{categoryId}")
     public ResponseEntity<Page<ProductDto>> listByCategory(
             @PathVariable Long categoryId,

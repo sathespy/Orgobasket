@@ -36,7 +36,7 @@ public class AddToCart {
     private Long id;
 
     // The user who owns this cart item
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id", nullable = false)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
