@@ -299,31 +299,36 @@ export default function AddToCart() {
   const [offerItem, setOfferItem] = useState<CartItem | null>(null);
 
   useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        const res = await axiosInstance.get(`/api/special-offers/active`);
-        const data: BackendOfferRaw[] = res?.data ?? [];
-        if (!mounted) return;
-        const normalized: Offer[] = (data || [])
-          .filter((d) => d && d.active)
-          .map((d) => ({
-            id: d.id,
-            offerName: d.product?.name ? `${d.product.name} — Special` : `Special Offer #${d.id}`,
-            minCartValue: Number(d.minCartValue ?? 0),
-            offerProductName: d.product?.name ?? "Offer Product",
-            offerPrice: Number(d.offerPrice ?? d.actualPrice ?? 0),
-            offerImage: d.product?.image ?? undefined,
-          }));
-        setOffers(normalized);
-      } catch (err) {
-        console.error("fetch offers failed", err);
-      }
-    })();
-    return () => {
-      mounted = false;
-    };
-  }, []);
+  let mounted = true;
+  (async () => {
+    try {
+      const res = await axiosInstance.get(`/api/special-offers/active/light`);
+      const data = res?.data ?? [];
+      if (!mounted) return;
+
+      const normalized = (data || [])
+        .filter((d: any) => d && d.active)
+        .map((d: any) => ({
+          id: d.id,
+          offerName: d.productName
+            ? `${d.productName} — ${d.variantName || "Special Offer"}`
+            : `Special Offer #${d.id}`,
+          minCartValue: Number(d.minCartValue ?? 0),
+          offerProductName: d.productName ?? "Offer Product",
+          offerPrice: Number(d.offerPrice ?? d.actualPrice ?? 0),
+          offerImage: d.imageUrl ?? undefined,
+        }));
+
+      setOffers(normalized);
+    } catch (err) {
+      console.error("fetch offers failed", err);
+    }
+  })();
+
+  return () => {
+    mounted = false;
+  };
+}, []);
 
   const handleApplyOfferById = (offerId: number | string) => {
     const sel = offers.find((o) => o.id === Number(offerId));
@@ -754,24 +759,43 @@ export default function AddToCart() {
 
                 <div className="mb-4">
                   <label className="block text-sm sm:text-base font-semibold text-slate-700 mb-2">🎉 Apply Special Offer</label>
+                  {offers.length > 0 && (
+  <div className="mt-3">
+    <label className="block text-sm font-medium text-gray-700 mb-1">
+      🎁 Choose an Offer
+    </label>
+    <select
+      onChange={(e) => handleApplyOfferById(e.target.value)}
+      className="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-emerald-500"
+      defaultValue=""
+    >
+      <option value="" disabled>
+        Select an active offer
+      </option>
+      {offers.map((offer) => (
+        <option key={offer.id} value={offer.id}>
+          {offer.offerName} — ₹{offer.offerPrice}
+        </option>
+      ))}
+    </select>
+  </div>
+)}
 
-                  {offers.length > 0 ? (
-                    <select value={selectedOffer?.id || ""} onChange={(e) => { const v = e.target.value; if (!v) { handleRemoveOffer(); return; } handleApplyOfferById(Number(v)); }} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm sm:text-base focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                      <option value="">-- Select Offer --</option>
-                      {offers.map((o) => (
-                        <option key={o.id} value={o.id}>{o.offerName} — Buy above ₹{o.minCartValue} & get {o.offerProductName} for ₹{o.offerPrice}</option>
-                      ))}
-                    </select>
-                  ) : (
-                    <p className="text-slate-500 text-sm">No active offers available</p>
-                  )}
-
-                  {selectedOffer && offerItem && (
-                    <div className="mt-3 text-sm bg-green-50 border border-green-200 p-2 rounded-lg text-green-700 flex items-center justify-between">
-                      <div>🎁 Offer Applied: <strong>{selectedOffer.offerName}</strong><br/>Get <strong>{selectedOffer.offerProductName}</strong> for ₹{selectedOffer.offerPrice}</div>
-                      <button onClick={handleRemoveOffer} className="ml-4 px-3 py-1 rounded bg-red-50 text-red-600 text-xs hover:bg-red-100 transition">Remove</button>
-                    </div>
-                  )}
+{selectedOffer && offerItem && (
+  <div className="mt-3 text-sm bg-green-50 border border-green-200 p-2 rounded-lg text-green-700 flex items-center justify-between">
+    <div>
+      🎁 Offer Applied: <strong>{selectedOffer.offerName}</strong>
+      <br />
+      Get <strong>{selectedOffer.offerProductName}</strong> for ₹{selectedOffer.offerPrice}
+    </div>
+    <button
+      onClick={handleRemoveOffer}
+      className="ml-4 px-3 py-1 rounded bg-red-50 text-red-600 text-xs hover:bg-red-100 transition"
+    >
+      Remove
+    </button>
+  </div>
+)}
                 </div>
 
                 <div className="space-y-2 sm:space-y-3">
