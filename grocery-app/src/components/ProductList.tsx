@@ -121,16 +121,34 @@ const ProductList: React.FC = () => {
   };
 
   // ✅ Add to cart (connect later)
+  // const handleAddToCart = (product: Product) => {
+  //   addToCart?.({
+  //     ...product,
+  //     variantId: product.selectedVariant.id,
+  //     quantity: 1,
+  //     price: product.selectedVariant.price,
+  //   });
+  //   setAddedProductId(product.id);
+  //   setTimeout(() => setAddedProductId(null), 1500);
+  // };
+
   const handleAddToCart = (product: Product) => {
-    addToCart?.({
-      ...product,
-      variantId: product.selectedVariant.id,
-      quantity: 1,
-      price: product.selectedVariant.price,
-    });
-    setAddedProductId(product.id);
-    setTimeout(() => setAddedProductId(null), 1500);
-  };
+  const imageUrl = getViewUrl(product.selectedVariant.images?.[0]);
+
+  addToCart?.({
+    id: product.id,
+    name: product.name,
+    price: product.selectedVariant.price,
+    quantity: 1,
+    category: product.category,
+    image: imageUrl, // ✅ include full image URL
+    variantId: product.selectedVariant.id,
+  });
+
+  setAddedProductId(product.id);
+  setTimeout(() => setAddedProductId(null), 1500);
+};
+
 
   // ✅ Page change
   const handlePageChange = (newPage: number) => {
@@ -150,7 +168,10 @@ const ProductList: React.FC = () => {
           </p>
         ) : (
           <>
-            <h2 className="text-3xl font-bold mb-6 text-gray-800">Products</h2>
+            <h2 className="text-3xl font-bold mb-6 text-gray-800">
+              {categoryName || "Products"}
+            </h2>
+
             {console.log("Product List ", products)}
             {products.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
