@@ -1,20 +1,25 @@
 package com.orgo_basket.Product.service.imp1;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+
 import com.orgo_basket.Product.dto.ProductDto;
 import com.orgo_basket.Product.dto.VariantDto;
 import com.orgo_basket.Product.entity.Category;
 import com.orgo_basket.Product.entity.Product;
-import com.orgo_basket.Product.entity.Variant;
 import com.orgo_basket.Product.repository.CategoryRepository;
 import com.orgo_basket.Product.repository.ProductRepository;
 import com.orgo_basket.Product.repository.VariantRepository;
 import com.orgo_basket.Product.service.ProductService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.*;
-import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
@@ -85,39 +90,47 @@ public class ProductServiceImpl implements ProductService {
 	}
 
 	@Override
+	public Page<ProductDto> getAllProducts(int page, int size) {
+	    Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+	    Page<Product> products = productRepository.findAll(pageable);
+
+	    List<ProductDto> dtos = products.getContent()
+	            .stream()
+	            .map(p -> toDto(p, true))
+	            .collect(Collectors.toList());
+
+	    return new PageImpl<>(dtos, pageable, products.getTotalElements());
+	}
+
+
+	@Override
 	public void deleteProduct(Long id) {
 		productRepository.deleteById(id);
 	}
 
 	private ProductDto toDto(Product p, boolean includeVariants) {
-	    ProductDto.ProductDtoBuilder b = ProductDto.builder()
-	            .id(p.getId())
-	            .name(p.getName())
-	            .description(p.getDescription())
-	            .section(p.getSection())
-	            .isActive(p.getIsActive());
+		ProductDto.ProductDtoBuilder b = ProductDto.builder().id(p.getId()).name(p.getName())
+				.description(p.getDescription()).section(p.getSection()).isActive(p.getIsActive());
 
-	    if (p.getCategory() != null) {
-	        b.categoryId(p.getCategory().getId())
-	         .categoryName(p.getCategory().getName());
-	    }
+		if (p.getCategory() != null) {
+			b.categoryId(p.getCategory().getId()).categoryName(p.getCategory().getName());
+		}
 
-	    if (includeVariants && p.getVariants() != null) {
-	        List<VariantDto> variants = p.getVariants().stream().map(v -> VariantDto.builder()
-	                .id(v.getId())
-	                .variantName(v.getVariantName())
-	                .price(v.getPrice())
-	                .mrp(v.getMrp())
-	                .stockQty(v.getStockQty())
-	                .rating(v.getRating())
-	                .images(v.getImages())
-	                .productId(p.getId())
-	                .build())
-	            .collect(Collectors.toList());
-	        b.variants(variants); // now includes all variants
-	    }
+		b.createdAt(p.getCreatedAt()).updatedAt(p.getUpdatedAt());
 
-	    return b.build();
+		if (includeVariants && p.getVariants() != null) {
+			List<VariantDto> variants = p.getVariants().stream()
+					.map(v -> VariantDto.builder().id(v.getId()).variantName(v.getVariantName()).price(v.getPrice())
+							.mrp(v.getMrp()).stockQty(v.getStockQty()).rating(v.getRating()).images(v.getImages())
+							.productId(p.getId()).build())
+					.collect(Collectors.toList());
+			b.variants(variants); // now includes all variants
+			// optional: set defaultVariant as first variant if not present
+			if (!variants.isEmpty()) {
+				b.defaultVariant(variants.get(0));
+			}
+		}
+
+		return b.build();
 	}
-
 }

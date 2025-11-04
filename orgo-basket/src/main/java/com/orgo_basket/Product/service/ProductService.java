@@ -12,6 +12,9 @@ public interface ProductService {
     Page<ProductDto> getProductsByCategory(Long categoryId, int page, int size);
     ProductDto updateProduct(Long id, ProductDto dto);
     void deleteProduct(Long id);
+    
+    Page<ProductDto> getAllProducts(int page, int size);
+    
     List<ProductDto> getAllProducts();
 
 }

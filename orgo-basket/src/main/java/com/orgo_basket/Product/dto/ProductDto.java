@@ -1,5 +1,6 @@
 package com.orgo_basket.Product.dto;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import lombok.AllArgsConstructor;
@@ -22,4 +23,7 @@ public class ProductDto {
     // include only essential variant info for list
     private VariantDto defaultVariant;
     private List<VariantDto> variants;
+    
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

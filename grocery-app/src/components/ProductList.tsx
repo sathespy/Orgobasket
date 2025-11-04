@@ -35,7 +35,7 @@ const ProductList: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const categoryId = Number(id);
   const navigate = useNavigate();
-const [categoryName, setCategoryName] = useState<string>("");
+  const [categoryName, setCategoryName] = useState<string>("");
 
   // ✅ Build correct image URLhandleAddToCart
   const getViewUrl = (image?: string) => {
@@ -72,7 +72,9 @@ const [categoryName, setCategoryName] = useState<string>("");
       selectedVariant: variants[0],
       badge: p.badge,
       description: p.description,
+      openDropdown: false, // ✅ added to manage open state
     };
+
   };
 
   // ✅ Fetch products from API
@@ -161,30 +163,65 @@ const [categoryName, setCategoryName] = useState<string>("");
                       key={product.id}
                       whileHover={{ scale: 1.02 }}
                       onClick={() => navigate(`/product/${product.id}`)} // ✅ navigate to view page
-                      className="border rounded-xl shadow-md hover:shadow-lg transition-all bg-white overflow-hidden flex flex-col justify-between"
+                      className="border rounded-xl shadow-md hover:shadow-lg transition-all bg-white overflow-hidden flex flex-col justify-between relative"
                     >
+                      {/* ✅ Stylish Discount Badge */}
+                      {selectedVariant.mrp && selectedVariant.mrp > selectedVariant.price && (
+                        <div className="absolute top-2 left-2 z-10">
+                          <div className="relative bg-gradient-to-r from-green-600 to-green-500 text-white text-[13px] font-bold px-3 py-[3px] rounded-tr-md rounded-bl-md shadow-lg tracking-wide flex items-center gap-1">
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="w-3 h-3 text-white"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              strokeWidth={3}
+                            >
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3" />
+                            </svg>
+                            {Math.round(
+                              ((selectedVariant.mrp - selectedVariant.price) / selectedVariant.mrp) * 100
+                            )}% OFF
+                          </div>
+                        </div>
+                      )}
+
                       <img
                         src={getViewUrl(selectedVariant.images[0])}
                         alt={product.name}
                         className="w-full h-48 object-cover"
                       />
 
-                      <div className="p-4 flex flex-col flex-grow justify-between">
-                        <div>
-                          <h3 className="font-semibold text-lg mb-1">
-                            {product.name}
-                          </h3>
-                          <p className="text-gray-500 text-sm capitalize">
-                            {product.category}
-                          </p>
+                      <div className="p-4 flex flex-col flex-grow justify-between relative">
+                        <div className="flex-grow">
+                          <h3 className="font-semibold text-lg mb-1">{product.name}</h3>
+                          <p className="text-gray-500 text-sm capitalize">{product.category}</p>
 
-                          <div className="flex justify-between items-center mt-2">
-                            <span className="text-primary font-semibold text-lg">
-                              ₹{selectedVariant.price}
-                            </span>
-                            <span className="text-gray-400 line-through text-sm">
-                              ₹{selectedVariant.mrp}
-                            </span>
+                          {/* ✅ Price + Discount + Savings */}
+                          <div className="mt-2">
+                            <div className="flex justify-between items-center">
+                              <span className="text-primary font-semibold text-lg">
+                                ₹{selectedVariant.price}
+                              </span>
+                              {selectedVariant.mrp && selectedVariant.mrp > selectedVariant.price && (
+                                <>
+                                  <span className="text-gray-400 line-through text-sm">
+                                    ₹{selectedVariant.mrp}
+                                  </span>
+                                  {/* <span className="text-green-600 text-sm font-semibold">
+                                    {Math.round(
+                                      ((selectedVariant.mrp - selectedVariant.price) / selectedVariant.mrp) * 100
+                                    )}% OFF
+                                  </span> */}
+                                </>
+                              )}
+                            </div>
+
+                            {selectedVariant.mrp && selectedVariant.mrp > selectedVariant.price && (
+                              <p className="text-sm text-green-700 font-medium mt-1">
+                                You Save ₹{(selectedVariant.mrp - selectedVariant.price).toFixed(2)}!
+                              </p>
+                            )}
                           </div>
 
                           {product.badge && (
@@ -193,40 +230,112 @@ const [categoryName, setCategoryName] = useState<string>("");
                             </span>
                           )}
 
-                          {/* ✅ Variant Dropdown */}
+                          {/* ✅ Improved Dropdown */}
                           {product.variants.length > 1 && (
-                            <select
-                              className="mt-2 border rounded px-2 py-1 w-full text-sm"
-                              value={selectedVariant.id}
-                               onClick={(e) => e.stopPropagation()} // ✅ stop bubbling to card click
-                              onChange={(e) =>
-                                handleVariantChange(
-                                  product.id,
-                                  Number(e.target.value)
-                                )
-                              }
+                            <div
+                              className="relative mt-3 z-20"
+                              onClick={(e) => e.stopPropagation()}
                             >
-                              {product.variants.map((v) => (
-                                <option key={v.id} value={v.id}>
-                                  {v.variantName} — ₹{v.price}
-                                </option>
-                              ))}
-                            </select>
+                              <button
+                                onClick={() =>
+                                  setProducts((prev) =>
+                                    prev.map((p) =>
+                                      p.id === product.id
+                                        ? { ...p, openDropdown: !p.openDropdown }
+                                        : { ...p, openDropdown: false }
+                                    )
+                                  )
+                                }
+                                className="w-full border border-gray-300 bg-white px-3 py-2 rounded-lg flex justify-between items-center hover:border-green-500 transition"
+                              >
+                                <span className="text-sm font-medium text-gray-700">
+                                  {selectedVariant?.variantName || "Select Variant"} — ₹
+                                  {selectedVariant?.price}
+                                </span>
+                                {product.openDropdown ? (
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-4 w-4 text-gray-600"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M5 15l7-7 7 7"
+                                    />
+                                  </svg>
+                                ) : (
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-4 w-4 text-gray-600"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M19 9l-7 7-7-7"
+                                    />
+                                  </svg>
+                                )}
+                              </button>
+
+                              <AnimatePresence>
+                                {product.openDropdown && (
+                                  <motion.div
+                                    initial={{ opacity: 0, y: -5 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -5 }}
+                                    transition={{ duration: 0.2 }}
+                                    className="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden"
+                                    style={{ maxHeight: "180px", overflowY: "auto" }} // ✅ prevents overflow
+                                  >
+                                    {product.variants.map((variant) => (
+                                      <button
+                                        key={variant.id}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleVariantChange(product.id, variant.id);
+                                          setProducts((prev) =>
+                                            prev.map((p) =>
+                                              p.id === product.id
+                                                ? { ...p, openDropdown: false }
+                                                : p
+                                            )
+                                          );
+                                        }}
+                                        className={`w-full flex justify-between items-center text-left px-3 py-2 text-sm hover:bg-green-50 ${selectedVariant.id === variant.id
+                                          ? "bg-green-100 font-semibold border-l-4 border-green-500"
+                                          : ""
+                                          }`}
+                                      >
+                                        <span>{variant.variantName}</span>
+                                        <span>₹{variant.price}</span>
+                                      </button>
+                                    ))}
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
+                            </div>
                           )}
                         </div>
 
-                        {/* ✅ Add to Cart Button */}
-                        <div className="mt-auto">
+                        {/* ✅ Green Add to Cart Button — stays below dropdown */}
+                        <div className="mt-4 relative z-10">
                           <motion.button
                             onClick={(e) => {
-                              e.stopPropagation(); // ✅ prevents triggering navigate()
+                              e.stopPropagation();
                               handleAddToCart(product);
                             }}
-
-                            whileTap={{ scale: 0.9 }}
-                            className={`w-full flex items-center justify-center gap-2 py-3 rounded-b-xl text-sm font-medium transition-all ${isAdded
-                                ? "bg-green-600 text-white"
-                                : "bg-blue-600 text-white hover:bg-blue-700"
+                            whileTap={{ scale: 0.95 }}
+                            className={`w-full flex items-center justify-center gap-2 py-3 rounded-lg text-sm font-medium transition-all shadow-md ${isAdded
+                              ? "bg-green-600 text-white"
+                              : "bg-green-500 text-white hover:bg-green-600"
                               }`}
                           >
                             <AnimatePresence mode="wait" initial={false}>
@@ -260,6 +369,7 @@ const [categoryName, setCategoryName] = useState<string>("");
                         </div>
                       </div>
                     </motion.div>
+
                   );
                 })}
               </div>
@@ -277,8 +387,8 @@ const [categoryName, setCategoryName] = useState<string>("");
                     key={i}
                     onClick={() => handlePageChange(i)}
                     className={`px-3 py-1 border rounded ${page === i
-                        ? "bg-blue-600 text-white"
-                        : "bg-white text-gray-700"
+                      ? "bg-blue-600 text-white"
+                      : "bg-white text-gray-700"
                       }`}
                   >
                     {i + 1}
@@ -293,6 +403,7 @@ const [categoryName, setCategoryName] = useState<string>("");
       <Footer />
     </>
   );
+
 };
 
 export default ProductList;
