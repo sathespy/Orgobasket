@@ -35,5 +35,9 @@ public class User {
     private String address;
 
     private Double walletBalance ;
+
+    @Column(nullable = false)
+    private boolean isActive = true; // or false depending on your logic
+
     
 }
