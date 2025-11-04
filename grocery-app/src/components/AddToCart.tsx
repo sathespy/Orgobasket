@@ -297,33 +297,55 @@ export default function AddToCart() {
   const [offers, setOffers] = useState<Offer[]>([]);
   const [selectedOffer, setSelectedOffer] = useState<Offer | null>(null);
   const [offerItem, setOfferItem] = useState<CartItem | null>(null);
+// ✅ Helper: Convert backend image path to full URL
+const getProductImageUrl = (image?: string) => {
+  if (!image) return "/placeholder.svg";
+  if (image.startsWith("http") || image.startsWith("data:")) return image;
 
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        const res = await axiosInstance.get(`/api/special-offers/active`);
-        const data: BackendOfferRaw[] = res?.data ?? [];
-        if (!mounted) return;
-        const normalized: Offer[] = (data || [])
-          .filter((d) => d && d.active)
-          .map((d) => ({
-            id: d.id,
-            offerName: d.product?.name ? `${d.product.name} — Special` : `Special Offer #${d.id}`,
-            minCartValue: Number(d.minCartValue ?? 0),
-            offerProductName: d.product?.name ?? "Offer Product",
-            offerPrice: Number(d.offerPrice ?? d.actualPrice ?? 0),
-            offerImage: d.product?.image ?? undefined,
-          }));
-        setOffers(normalized);
-      } catch (err) {
-        console.error("fetch offers failed", err);
-      }
-    })();
-    return () => {
-      mounted = false;
-    };
-  }, []);
+  const BASE_URL =
+    import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
+  return `${BASE_URL}/file/download/${image.replace(/^\/?uploads\//, "")}`;
+};
+
+// ✅ Fetch Active Offers
+useEffect(() => {
+  let mounted = true;
+
+  (async () => {
+    try {
+      console.log("📦 Fetching special offers...");
+      const res = await axiosInstance.get(`/api/special-offers/active/light`);
+      const data = res?.data ?? [];
+
+      if (!mounted) return;
+
+      console.log("✅ Raw Offers Data:", data);
+
+      const normalized = data
+        .filter((offer: any) => offer && offer.active)
+        .map((offer: any) => ({
+          id: offer.id,
+          offerName: `${offer.productName ?? "Special Offer"} — ${offer.variantName ?? ""}`,
+          offerProductName: offer.productName ?? "Offer Product",
+          minCartValue: Number(offer.minCartValue ?? 0),
+          actualPrice: Number(offer.actualPrice ?? 0),
+          offerPrice: Number(offer.offerPrice ?? 0),
+          offerImage: getProductImageUrl(offer.imageUrl),
+          active: offer.active,
+        }));
+
+      console.log("🎁 Normalized Offers:", normalized);
+
+      setOffers(normalized);
+    } catch (err) {
+      console.error("❌ Failed to fetch offers:", err);
+    }
+  })();
+
+  return () => {
+    mounted = false;
+  };
+}, []);
 
   const handleApplyOfferById = (offerId: number | string) => {
     const sel = offers.find((o) => o.id === Number(offerId));
@@ -428,83 +450,217 @@ export default function AddToCart() {
   const finalTotal = total + offerTotal;
 
   const handleSubmit = async () => {
-    if (!formData.name || !formData.email || !formData.phone || !formData.address) {
-      Swal.fire({ icon: "warning", title: "Incomplete Details", text: "Please fill all required delivery details.", confirmButtonColor: "#2563eb" });
-      return;
-    }
-    const uid = getUserId();
-    if (!uid) {
-      Swal.fire({ icon: "error", title: "User Not Logged In", text: "Please log in to place an order.", confirmButtonColor: "#2563eb" });
-      return;
-    }
+  if (!formData.name || !formData.email || !formData.phone || !formData.address) {
+    Swal.fire({
+      icon: "warning",
+      title: "Incomplete Details",
+      text: "Please fill all required delivery details.",
+      confirmButtonColor: "#2563eb",
+    });
+    return;
+  }
 
-    try {
-      const amount = finalTotal;
-      // create razorpay order on backend
-      const razorpayOrder = await axiosInstance.post(`/api/orders/razorpay-order?amount=${amount}`);
-      const order = razorpayOrder.data;
+  const uid = getUserId();
+  if (!uid) {
+    Swal.fire({
+      icon: "error",
+      title: "User Not Logged In",
+      text: "Please log in to place an order.",
+      confirmButtonColor: "#2563eb",
+    });
+    return;
+  }
 
-      const options = {
-        key: import.meta.env.VITE_RAZORPAY_KEY_ID || "rzp_test_RDVjVVK8kGrJzO",
-        amount: order.amount,
-        currency: order.currency,
-        name: "Orgo Basket",
-        description: "Order Payment",
-        order_id: order.id,
-        handler: async function (response: any) {
-          const itemsToSend: any[] = [...cart.map((c: any) => ({ ...c }))];
-          if (offerItem) {
-            itemsToSend.push({ id: offerItem.id, name: offerItem.name, price: offerItem.price, quantity: offerItem.quantity, category: offerItem.category, image: offerItem.image });
-          }
+  try {
+    const amount = finalTotal;
 
-          const finalOrder = {
-            name: formData.name,
-            email: formData.email,
-            phone: formData.phone,
-            address: formData.address,
-            city: formData.city,
-            zipCode: formData.zipCode,
-            location: formData.location,
-            items: itemsToSend,
-            total: amount,
-            paymentId: response.razorpay_payment_id,
-            orderIdRazorpay: response.razorpay_order_id,
-            paymentStatus: "PAID",
-            paymentMethod: "Razorpay",
-            amountPaid: finalTotal,
-            userId: uid,
-            appliedOffer: selectedOffer ? { offerId: selectedOffer.id, offerName: selectedOffer.offerName, offerProductName: selectedOffer.offerProductName, offerPrice: selectedOffer.offerPrice } : null,
-          };
+    // ✅ Step 1: Check stock before proceeding to payment
+    for (const item of cart) {
+  try {
+    console.log(`🕵️‍♂️ Checking stock for: ${item.name} (Variant ID: ${item.id}, Qty: ${item.quantity})`);
 
-          await axiosInstance.post("/api/orders/create", finalOrder);
-          Swal.fire({ icon: "success", title: "Payment Successful", text: "Your order has been placed successfully!", confirmButtonColor: "#0f766e" });
-          setFormData({ name: "", email: "", phone: "", address: "", city: "", zipCode: "", location: { label: "", coords: { lat: null, lng: null } } });
-          clearCart();
-          setSelectedOffer(null);
-          setOfferItem(null);
-          navigate("/");
-        },
-        prefill: { name: formData.name, email: formData.email, contact: formData.phone },
-        theme: { color: "#0f766e" },
-      };
+    const response = await axiosInstance.get(`/api/products/variant/${item.id}/stock`, {
+      params: { quantity: item.quantity },
+    });
 
-      const rzp = new (window as any).Razorpay(options);
-      rzp.open();
+    console.log(`📦 Stock response for ${item.name}:`, response.data);
 
-      rzp.on("payment.failed", function (response: any) {
-        Swal.fire({
-          icon: "error",
-          title: "Payment Failed",
-          text: response.error?.description ?? "Payment failed",
-          confirmButtonColor: "#ef4444",
-        });
+    if (!response.data) {
+      console.warn(`❌ Out of stock: ${item.name}`);
+      Swal.fire({
+        icon: "error",
+        title: `${item.name || item.name} is out of stock`,
+        confirmButtonColor: "#ef4444",
       });
-    } catch (error) {
-      console.error("Payment Error:", error);
-      Swal.fire({ icon: "error", title: "Something Went Wrong", text: "Unable to process payment at the moment.", confirmButtonColor: "#ef4444" });
+      return; // Stop checkout if any item is unavailable
+    } else {
+      console.log(`✅ In stock: ${item.name}`);
     }
-  };
 
+  } catch (err) {
+    console.error(`⚠️ Error checking stock for ${item.name}:`, err);
+    Swal.fire({
+      icon: "error",
+      title: "Error Checking Stock",
+      text: `Could not verify stock for ${item.name}`,
+      confirmButtonColor: "#ef4444",
+    });
+    return;
+  }
+}
+
+    // ✅ Step 2: Create Razorpay order on backend
+    const razorpayOrder = await axiosInstance.post(`/api/orders/razorpay-order?amount=${amount}`);
+    const order = razorpayOrder.data;
+
+    const options = {
+      key: import.meta.env.VITE_RAZORPAY_KEY_ID || "rzp_test_RDVjVVK8kGrJzO",
+      amount: order.amount,
+      currency: order.currency,
+      name: "Orgo Basket",
+      description: "Order Payment",
+      order_id: order.id,
+
+      handler: async function (response: any) {
+        // ✅ Step 3: Prepare final items
+        const itemsToSend = [...cart.map((c: any) => ({ ...c }))];
+
+        if (offerItem) {
+          itemsToSend.push({
+            id: offerItem.id,
+            name: offerItem.name,
+            price: offerItem.price,
+            quantity: offerItem.quantity,
+            category: offerItem.category,
+            image: offerItem.image,
+          });
+        }
+
+        // ✅ Step 4: Clean offer IDs
+        const cleanedItems = itemsToSend.map((item) => {
+          if (item.id && typeof item.id === "string" && item.id.startsWith("offer-")) {
+            return { ...item, id: Number(item.id.replace("offer-", "")) };
+          }
+          return item;
+        });
+
+        // ✅ Step 5: Build final payload
+        const finalOrder = {
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          address: formData.address,
+          city: formData.city,
+          zipCode: formData.zipCode,
+          location: formData.location,
+          items: cleanedItems, // ✅ use cleaned items
+          total: amount,
+          paymentId: response.razorpay_payment_id,
+          orderIdRazorpay: response.razorpay_order_id,
+          paymentStatus: "PAID",
+          orderStatus: "PENDING",
+          paymentMethod: "Razorpay",
+          amountPaid: finalTotal,
+          userId: uid,
+          appliedOffer: selectedOffer
+            ? {
+                offerId: Number(String(selectedOffer.id).replace("offer-", "")), // ✅ ensure numeric
+                offerName: selectedOffer.offerName || `Special Offer #${selectedOffer.id}`, // `productName` is not a property of `Offer`
+                offerProductName: selectedOffer.offerProductName || "",
+                offerPrice: selectedOffer.offerPrice || 0,
+              }
+            : null,
+        };
+
+        console.log("🧾 Final Order Payload:", JSON.stringify(finalOrder, null, 2));
+
+        // ✅ Step 6: Send to backend
+        await axiosInstance.post("/api/orders/create", finalOrder);
+
+        // ✅ Step 7: Reduce stock after successful payment
+        for (const item of cart) {
+  try {
+    console.log(`📦 Attempting to reduce stock for:`, {
+      productId: item.id,
+      name: item.name,
+      quantity: item.quantity,
+    });
+
+    const response = await axiosInstance.post(
+      `/api/products/variant/${item.id}/reduce-stock`,
+      null,
+      {
+        params: { quantity: item.quantity },
+      }
+    );
+
+    console.log(`✅ Stock reduced successfully for ${item.name}`, response.data);
+  } catch (err) {
+    console.error(`❌ Failed to reduce stock for ${item.name}`, err);
+
+    // Optional: Add user-friendly alert
+    Swal.fire({
+      icon: "error",
+      title: `Failed to update stock for ${item.name}`,
+      text: "Please check your network or try again later.",
+      confirmButtonColor: "#ef4444",
+    });
+  }
+}
+
+        // ✅ Step 8: Clear UI and cart
+        Swal.fire({
+          icon: "success",
+          title: "Payment Successful",
+          text: "Your order has been placed successfully!",
+          confirmButtonColor: "#0f766e",
+        });
+
+        setFormData({
+          name: "",
+          email: "",
+          phone: "",
+          address: "",
+          city: "",
+          zipCode: "",
+          location: { label: "", coords: { lat: null, lng: null } },
+        });
+        clearCart();
+        setSelectedOffer(null);
+        setOfferItem(null);
+        navigate("/");
+      },
+
+      prefill: {
+        name: formData.name,
+        email: formData.email,
+        contact: formData.phone,
+      },
+
+      theme: { color: "#0f766e" },
+    };
+
+    const rzp = new (window as any).Razorpay(options);
+    rzp.open();
+
+    rzp.on("payment.failed", function (response: any) {
+      Swal.fire({
+        icon: "error",
+        title: "Payment Failed",
+        text: response.error?.description ?? "Payment failed",
+        confirmButtonColor: "#ef4444",
+      });
+    });
+  } catch (error) {
+    console.error("Payment Error:", error);
+    Swal.fire({
+      icon: "error",
+      title: "Something Went Wrong",
+      text: "Unable to process payment at the moment.",
+      confirmButtonColor: "#ef4444",
+    });
+  }
+};
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));

@@ -9,4 +9,8 @@ public interface VariantService {
     VariantDto getVariant(Long id);
     VariantDto updateVariant(Long id, VariantDto dto);
     void deleteVariant(Long id);
+    
+    boolean isInStock(Long variantId, int requiredQty);
+    void reduceStock(Long variantId, int purchasedQty);
+
 }

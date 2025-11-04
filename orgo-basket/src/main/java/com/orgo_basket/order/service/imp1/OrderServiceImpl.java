@@ -24,6 +24,11 @@ public class OrderServiceImpl implements OrderService {
 
 	@Autowired
 	private UserRepository userRepository;
+	@Override
+	public List<OrderEntity> getOrdersByUserId(Long userId) {
+	    return orderRepository.findByUserId(userId);
+	}
+
 
 	public OrderEntity createOrder(OrderRequestDTO dto) {
 

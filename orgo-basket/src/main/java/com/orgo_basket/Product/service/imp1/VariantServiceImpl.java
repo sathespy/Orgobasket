@@ -18,6 +18,27 @@ public class VariantServiceImpl implements VariantService {
 
     private final VariantRepository variantRepository;
     private final ProductRepository productRepository;
+    
+    @Override
+    public boolean isInStock(Long variantId, int requiredQty) {
+        Variant variant = variantRepository.findById(variantId)
+                .orElseThrow(() -> new RuntimeException("Variant not found"));
+        return variant.getStockQty() >= requiredQty;
+    }
+
+    @Override
+    public void reduceStock(Long variantId, int purchasedQty) {
+        Variant variant = variantRepository.findById(variantId)
+                .orElseThrow(() -> new RuntimeException("Variant not found"));
+
+        if (variant.getStockQty() < purchasedQty) {
+            throw new RuntimeException("Not enough stock available");
+        }
+
+        variant.setStockQty(variant.getStockQty() - purchasedQty);
+        variantRepository.save(variant);
+    }
+
 
     @Override
     public VariantDto createVariant(Long productId, VariantDto dto) {

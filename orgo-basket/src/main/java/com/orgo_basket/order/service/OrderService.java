@@ -11,4 +11,6 @@ public interface OrderService {
     List<OrderEntity> getAllOrders();
     OrderEntity getOrderById(Long id);
     OrderEntity updatePaymentStatus(Long id, String status);
+    List<OrderEntity> getOrdersByUserId(Long userId);
+
 }
