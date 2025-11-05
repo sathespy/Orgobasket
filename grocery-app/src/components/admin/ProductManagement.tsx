@@ -190,29 +190,30 @@ const ProductManagement: React.FC = () => {
     loadCategories();
   }, []);
 
-useEffect(() => {
-  setPage(0);
-}, [categoryFilter]);
+  useEffect(() => {
+    setPage(0);
+  }, [categoryFilter]);
 
   // Filter data by category ID
   useEffect(() => {
-    const load = async () => {
-      try {
-        if (categoryFilter !== "all") {
-          const res = await getProductsByCategory(Number(categoryFilter), page, 10);
-          setProducts(res.products);
-          setTotalPages(res.totalPages);
-        } else {
-          const res = await getAllProducts(page, 10);
-          setProducts(res.products);
-          setTotalPages(res.totalPages);
-        }
-      } catch (error) {
-        console.error("Failed to fetch products:", error);
-      }
-    };
     load();
   }, [categoryFilter, page]);
+
+  const load = async () => {
+    try {
+      if (categoryFilter !== "all") {
+        const res = await getProductsByCategory(Number(categoryFilter), page, 10);
+        setProducts(res.products);
+        setTotalPages(res.totalPages);
+      } else {
+        const res = await getAllProducts(page, 10);
+        setProducts(res.products);
+        setTotalPages(res.totalPages);
+      }
+    } catch (error) {
+      console.error("Failed to fetch products:", error);
+    }
+  };
 
   // Seach Product by name
   useEffect(() => {
@@ -298,7 +299,7 @@ useEffect(() => {
         }
       }
 
-      await loadProducts();
+      await load();
       resetForm();
     } catch (error: any) {
       console.error("❌ Failed to save product:", error.response?.data || error.message);
@@ -345,7 +346,7 @@ useEffect(() => {
         const success = await deleteProduct(id);
         if (success) {
           Swal.fire("Deleted!", "The product has been deleted.", "success");
-          loadProducts();
+          load();
         } else {
           Swal.fire("Error!", "Failed to delete product.", "error");
         }
@@ -411,7 +412,7 @@ useEffect(() => {
           showConfirmButton: false,
         });
 
-        await loadProducts();
+        await load();
         resetVariantForm();
       } else {
         Swal.fire("Error", "Failed to save variant.", "error");
@@ -456,7 +457,7 @@ useEffect(() => {
         const success = await deleteVariant(id);
         if (success) {
           Swal.fire("Deleted!", "The variant has been deleted.", "success");
-          loadProducts();
+          load();
         } else {
           Swal.fire("Error!", "Failed to delete variant.", "error");
         }
