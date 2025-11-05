@@ -11,6 +11,7 @@ export default function Register() {
     dob: "",
     email: "",
     phone: "",
+     altPhone: "",
     password: "",
     confirmPassword: "",
   });
@@ -99,6 +100,12 @@ export default function Register() {
           <input name="dob" onChange={handleChange} placeholder="DOB (YYYY-MM-DD)" className="px-3 py-2 border rounded-lg" />
           <input name="email" onChange={handleChange} placeholder="Email" className="px-3 py-2 border rounded-lg" />
           <input name="phone" onChange={handleChange} placeholder="Phone" className="px-3 py-2 border rounded-lg" />
+          <input
+          name="altPhone"
+          onChange={handleChange}
+          placeholder="Alternate phone (optional)"
+          className="px-3 py-2 border rounded-lg"
+          />
           <input name="password" type="password" onChange={handleChange} placeholder="Password" className="px-3 py-2 border rounded-lg" required />
           <input name="confirmPassword" type="password" onChange={handleChange} placeholder="Confirm password" className="px-3 py-2 border rounded-lg" required />
           <div className="sm:col-span-2 mt-2">
