@@ -83,8 +83,10 @@ const ProductList: React.FC = () => {
     try {
       const { products: apiProducts, totalPages } = await getProductsByCategory(
         categoryId,
-        pageNum
+        pageNum,
+        20
       );
+      console.log("Product list ",products)
       const mapped = apiProducts.map(mapProduct);
       setProducts(mapped);
       setTotalPages(totalPages);
