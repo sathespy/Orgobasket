@@ -128,9 +128,65 @@ export const getProductById = async (id: number): Promise<ProductDTO | null> => 
 // ------------------ VARIANT APIs ------------------
 
 // Create variant for a product
-export const createVariant = async (productId: number, variant: VariantDTO): Promise<VariantDTO | null> => {
+// export const createVariant = async (productId: number, variant: VariantDTO): Promise<VariantDTO | null> => {
+//   try {
+//     const res = await axiosInstance.post<VariantDTO>(`${API}/variants/${productId}`, variant);
+//     return res.data;
+//   } catch (error: any) {
+//     console.error(`Failed to create variant for product ${productId}:`, error.response?.data || error.message);
+//     return null;
+//   }
+// };
+
+// // Get all variants of a product
+// export const getVariantsByProduct = async (productId: number): Promise<VariantDTO[]> => {
+//   try {
+//     const res = await axiosInstance.get<VariantDTO[]>(`${API}/variants/${productId}`);
+//     return Array.isArray(res.data) ? res.data : [];
+//   } catch (error: any) {
+//     console.error(`Failed to fetch variants for product ${productId}:`, error.response?.data || error.message);
+//     return [];
+//   }
+// };
+
+// // Get single variant
+// export const getVariant = async (variantId: number): Promise<VariantDTO | null> => {
+//   try {
+//     const res = await axiosInstance.get<VariantDTO>(`${API}/variant/${variantId}`);
+//     return res.data;
+//   } catch (error: any) {
+//     console.error(`Failed to fetch variant ${variantId}:`, error.response?.data || error.message);
+//     return null;
+//   }
+// };
+
+// // Update variant
+// export const updateVariant = async (variantId: number, variant: VariantDTO): Promise<VariantDTO | null> => {
+//   try {
+//     const res = await axiosInstance.put<VariantDTO>(`${API}/variant/${variantId}`, variant);
+//     return res.data;
+//   } catch (error: any) {
+//     console.error(`Failed to update variant ${variantId}:`, error.response?.data || error.message);
+//     return null;
+//   }
+// };
+
+// // Delete variant
+// export const deleteVariant = async (variantId: number): Promise<boolean> => {
+//   try {
+//     await axiosInstance.delete(`${API}/variant/${variantId}`);
+//     return true;
+//   } catch (error: any) {
+//     console.error(`Failed to delete variant ${variantId}:`, error.response?.data || error.message);
+//     return false;
+//   }
+// };
+// ✅ Create variant (with image upload)
+export const createVariant = async (productId: number, data: FormData): Promise<VariantDTO | null> => {
   try {
-    const res = await axiosInstance.post<VariantDTO>(`${API}/variants/${productId}`, variant);
+    const res = await axiosInstance.post<VariantDTO>(`${API}/variants/${productId}`, data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
     return res.data;
   } catch (error: any) {
     console.error(`Failed to create variant for product ${productId}:`, error.response?.data || error.message);
@@ -138,32 +194,12 @@ export const createVariant = async (productId: number, variant: VariantDTO): Pro
   }
 };
 
-// Get all variants of a product
-export const getVariantsByProduct = async (productId: number): Promise<VariantDTO[]> => {
+// ✅ Update variant (with image upload)
+export const updateVariant = async (variantId: number, data: FormData): Promise<VariantDTO | null> => {
   try {
-    const res = await axiosInstance.get<VariantDTO[]>(`${API}/variants/${productId}`);
-    return Array.isArray(res.data) ? res.data : [];
-  } catch (error: any) {
-    console.error(`Failed to fetch variants for product ${productId}:`, error.response?.data || error.message);
-    return [];
-  }
-};
-
-// Get single variant
-export const getVariant = async (variantId: number): Promise<VariantDTO | null> => {
-  try {
-    const res = await axiosInstance.get<VariantDTO>(`${API}/variant/${variantId}`);
-    return res.data;
-  } catch (error: any) {
-    console.error(`Failed to fetch variant ${variantId}:`, error.response?.data || error.message);
-    return null;
-  }
-};
-
-// Update variant
-export const updateVariant = async (variantId: number, variant: VariantDTO): Promise<VariantDTO | null> => {
-  try {
-    const res = await axiosInstance.put<VariantDTO>(`${API}/variant/${variantId}`, variant);
+    const res = await axiosInstance.put<VariantDTO>(`${API}/variant/${variantId}`, data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
     return res.data;
   } catch (error: any) {
     console.error(`Failed to update variant ${variantId}:`, error.response?.data || error.message);
@@ -171,7 +207,6 @@ export const updateVariant = async (variantId: number, variant: VariantDTO): Pro
   }
 };
 
-// Delete variant
 export const deleteVariant = async (variantId: number): Promise<boolean> => {
   try {
     await axiosInstance.delete(`${API}/variant/${variantId}`);
@@ -179,5 +214,15 @@ export const deleteVariant = async (variantId: number): Promise<boolean> => {
   } catch (error: any) {
     console.error(`Failed to delete variant ${variantId}:`, error.response?.data || error.message);
     return false;
+  }
+};
+
+export const getVariantsByProduct = async (productId: number): Promise<VariantDTO[]> => {
+  try {
+    const res = await axiosInstance.get<VariantDTO[]>(`${API}/variants/${productId}`);
+    return Array.isArray(res.data) ? res.data : [];
+  } catch (error: any) {
+    console.error(`Failed to fetch variants for product ${productId}:`, error.response?.data || error.message);
+    return [];
   }
 };
