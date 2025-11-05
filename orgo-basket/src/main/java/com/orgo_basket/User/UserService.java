@@ -137,6 +137,8 @@ public class UserService {
         u.setPassword(passwordEncoder.encode(req.getPassword()));
         u.setWalletBalance(0.0);
         u.setJoinDate(LocalDateTime.now());
+        u.setAltPhone(req.getAltPhone());
+        u.setIsActive(true);
 
         // generate OTP
         String otp = generateSixDigitOtp();
@@ -222,6 +224,7 @@ public class UserService {
         data.put("name", u.getName());
         data.put("email", u.getEmail());
         data.put("phone", u.getPhone());
+        
 
         return new ApiResponse(true, "Login successful", data);
     }

@@ -36,4 +36,10 @@ public class User {
 
     private Double walletBalance ;
     
+    @Column(name = "is_active", nullable = false)
+    private Boolean isActive;
+
+    
+    @Column(name = "alt_phone")
+    private String altPhone;
 }
