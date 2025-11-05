@@ -89,13 +89,13 @@ public class OrderServiceImpl implements OrderService {
 		return orderRepository.findById(id).orElse(null);
 	}
 
-	@Override
-	public OrderEntity updatePaymentStatus(Long id, String status) {
-		OrderEntity order = orderRepository.findById(id).orElseThrow();
-		order.setPaymentStatus(status);
-		return orderRepository.save(order);
-	}
-	
+//	@Override
+//	public OrderEntity updatePaymentStatus(Long id, String status) {
+//		OrderEntity order = orderRepository.findById(id).orElseThrow();
+//		order.setPaymentStatus(status);
+//		return orderRepository.save(order);
+//	}
+//	
 	@Override
 	public OrderEntity updatePaymentStatus(Long id, String status) {
 	    OrderEntity order = orderRepository.findById(id)
