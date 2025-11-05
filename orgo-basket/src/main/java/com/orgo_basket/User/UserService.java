@@ -138,7 +138,7 @@ public class UserService {
         u.setWalletBalance(0.0);
         u.setJoinDate(LocalDateTime.now());
         u.setAltPhone(req.getAltPhone());
-        u.setIsActive(true);
+        u.setActive(true);
 
         // generate OTP
         String otp = generateSixDigitOtp();
