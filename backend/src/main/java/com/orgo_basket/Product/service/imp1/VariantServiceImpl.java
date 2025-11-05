@@ -1,16 +1,20 @@
 package com.orgo_basket.Product.service.imp1;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
 import com.orgo_basket.Product.dto.VariantDto;
 import com.orgo_basket.Product.entity.Product;
 import com.orgo_basket.Product.entity.Variant;
 import com.orgo_basket.Product.repository.ProductRepository;
 import com.orgo_basket.Product.repository.VariantRepository;
 import com.orgo_basket.Product.service.VariantService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
+import com.orgo_basket.service.FileStorageService;
 
-import java.util.List;
-import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
@@ -18,7 +22,7 @@ public class VariantServiceImpl implements VariantService {
 
 	private final VariantRepository variantRepository;
 	private final ProductRepository productRepository;
-    
+    private final FileStorageService fileStorageService;
     @Override
     public boolean isInStock(Long variantId, int requiredQty) {
         Variant variant = variantRepository.findById(variantId)
@@ -40,19 +44,52 @@ public class VariantServiceImpl implements VariantService {
     }
 
 
-	@Override
-	public VariantDto createVariant(Long productId, VariantDto dto) {
-		Product product = productRepository.findById(productId)
-				.orElseThrow(() -> new RuntimeException("Product not found"));
+//	@Override
+//	public VariantDto createVariant(Long productId, VariantDto dto) {
+//		Product product = productRepository.findById(productId)
+//				.orElseThrow(() -> new RuntimeException("Product not found"));
+//
+//		Variant v = Variant.builder().variantName(dto.getVariantName()).price(dto.getPrice()).mrp(dto.getMrp())
+//				.stockQty(dto.getStockQty()).rating(dto.getRating()).images(dto.getImages()).product(product).build();
+//
+//		v = variantRepository.save(v);
+//		dto.setId(v.getId());
+//		dto.setProductId(productId);
+//		return dto;
+//	}
+    
+    @Override
+    public VariantDto createVariant(Long productId, VariantDto dto, List<MultipartFile> files) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new RuntimeException("Product not found"));
 
-		Variant v = Variant.builder().variantName(dto.getVariantName()).price(dto.getPrice()).mrp(dto.getMrp())
-				.stockQty(dto.getStockQty()).rating(dto.getRating()).images(dto.getImages()).product(product).build();
+        List<String> fileNames = null;
+        if (files != null && !files.isEmpty()) {
+            fileNames = files.stream()
+                    .filter(file -> !file.isEmpty())
+                    .map(fileStorageService::saveFile)
+                    .collect(Collectors.toList());
+        }
 
-		v = variantRepository.save(v);
-		dto.setId(v.getId());
-		dto.setProductId(productId);
-		return dto;
-	}
+        Variant v = Variant.builder()
+                .variantName(dto.getVariantName())
+                .price(dto.getPrice())
+                .mrp(dto.getMrp())
+                .stockQty(dto.getStockQty())
+                .rating(dto.getRating())
+                .images(fileNames)
+                .product(product)
+                .build();
+
+        v = variantRepository.save(v);
+
+        dto.setId(v.getId());
+        dto.setProductId(productId);
+        dto.setImages(v.getImages());
+        return dto;
+    }
+
+
 
 	@Override
 	public List<VariantDto> getVariantsByProduct(Long productId) {
@@ -71,20 +108,53 @@ public class VariantServiceImpl implements VariantService {
 				.productId(v.getProduct() != null ? v.getProduct().getId() : null).build();
 	}
 
-	@Override
-	public VariantDto updateVariant(Long id, VariantDto dto) {
-		Variant v = variantRepository.findById(id).orElseThrow(() -> new RuntimeException("Variant not found"));
-		v.setVariantName(dto.getVariantName());
-		v.setPrice(dto.getPrice());
-		v.setMrp(dto.getMrp());
-		v.setStockQty(dto.getStockQty());
-		v.setRating(dto.getRating());
-		v.setImages(dto.getImages());
-		v = variantRepository.save(v);
-		dto.setId(v.getId());
-		dto.setProductId(v.getProduct() != null ? v.getProduct().getId() : null);
-		return dto;
-	}
+//	@Override
+//	public VariantDto updateVariant(Long id, VariantDto dto) {
+//		Variant v = variantRepository.findById(id).orElseThrow(() -> new RuntimeException("Variant not found"));
+//		v.setVariantName(dto.getVariantName());
+//		v.setPrice(dto.getPrice());
+//		v.setMrp(dto.getMrp());
+//		v.setStockQty(dto.getStockQty());
+//		v.setRating(dto.getRating());
+//		v.setImages(dto.getImages());
+//		v = variantRepository.save(v);
+//		dto.setId(v.getId());
+//		dto.setProductId(v.getProduct() != null ? v.getProduct().getId() : null);
+//		return dto;
+//	}
+
+	
+	 @Override
+	    public VariantDto updateVariant(Long id, VariantDto dto, List<MultipartFile> files) {
+	        Variant v = variantRepository.findById(id)
+	                .orElseThrow(() -> new RuntimeException("Variant not found"));
+
+	        v.setVariantName(dto.getVariantName());
+	        v.setPrice(dto.getPrice());
+	        v.setMrp(dto.getMrp());
+	        v.setStockQty(dto.getStockQty());
+	        v.setRating(dto.getRating());
+
+	        if (files != null && !files.isEmpty()) {
+	            // delete old files if needed
+	            if (v.getImages() != null) {
+	                v.getImages().forEach(fileStorageService::deleteFile);
+	            }
+
+	            List<String> newFiles = files.stream()
+	                    .filter(file -> !file.isEmpty())
+	                    .map(fileStorageService::saveFile)
+	                    .collect(Collectors.toList());
+	            v.setImages(newFiles);
+	        }
+
+	        v = variantRepository.save(v);
+
+	        dto.setId(v.getId());
+	        dto.setProductId(v.getProduct() != null ? v.getProduct().getId() : null);
+	        dto.setImages(v.getImages());
+	        return dto;
+	    }
 
 	@Override
 	public void deleteVariant(Long id) {
