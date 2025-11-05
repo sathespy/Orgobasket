@@ -37,22 +37,25 @@ public class FileController {
     @GetMapping("/download/{fileName}")
     public ResponseEntity<Resource> downloadFile(@PathVariable String fileName) {
         Resource resource = fileStorageService.loadFileAsResource(fileName);
-        String contentType = "application/octet-stream"; // Default
+        String contentType = "application/octet-stream"; // default to force download
 
         try {
             Path path = resource.getFile().toPath();
-            contentType = Files.probeContentType(path);          
-            
+            String detectedType = Files.probeContentType(path);
+            if (detectedType != null) {
+                contentType = detectedType;
+            }
         } catch (IOException ex) {
-            // Keep default content type
-            System.err.println("Could not determine file type for " + fileName + ": " + ex.getMessage());
+            System.err.println("Could not determine file type: " + ex.getMessage());
         }
 
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(contentType))
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + resource.getFilename() + "\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + resource.getFilename() + "\"") // this forces download
                 .body(resource);
     }
+
 
 
 //     now i want download the file not show resource in the browser
