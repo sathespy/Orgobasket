@@ -1,5 +1,6 @@
-import React, { useState, KeyboardEvent, ChangeEvent, useEffect } from "react";
-import { X } from "lucide-react";
+import React, { useState, useEffect, useRef, KeyboardEvent, ChangeEvent } from "react";
+import { X, Send, MessageCircle } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import axiosInstance from "@/Service/axiosInstance";
 
 interface Message {
@@ -8,67 +9,60 @@ interface Message {
 }
 
 const ChatSupport: React.FC = () => {
-  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState<string>("");
-
+  const [input, setInput] = useState("");
   const [userId, setUserId] = useState<number | null>(null);
   const [orderId, setOrderId] = useState<number | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
-  // ✅ Listen for chat open event
+  // Listen for open-chat event
   useEffect(() => {
     const handleOpenChat = () => {
       const storedUserId = Number(localStorage.getItem("userId"));
       const storedOrderId = Number(localStorage.getItem("orderId"));
-
       setUserId(storedUserId);
       setOrderId(storedOrderId);
       setIsOpen(true);
     };
-
     window.addEventListener("open-chat", handleOpenChat);
     return () => window.removeEventListener("open-chat", handleOpenChat);
   }, []);
 
-  // ✅ Fetch messages when chat opens
- useEffect(() => {
-  if (!isOpen || !userId || !orderId) return;
+  // Fetch messages periodically
+  useEffect(() => {
+    if (!isOpen || !userId || !orderId) return;
+    const fetchMessages = async () => {
+      try {
+        const res = await axiosInstance.get("/api/chat/messages", {
+          params: { userId, orderId },
+        });
+        setMessages(
+          res.data.map((msg: any) => ({
+            sender: msg.sender === "admin" ? "support" : "user",
+            text: msg.message,
+          }))
+        );
+      } catch (err) {
+        console.error("❌ Error fetching chat messages:", err);
+      }
+    };
+    fetchMessages();
+    const interval = setInterval(fetchMessages, 2500);
+    return () => clearInterval(interval);
+  }, [isOpen, userId, orderId]);
 
-  const fetchMessages = async () => {
-    try {
-      const res = await axiosInstance.get("/api/chat/messages", {
-        params: { userId, orderId },
-      });
-      setMessages(
-        res.data.map((msg: any) => ({
-          sender: msg.sender === "admin" ? "support" : "user",
-          text: msg.message,
-        }))
-      );
-    } catch (err) {
-      console.error("❌ Error fetching chat messages:", err);
-    }
-  };
+  // Auto-scroll to bottom when messages change
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
-  // Initial fetch immediately
-  fetchMessages();
-
-  // Set interval to fetch every 2 seconds
-  const interval = setInterval(fetchMessages, 2000);
-
-  // Clear interval when chat closes or component unmounts
-  return () => clearInterval(interval);
-}, [isOpen, userId, orderId]);
-
-
-  const closeChat = () => setIsOpen(false);
-
-  // ✅ Send message
-  const sendMessage = async (): Promise<void> => {
+  // Send message
+  const sendMessage = async () => {
     if (!input.trim() || !userId || !orderId) return;
-
     const newMsg: Message = { sender: "user", text: input };
     setMessages((prev) => [...prev, newMsg]);
+    setInput("");
 
     try {
       await axiosInstance.post("/api/chat/send", {
@@ -80,73 +74,97 @@ const ChatSupport: React.FC = () => {
     } catch (err) {
       console.error("❌ Error sending message:", err);
     }
-
-    setInput("");
   };
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>): void => {
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") sendMessage();
   };
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement>): void => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setInput(e.target.value);
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed bottom-20 right-6 w-80 bg-white shadow-lg rounded-xl border border-green-400 p-3 z-50 transition-all">
-      {/* Header */}
-      <div className="flex justify-between items-center mb-2">
-        <div className="font-bold text-green-700">Order Support</div>
-        <button
-          onClick={closeChat}
-          className="text-gray-500 hover:text-red-500 transition-all"
-          title="Close chat"
+    <>
+      {/* Floating Chat Button */}
+      {/* {!isOpen && (
+        <motion.button
+          onClick={() => setIsOpen(true)}
+          className="fixed bottom-6 right-6 bg-green-600 hover:bg-green-700 text-white p-4 rounded-full shadow-lg flex items-center justify-center transition-all"
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.95 }}
         >
-          <X className="w-5 h-5" />
-        </button>
-      </div>
+          <MessageCircle className="w-6 h-6" />
+        </motion.button>
+      )} */}
 
-      {/* Chat messages */}
-      <div className="h-56 overflow-y-auto border p-2 rounded-md mb-2 bg-gray-50">
-        {messages.length === 0 ? (
-          <p className="text-gray-400 text-center mt-10 text-sm">
-            No messages yet. Start chatting 👋
-          </p>
-        ) : (
-          messages.map((msg, i) => (
-            <div
-              key={i}
-              className={`p-2 my-1 rounded-lg ${
-                msg.sender === "user"
-                  ? "bg-green-100 text-right"
-                  : "bg-gray-200 text-left"
-              }`}
-            >
-              {msg.text}
+      {/* Chat Window */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 30 }}
+            transition={{ duration: 0.25 }}
+            className="fixed bottom-20 h-100 right-5 w-80 sm:w-96 bg-white shadow-2xl rounded-2xl border border-green-400 flex flex-col overflow-hidden z-50"
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between bg-green-600 text-white px-4 py-3">
+              <span className="font-semibold">Order Support</span>
+              <button onClick={() => setIsOpen(false)} className="hover:text-red-200">
+                <X className="w-5 h-5" />
+              </button>
             </div>
-          ))
-        )}
-      </div>
 
-      {/* Input area */}
-      <div className="flex">
-        <input
-          className="border rounded-l-md p-2 flex-1 outline-none"
-          placeholder="Type your message..."
-          value={input}
-          onChange={handleChange}
-          onKeyDown={handleKeyDown}
-        />
-        <button
-          className="bg-green-600 text-white px-3 rounded-r-md hover:bg-green-700 transition-all"
-          onClick={sendMessage}
-        >
-          Send
-        </button>
-      </div>
-    </div>
+            {/* Messages */}
+            <div className="flex-1 overflow-y-auto bg-gray-50 p-3 space-y-2">
+              {messages.length === 0 ? (
+                <p className="text-gray-400 text-center mt-10 text-sm">
+                  No messages yet. Start chatting 👋
+                </p>
+              ) : (
+                messages.map((msg, i) => (
+                  <div
+                    key={i}
+                    className={`flex ${
+                      msg.sender === "user" ? "justify-end" : "justify-start"
+                    }`}
+                  >
+                    <div
+                      className={`max-w-[75%] px-3 py-2 rounded-2xl text-sm shadow-sm ${
+                        msg.sender === "user"
+                          ? "bg-green-100 text-green-900 rounded-br-none"
+                          : "bg-white border text-gray-700 rounded-bl-none"
+                      }`}
+                    >
+                      {msg.text}
+                    </div>
+                  </div>
+                ))
+              )}
+              <div ref={messagesEndRef} />
+            </div>
+
+            {/* Input */}
+            <div className="flex items-center border-t bg-white p-2">
+              <input
+                className="flex-1 p-2 rounded-lg border border-gray-300 outline-none text-sm focus:ring-2 focus:ring-green-400"
+                placeholder="Type your message..."
+                value={input}
+                onChange={handleChange}
+                onKeyDown={handleKeyDown}
+              />
+              <button
+                onClick={sendMessage}
+                className="ml-2 bg-green-600 hover:bg-green-700 text-white p-2 rounded-lg"
+              >
+                <Send className="w-4 h-4" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 };
 

@@ -531,11 +531,8 @@ export default function AccountPage() {
                                 variant="outline"
                                 size="sm"
                                 onClick={() => {
-                                  // ✅ Store order & user info dynamically before opening chat
                                   localStorage.setItem("userId", order.user?.id);
                                   localStorage.setItem("orderId", order.id);
-
-                                  // ✅ Trigger chat open event
                                   window.dispatchEvent(new Event("open-chat"));
                                 }}
                                 className="flex items-center gap-1 border-green-300 text-green-700 hover:bg-green-100 hover:text-green-800 transition-all"
