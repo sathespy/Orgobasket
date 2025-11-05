@@ -54,10 +54,10 @@ public class AuthController {
         return userService.getUserProfile(userId);
     }
 
-//    @PutMapping("/profile/{userId}")
-//    public ApiResponse updateProfile(@PathVariable Long userId, @RequestBody UserProfileResponse req) {
-//        return userService.updateUserProfile(userId, req);
-//    }
+    @PutMapping("/profile/{userId}")
+    public ApiResponse updateProfile(@PathVariable Long userId, @RequestBody UserProfileResponse req) {
+        return userService.updateUserProfile(userId, req);
+    }
 
     // Wallet update API
     @PutMapping("/wallet/{userId}/add")
@@ -82,10 +82,10 @@ public class AuthController {
         return userDataService.getUserData(userId);
     }
     
-//    @PutMapping("/password/{userId}")
-//    public ApiResponse changePassword(@PathVariable Long userId, @RequestBody ChangePasswordRequest req) {
-//        return userService.changePassword(userId, req);
-//    }
+    @PutMapping("/password/{userId}")
+    public ApiResponse changePassword(@PathVariable Long userId, @RequestBody ChangePasswordRequest req) {
+        return userService.changePassword(userId, req);
+    }
     
     @GetMapping("/allusers")
     public ResponseEntity<List<User>> getAllUsers() {
