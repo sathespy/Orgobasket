@@ -15,7 +15,10 @@ import AddToCart from "./components/AddToCart";
 import AllCategoriesProducts from "./components/AllCategoriesProducts";
 import CategorySection from "./components/CategorySection";
 import ChatBot from "./components/ChatBot";
-import FloatingCartButton from "@/components/FloatingCartButton"; 
+import FloatingCartButton from "@/components/FloatingCartButton"; // ✅
+import AdminChatPanel from "./components/admin/AdminChatPanel";
+
+// import FloatingCartButton from "@/components/FloatingCartButton"; 
 
 function HomePage() {
   return (
@@ -56,6 +59,7 @@ export default function App() {
           <Route path="/categories/:id" element={<ProductList />} />
           <Route path="/product/:id" element={<ProductView />} />
           <Route path="/cart" element={<AddToCart />} />
+          <Route path="/admin/chat-support" element={<AdminChatPanel />} />
           <Route
             path="/account"
             element={

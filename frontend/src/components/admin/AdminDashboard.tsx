@@ -14,6 +14,7 @@ import {
   X,
   Image
 } from "lucide-react"
+import { Headset } from "lucide-react";
 import CategoryManagement from "./CategoryManagement"
 import ProductManagement from "./ProductManagement"
 import OrderManagement from "./OrderManagement"
@@ -23,6 +24,7 @@ import BannerManagement from "./BannerManagement"
 import AdminLogin from "./AdminLogin"
 import CreateOffer from "./CreateOffer"
 import OrgoChatManagement from "./OrgoChatManagement";
+import AdminChatPanel from "./AdminChatPanel";
 
 
 const AdminDashboard = () => {
@@ -41,6 +43,10 @@ const AdminDashboard = () => {
     // Add more navigation items as needed
      { name: "Special Offers for  Users", href: "/admin/offer", icon: Image },
     { name: "OrgoChat", href: "/admin/orgochat", icon: MessageCircle }, 
+    // { name: "Admin Support Chat Panel", href: "/admin/adminchat", icon: MessageCircle }
+    { name: "Admin Support Chat Panel", href: "/admin/adminchat", icon: Headset }
+
+
   ]
 
   const stats = [
@@ -177,6 +183,7 @@ const AdminDashboard = () => {
               <Route path="/users" element={<AdminUserManagement />} />
               <Route path="/offer" element={<CreateOffer />} />
               <Route path="/orgochat" element={<OrgoChatManagement />} />
+              <Route path="/adminchat" element={<AdminChatPanel />} />
             </Routes>
           </div>
         </main>

@@ -1,4 +1,7 @@
-import React, { useState, KeyboardEvent, ChangeEvent } from "react";
+import React, { useState, useEffect, useRef, KeyboardEvent, ChangeEvent } from "react";
+import { X, Send, MessageCircle } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import axiosInstance from "@/Service/axiosInstance";
 
 interface Message {
   sender: "user" | "support";
@@ -6,90 +9,162 @@ interface Message {
 }
 
 const ChatSupport: React.FC = () => {
-  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState<string>("");
+  const [input, setInput] = useState("");
+  const [userId, setUserId] = useState<number | null>(null);
+  const [orderId, setOrderId] = useState<number | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
-  const toggleChat = () => setIsOpen(!isOpen);
+  // Listen for open-chat event
+  useEffect(() => {
+    const handleOpenChat = () => {
+      const storedUserId = Number(localStorage.getItem("userId"));
+      const storedOrderId = Number(localStorage.getItem("orderId"));
+      setUserId(storedUserId);
+      setOrderId(storedOrderId);
+      setIsOpen(true);
+    };
+    window.addEventListener("open-chat", handleOpenChat);
+    return () => window.removeEventListener("open-chat", handleOpenChat);
+  }, []);
 
-  const sendMessage = (): void => {
-    if (!input.trim()) return;
+  // Fetch messages periodically
+  useEffect(() => {
+    if (!isOpen || !userId || !orderId) return;
+    const fetchMessages = async () => {
+      try {
+        const res = await axiosInstance.get("/api/chat/messages", {
+          params: { userId, orderId },
+        });
+        setMessages(
+          res.data.map((msg: any) => ({
+            sender: msg.sender === "admin" ? "support" : "user",
+            text: msg.message,
+          }))
+        );
+      } catch (err) {
+        console.error("❌ Error fetching chat messages:", err);
+      }
+    };
+    fetchMessages();
+    const interval = setInterval(fetchMessages, 2500);
+    return () => clearInterval(interval);
+  }, [isOpen, userId, orderId]);
 
+  // Auto-scroll to bottom when messages change
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  // Send message
+  const sendMessage = async () => {
+    if (!input.trim() || !userId || !orderId) return;
     const newMsg: Message = { sender: "user", text: input };
     setMessages((prev) => [...prev, newMsg]);
-
-    // Simple auto-reply logic (you can replace this with backend API)
-    let reply = "Thank you for your message! We'll check your order.";
-    const lower = input.toLowerCase();
-
-    if (lower.includes("pending"))
-      reply = "Your order is currently being processed.";
-    else if (lower.includes("deliver"))
-      reply = "Your order will be delivered soon!";
-    else if (lower.includes("problem"))
-      reply = "Please describe your problem. We'll assist you.";
-
-    setTimeout(() => {
-      setMessages((prev) => [...prev, { sender: "support", text: reply }]);
-    }, 800);
-
     setInput("");
+
+    try {
+      await axiosInstance.post("/api/chat/send", {
+        userId,
+        orderId,
+        sender: "user",
+        message: input,
+      });
+    } catch (err) {
+      console.error("❌ Error sending message:", err);
+    }
   };
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>): void => {
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") sendMessage();
   };
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement>): void => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setInput(e.target.value);
   };
 
   return (
-    <div>
-      {/* Floating chat button */}
-      <button
-        onClick={toggleChat}
-        className="fixed bottom-6 right-6 bg-green-600 text-white px-4 py-3 rounded-full shadow-lg"
-      >
-        💬 Support
-      </button>
+    <>
+      {/* Floating Chat Button */}
+      {/* {!isOpen && (
+        <motion.button
+          onClick={() => setIsOpen(true)}
+          className="fixed bottom-6 right-6 bg-green-600 hover:bg-green-700 text-white p-4 rounded-full shadow-lg flex items-center justify-center transition-all"
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.95 }}
+        >
+          <MessageCircle className="w-6 h-6" />
+        </motion.button>
+      )} */}
 
-      {/* Chat box */}
-      {isOpen && (
-        <div className="fixed bottom-20 right-6 w-80 bg-white shadow-lg rounded-xl border border-green-400 p-3">
-          <div className="font-bold text-green-700 mb-2">Order Support</div>
-          <div className="h-56 overflow-y-auto border p-2 rounded-md mb-2">
-            {messages.map((msg, i) => (
-              <div
-                key={i}
-                className={`p-2 my-1 rounded-lg ${
-                  msg.sender === "user"
-                    ? "bg-green-100 text-right"
-                    : "bg-gray-100 text-left"
-                }`}
+      {/* Chat Window */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 30 }}
+            transition={{ duration: 0.25 }}
+            className="fixed bottom-20 h-100 right-5 w-80 sm:w-96 bg-white shadow-2xl rounded-2xl border border-green-400 flex flex-col overflow-hidden z-50"
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between bg-green-600 text-white px-4 py-3">
+              <span className="font-semibold">Order Support</span>
+              <button onClick={() => setIsOpen(false)} className="hover:text-red-200">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Messages */}
+            <div className="flex-1 overflow-y-auto bg-gray-50 p-3 space-y-2">
+              {messages.length === 0 ? (
+                <p className="text-gray-400 text-center mt-10 text-sm">
+                  No messages yet. Start chatting 👋
+                </p>
+              ) : (
+                messages.map((msg, i) => (
+                  <div
+                    key={i}
+                    className={`flex ${
+                      msg.sender === "user" ? "justify-end" : "justify-start"
+                    }`}
+                  >
+                    <div
+                      className={`max-w-[75%] px-3 py-2 rounded-2xl text-sm shadow-sm ${
+                        msg.sender === "user"
+                          ? "bg-green-100 text-green-900 rounded-br-none"
+                          : "bg-white border text-gray-700 rounded-bl-none"
+                      }`}
+                    >
+                      {msg.text}
+                    </div>
+                  </div>
+                ))
+              )}
+              <div ref={messagesEndRef} />
+            </div>
+
+            {/* Input */}
+            <div className="flex items-center border-t bg-white p-2">
+              <input
+                className="flex-1 p-2 rounded-lg border border-gray-300 outline-none text-sm focus:ring-2 focus:ring-green-400"
+                placeholder="Type your message..."
+                value={input}
+                onChange={handleChange}
+                onKeyDown={handleKeyDown}
+              />
+              <button
+                onClick={sendMessage}
+                className="ml-2 bg-green-600 hover:bg-green-700 text-white p-2 rounded-lg"
               >
-                {msg.text}
-              </div>
-            ))}
-          </div>
-          <div className="flex">
-            <input
-              className="border rounded-l-md p-2 flex-1 outline-none"
-              placeholder="Type your message..."
-              value={input}
-              onChange={handleChange}
-              onKeyDown={handleKeyDown}
-            />
-            <button
-              className="bg-green-600 text-white px-3 rounded-r-md"
-              onClick={sendMessage}
-            >
-              Send
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
+                <Send className="w-4 h-4" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 };
 
