@@ -195,7 +195,7 @@ const AdminChatPanel: React.FC = () => {
   const toggleList = () => setIsListOpen((s) => !s);
 
   return (
-    <div className="h-148 w-300 fixed top: 0 right: 0 bottom: 0 left: 0 flex flex-col md:flex-row bg-gray-50">
+    <div className="top-20 bottom-10 right-10 left-70 fixed top: 0 right: 0 bottom: 0 left: 0 flex flex-col md:flex-row bg-gray-50">
       {/* Header for small screens */}
       <div className="md:hidden flex items-center justify-between px-3 py-2 bg-white border-b">
         <div className="flex items-center gap-2">
