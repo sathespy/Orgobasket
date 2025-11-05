@@ -72,5 +72,5 @@ public class Product {
     // Product -> multiple variants
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<Variant> variants;
-
+    
 }

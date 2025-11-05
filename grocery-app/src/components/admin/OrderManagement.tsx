@@ -1,4 +1,5 @@
-import { useState } from "react"
+import React, { useEffect, useState } from "react";
+
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -7,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
 import { Search, Eye, Package, Truck, CheckCircle, Clock, XCircle, Coins, Receipt, Printer } from "lucide-react"
-
+import axiosInstance from "@/Service/axiosInstance"
 
 interface OrderItem {
   id: number
@@ -44,86 +45,108 @@ interface UserCoins {
 }
 
 const OrderManagement = () => {
-  const [userCoins, setUserCoins] = useState<UserCoins[]>([
-    { userId: 1, userName: "John Doe", userEmail: "john@example.com", coinBalance: 0 },
-    { userId: 2, userName: "Jane Smith", userEmail: "jane@example.com", coinBalance: 0 },
-    { userId: 3, userName: "Mike Johnson", userEmail: "mike@example.com", coinBalance: 0 },
-    { userId: 4, userName: "Sarah Wilson", userEmail: "sarah@example.com", coinBalance: 0 },
-  ])
-
-  const [orders, setOrders] = useState<Order[]>([
-    {
-      id: 1,
-      customerName: "John Doe",
-      customerEmail: "john@example.com",
-      customerPhone: "+91 98765 43210",
-      items: [
-        { id: 1, name: "Fresh Red Apples", quantity: 2, price: 120, image: "/red-apples-fresh.jpg" },
-        { id: 2, name: "Organic Spinach", quantity: 1, price: 45, image: "/fresh-spinach-organic.jpg" }
-      ],
-      totalAmount: 285,
-      status: "pending",
-      orderDate: "2024-01-15",
-      address: "123 Main St, City, State 12345",
-      paymentMethod: "Credit Card",
-      paymentStatus: "paid"
-    },
-    {
-      id: 2,
-      customerName: "Jane Smith",
-      customerEmail: "jane@example.com",
-      customerPhone: "+91 98765 43211",
-      items: [
-        { id: 3, name: "Full Cream Milk", quantity: 3, price: 65, image: "/milk-bottle-fresh.jpg" },
-        { id: 4, name: "Brown Eggs (12)", quantity: 1, price: 85, image: "/brown-eggs-carton.jpg" }
-      ],
-      totalAmount: 280,
-      status: "confirmed",
-      orderDate: "2024-01-14",
-      address: "456 Oak Ave, City, State 12345",
-      paymentMethod: "UPI",
-      paymentStatus: "paid"
-    },
-    {
-      id: 3,
-      customerName: "Mike Johnson",
-      customerEmail: "mike@example.com",
-      customerPhone: "+91 98765 43212",
-      items: [
-        { id: 5, name: "Whole Wheat Bread", quantity: 2, price: 55, image: "/whole-wheat-bread.png" },
-        { id: 6, name: "Orange Juice", quantity: 1, price: 95, image: "/orange-juice-bottle.jpg" }
-      ],
-      totalAmount: 205,
-      status: "shipped",
-      orderDate: "2024-01-13",
-      deliveryDate: "2024-01-16",
-      address: "789 Pine Rd, City, State 12345",
-      paymentMethod: "Cash on Delivery",
-      paymentStatus: "pending"
-    },
-    {
-      id: 4,
-      customerName: "Sarah Wilson",
-      customerEmail: "sarah@example.com",
-      customerPhone: "+91 98765 43213",
-      items: [
-        { id: 7, name: "Banana Bunch", quantity: 2, price: 40, image: "/fresh-banana-bunch.jpg" },
-        { id: 8, name: "Tomatoes (1kg)", quantity: 1, price: 35, image: "/fresh-red-tomatoes.jpg" }
-      ],
-      totalAmount: 115,
-      status: "delivered",
-      orderDate: "2024-01-12",
-      deliveryDate: "2024-01-15",
-      address: "321 Elm St, City, State 12345",
-      paymentMethod: "Credit Card",
-      paymentStatus: "paid"
-    }
-  ])
 
   const [statusFilter, setStatusFilter] = useState("all")
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedBillOrder, setSelectedBillOrder] = useState<Order | null>(null)
   const [isBillDialogOpen, setIsBillDialogOpen] = useState(false)
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+const fetchOrders = async () => {
+  try {
+    setLoading(true);
+
+    const response = await axiosInstance.get("/api/orders");
+
+    console.log("✅ Raw response:", response);
+
+    if (Array.isArray(response.data)) {
+      console.log(`📋 Total orders fetched: ${response.data.length}`);
+      response.data.forEach((order, index) => {
+        console.log(
+          `#${index + 1} → OrderID: ${order.orderId}, Status: ${order.orderStatus}, Customer: ${order.customerName}`
+        );
+      });
+
+      // ✅ Normalize backend → frontend keys
+      const mappedOrders = response.data.map((o: any) => ({
+        id: o.id,
+        orderId: o.orderId ?? `#${o.id}`,
+        customerName: o.customerName,
+        customerEmail: o.customerEmail,
+        customerPhone: o.customerPhone,
+        items: o.items || [],
+        totalAmount: o.totalAmount ?? 0,
+        status: (o.orderStatus?.toLowerCase() || "pending") as Order["status"],
+        paymentMethod: o.paymentMethod ?? "N/A",
+        paymentStatus: (o.paymentStatus?.toLowerCase() || "pending") as Order["paymentStatus"],
+        address: o.address ?? "N/A",
+        orderDate: o.orderDate ?? "N/A",
+        deliveryDate: o.deliveryDate ?? "",
+        refundCoins: o.refundCoins ?? 0,
+        refundedBy: o.refundedBy ?? "",
+      }));
+
+      setOrders(mappedOrders);
+    } else {
+      console.warn("⚠️ Expected array but received:", typeof response.data);
+    }
+  } catch (error: any) {
+    console.error("❌ Failed to fetch orders:", error);
+    if (error.response) {
+      console.error("🔴 Server responded with:", error.response.data);
+    } else {
+      console.error("⚠️ No response received. Check your backend connection.");
+    }
+  } finally {
+    setLoading(false);
+  }
+};
+
+useEffect(() => {
+  fetchOrders();
+}, []);
+
+
+ const handleStatusUpdate = async (orderId, newStatus) => {
+  try {
+    console.log(`🟢 Updating Order #${orderId} → ${newStatus}`);
+    const response = await axiosInstance.put(`/api/orders/${orderId}/status`, null, {
+      params: { status: newStatus },
+    });
+    console.log("✅ Response:", response.data);
+
+    // 🔁 Re-fetch full order list so UI stays consistent
+    await fetchOrders();
+
+  } catch (error) {
+    console.error("❌ Error updating order:", error);
+  }
+};
+
+
+
+  // const getViewUrl = (image: string) => {
+  //   if (!image) return "/placeholder.jpg";
+
+  //   // already a full URL or base64
+  //   if (image.startsWith("http") || image.startsWith("data:")) {
+  //     return image;
+  //   }
+
+  //   // clean the path
+  //   const fileName = image.replace(/^\/?uploads\//, "").trim();
+
+  //   // backend base URL (fallback to localhost)
+  //   const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
+
+  //   return `${baseUrl}/file/download/${fileName}`;
+  // };
+
+  
+
+
 
   const filteredOrders = orders.filter(order => {
     const matchesSearch = order.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -133,185 +156,60 @@ const OrderManagement = () => {
     return matchesSearch && matchesStatus
   })
 
-  const handleStatusUpdate = (orderId: number, newStatus: Order["status"]) => {
-    if (newStatus === "cancelled") {
-      const order = orders.find(o => o.id === orderId)
-      if (order && order.status !== "cancelled" && order.paymentStatus === "paid") {
-        setOrders(prev => prev.map(o =>
-          o.id === orderId
-            ? {
-              ...o,
-              status: newStatus,
-              refundCoins: o.totalAmount,
-              refundedBy: "system"
-            }
-            : o
-        ))
 
-        const userId = order.customerEmail === "john@example.com" ? 1 :
-          order.customerEmail === "jane@example.com" ? 2 :
-            order.customerEmail === "mike@example.com" ? 3 : 4
 
-        setUserCoins(prev => prev.map(uc =>
-          uc.userId === userId
-            ? { ...uc, coinBalance: uc.coinBalance + order.totalAmount }
-            : uc
-        ))
-      } else {
-        setOrders(prev => prev.map(o =>
-          o.id === orderId ? { ...o, status: newStatus } : o
-        ))
-      }
-    } else if (newStatus === "confirmed") {
-      setOrders(prev => prev.map(order =>
-        order.id === orderId
-          ? {
-            ...order,
-            status: newStatus,
-            billGenerated: true,
-            confirmedAt: new Date().toISOString()
-          }
-          : order
-      ))
-    } else {
-      setOrders(prev => prev.map(order =>
-        order.id === orderId
-          ? { ...order, status: newStatus }
-          : order
-      ))
+  const printThermalBill = () => {
+    const billContent = document.getElementById("bill-content");
+    if (!billContent) {
+      console.error("❌ Bill content not found!");
+      return;
     }
-  }
-
-  const printThermalBill = async (order: any) => {
-    if (!order) return;
-
-    const { id, orderDate, totalAmount, items } = order;
-
 
     const printWindow = window.open("", "_blank", "width=400,height=600");
     if (!printWindow) return;
 
-    const htmlContent = `
-  <html>
-    <head>
-      <title>Bill - ${id}</title>
-      <style>
-        @page {
-          size: 80mm auto;
-          margin: 0;
-        }
-        * {
-          box-sizing: border-box;
-        }
-        body {
-          width: 80mm;
-          margin: 0;
-          padding: 6px;
-          font-family: 'Courier New', monospace;
-          font-size: 11px;
-          line-height: 1.2;
-          color: #000;
-          -webkit-print-color-adjust: exact;
-        }
-        h2, h3, p {
-          margin: 2px 0;
-          text-align: center;
-        }
-        .dashed-line {
-          border-top: 1px dashed #000;
-          margin: 6px 0;
-        }
-        table {
-          width: 100%;
-          border-collapse: collapse;
-        }
-        th, td {
-          padding: 2px 0;
-          vertical-align: top;
-        }
-        th {
-          text-align: left;
-        }
-        td:last-child, th:last-child {
-          text-align: right;
-        }
-        img.qr {
-          display: block;
-          margin: 10px auto;
-          width: 90px;
-          height: 90px;
-        }
-        .footer {
-          text-align: center;
-          font-size: 10px;
-          margin-top: 6px;
-        }
-      </style>
-    </head>
-    <body>
-      <h2>🛒 ORGO BASKET</h2>
-      <p>Gubalala Main Road, near Anjunaya Temple</p>
-      <p>Karnataka (29)</p>
-      <p>Ph: 8431187203</p>
-      <p>Email: freshbasket247@gmail.com</p>
+    // ✅ Add inline thermal CSS and actual React bill HTML
+    printWindow.document.write(`
+    <html>
+      <head>
+        <title>Print Bill</title>
+        <style>
+          @page {
+            size: 80mm auto;
+            margin: 0;
+          }
+          body {
+            width: 80mm;
+            margin: 0;
+            padding: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            color: #000;
+          }
+          * {
+            box-sizing: border-box;
+          }
+          h1, h2, h3, p {
+            margin: 2px 0;
+          }
+          .border-t { border-top: 1px dashed #000; }
+          img { max-width: 60px; border-radius: 4px; }
+        </style>
+      </head>
+      <body>
+        ${billContent.innerHTML}
+      </body>
+    </html>
+  `);
 
-      <div class="dashed-line"></div>
-      <p><strong>Tax Invoice</strong></p>
-      <p>Order No: ${id}</p>
-      <p>Date: ${new Date(orderDate).toLocaleDateString()}</p>
-      <div class="dashed-line"></div>
-
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Item</th>
-            <th>Amt</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${items
-        .map(
-          (item: any, index: number) => `
-              <tr>
-                <td>${index + 1}</td>
-                <td>${item.name}</td>
-                <td>${(item.price * item.quantity).toFixed(2)}</td>
-              </tr>`
-        )
-        .join("")}
-        </tbody>
-      </table>
-
-      <div class="dashed-line"></div>
-      <p><strong>Total:</strong> ₹${totalAmount.toFixed(2)}</p>
-      <p><strong>Received:</strong> ₹${totalAmount.toFixed(2)}</p>
-      <p><strong>Balance:</strong> ₹0.00</p>
-      <div class="dashed-line"></div>
-
-      
-      <p>Scan to Pay</p>
-
-      <div class="dashed-line"></div>
-      <div class="footer">
-        <p><strong>Terms & Conditions</strong></p>
-        <p>Goods once sold will not be taken back.</p>
-        <p>Thank you for shopping with us!</p>
-      </div>
-    </body>
-  </html>
-  `;
-
-    printWindow.document.write(htmlContent);
     printWindow.document.close();
-
-    // Ensure print scaling is correct
     printWindow.onload = () => {
       printWindow.focus();
       printWindow.print();
       setTimeout(() => printWindow.close(), 500);
     };
   };
+
   // const handleViewBill = (order: Order) => {
   //   setSelectedBillOrder(order)
   //   setIsBillDialogOpen(true)
@@ -320,7 +218,7 @@ const OrderManagement = () => {
   const handlePrintBill = async (order: Order) => {
     setSelectedBillOrder(order)
     setIsBillDialogOpen(true)
-    await printThermalBill(order);
+    // await printThermalBill(order);
   };
 
 
@@ -479,7 +377,7 @@ const OrderManagement = () => {
               <TableRow>
                 <TableHead>Order ID</TableHead>
                 <TableHead>Customer</TableHead>
-                <TableHead>Items</TableHead>
+                {/* <TableHead>Items</TableHead> */}
                 <TableHead>Total</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Payment</TableHead>
@@ -491,19 +389,20 @@ const OrderManagement = () => {
             <TableBody>
               {filteredOrders.map((order) => (
                 <TableRow key={order.id}>
-                  <TableCell className="font-medium">#{order.id}</TableCell>
+                  <TableCell className="font-medium">{order.orderId}</TableCell>
+
                   <TableCell>
                     <div>
                       <div className="font-medium">{order.customerName}</div>
                       <div className="text-sm text-gray-500">{order.customerEmail}</div>
                     </div>
                   </TableCell>
-                  <TableCell>
+                  {/* <TableCell>
                     <div className="space-y-1">
                       {order.items.map((item) => (
                         <div key={item.id} className="flex items-center space-x-2">
                           <img
-                            src={item.image}
+                            src={(item.image)}
                             alt={item.name}
                             className="w-6 h-6 object-cover rounded"
                             onError={(e) => {
@@ -514,7 +413,7 @@ const OrderManagement = () => {
                         </div>
                       ))}
                     </div>
-                  </TableCell>
+                  </TableCell> */}
                   <TableCell className="font-medium">₹{order.totalAmount}</TableCell>
                   <TableCell>
                     <div className="flex items-center space-x-2">
@@ -537,24 +436,19 @@ const OrderManagement = () => {
                     </div>
                   </TableCell>
                   <TableCell>
-                    {order.status === "confirmed" || order.status === "shipped" || order.status === "delivered" ? (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setSelectedBillOrder(order);
-                          setIsBillDialogOpen(true);
-                        }}
-                        className="flex items-center gap-1"
-                      >
-                        <Printer className="h-4 w-4" /> Print Bill
-                      </Button>
-
-
-                    ) : (
-                      <span className="text-sm text-gray-400">N/A</span>
-                    )}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setSelectedBillOrder(order);
+                        setIsBillDialogOpen(true);
+                      }}
+                      className="flex items-center gap-1"
+                    >
+                      <Printer className="h-4 w-4" /> Print Bill
+                    </Button>
                   </TableCell>
+
                   <TableCell>
                     <div className="flex space-x-2">
                       <Dialog>
@@ -565,7 +459,7 @@ const OrderManagement = () => {
                         </DialogTrigger>
                         <DialogContent className="max-w-2xl">
                           <DialogHeader>
-                            <DialogTitle>Order Details - #{order.id}</DialogTitle>
+                            <DialogTitle>Order Details - #{order.orderId}</DialogTitle>
                             <DialogDescription>
                               Complete order information and customer details
                             </DialogDescription>
@@ -605,14 +499,14 @@ const OrderManagement = () => {
                                 {order.items.map((item) => (
                                   <div key={item.id} className="flex items-center justify-between border-b pb-2">
                                     <div className="flex items-center space-x-3">
-                                      <img
-                                        src={item.image}
+                                      {/* <img
+                                        src={(item.image)}
                                         alt={item.name}
                                         className="w-10 h-10 object-cover rounded"
                                         onError={(e) => {
                                           e.currentTarget.src = '/placeholder.jpg'
                                         }}
-                                      />
+                                      /> */}
                                       <div>
                                         <div className="font-medium">{item.name}</div>
                                         <div className="text-sm text-gray-500">Quantity: {item.quantity}</div>
@@ -651,7 +545,7 @@ const OrderManagement = () => {
                           <div className="py-4">
                             <Select
                               value={order.status}
-                              onValueChange={(value: Order["status"]) => handleStatusUpdate(order.id, value)}
+                      onValueChange={(v) => handleStatusUpdate(order.id, v as Order["status"])}
                             >
                               <SelectTrigger className="w-full">
                                 <SelectValue />
@@ -723,7 +617,7 @@ const OrderManagement = () => {
                   </div>
                   <div className="text-right">
                     <h3 className="font-semibold mb-2">Order Information</h3>
-                    <p className="text-sm"><strong>Order ID:</strong> #{selectedBillOrder.id}</p>
+                    <p className="text-sm"><strong>Order ID:</strong> #{selectedBillOrder.orderId}</p>
                     <p className="text-sm"><strong>Order Date:</strong> {selectedBillOrder.orderDate}</p>
                     {selectedBillOrder.confirmedAt && (
                       <p className="text-sm"><strong>Confirmed:</strong> {new Date(selectedBillOrder.confirmedAt).toLocaleDateString()}</p>
@@ -738,14 +632,14 @@ const OrderManagement = () => {
                     {selectedBillOrder.items.map((item) => (
                       <div key={item.id} className="flex justify-between py-2 border-b">
                         <div className="flex items-center space-x-3">
-                          <img
+                          {/* <img
                             src={item.image}
                             alt={item.name}
                             className="w-12 h-12 object-cover rounded no-print"
                             onError={(e) => {
                               e.currentTarget.src = '/placeholder.jpg'
                             }}
-                          />
+                          /> */}
                           <div>
                             <p className="font-medium">{item.name}</p>
                             <p className="text-sm text-gray-600">Qty: {item.quantity}</p>

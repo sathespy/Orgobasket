@@ -36,7 +36,7 @@ import {
   TableBody,
   TableCell,
 } from "@/components/ui/table";
-import { Plus, Edit, Trash2, Search, Upload, X, Eye, MoreVertical, PlusCircle } from "lucide-react";
+import { Plus, Edit, Trash2, Search, Upload, X, Eye, MoreVertical, PlusCircle, MoreHorizontal } from "lucide-react";
 
 import {
   DropdownMenu,
@@ -53,7 +53,10 @@ import {
   ProductDTO,
   updateProduct,
   createProduct,
-  createVariant
+  createVariant,
+  deleteVariant,
+  updateVariant,
+  getProductsByCategory
 } from "@/api/products";
 import Swal from "sweetalert2";
 
@@ -67,10 +70,10 @@ type FormDataType = {
 
 type VariantFormType = {
   variantName: string;
-  price: string;
-  mrp: string;
-  stockQty: string;
-  rating: string;
+  price: number;
+  mrp: number;
+  stockQty: number;
+  rating: number;
   images: string[];
 };
 
@@ -90,8 +93,11 @@ const ProductManagement: React.FC = () => {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<ProductDTO | null>(null);
+  const [editingVariant, setEditingVariant] = useState<VariantDTO | null>(null);
   const [isVariantDialogOpen, setIsVariantDialogOpen] = useState(false);
   const [variantProductId, setVariantProductId] = useState<number | null>(null);
+  const [page, setPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
 
   const [formData, setFormData] = useState<FormDataType>({
     name: "",
@@ -103,13 +109,14 @@ const ProductManagement: React.FC = () => {
 
   const [variantForm, setVariantForm] = useState<VariantFormType>({
     variantName: "",
-    price: "",
-    mrp: "",
-    stockQty: "",
-    rating: "",
+    price: 0,
+    mrp: 0,
+    stockQty: 0,
+    rating: 0,
     images: [],
   });
 
+  const [expandedProducts, setExpandedProducts] = useState<number[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isUploading, setIsUploading] = useState(false);
 
@@ -135,13 +142,14 @@ const ProductManagement: React.FC = () => {
   const resetVariantForm = () => {
     setVariantForm({
       variantName: "",
-      price: "",
-      mrp: "",
-      stockQty: "",
-      rating: "",
+      price: 0,
+      mrp: 0,
+      stockQty: 0,
+      rating: 0,
       images: [],
     });
     setVariantProductId(null);
+    setEditingVariant(null);
     setIsVariantDialogOpen(false);
   };
   //Fetch Category
@@ -168,41 +176,54 @@ const ProductManagement: React.FC = () => {
   //Fetch Product
   const loadProducts = async () => {
     try {
-      const { products } = await getAllProducts(0, 100); // get first 100 products
-      // console.log("Raw products fetched from API:", products);
-      setProducts(products); // directly use API response
+      const res = await getAllProducts(page, 10);
+      setProducts(res.products || []);
+      setTotalPages(res.totalPages || 1);
     } catch (error) {
       console.error("Failed to fetch products:", error);
-      alert("Failed to fetch products. Check console.");
     }
   };
 
+
   // Load categories
   useEffect(() => {
-    loadProducts();
     loadCategories();
   }, []);
 
-  // Update filteredProducts whenever products or filters change
+useEffect(() => {
+  setPage(0);
+}, [categoryFilter]);
+
+  // Filter data by category ID
+  useEffect(() => {
+    const load = async () => {
+      try {
+        if (categoryFilter !== "all") {
+          const res = await getProductsByCategory(Number(categoryFilter), page, 10);
+          setProducts(res.products);
+          setTotalPages(res.totalPages);
+        } else {
+          const res = await getAllProducts(page, 10);
+          setProducts(res.products);
+          setTotalPages(res.totalPages);
+        }
+      } catch (error) {
+        console.error("Failed to fetch products:", error);
+      }
+    };
+    load();
+  }, [categoryFilter, page]);
+
+  // Seach Product by name
   useEffect(() => {
     let updated = [...products];
-
-    // Filter by search term
-    if (searchTerm.trim() !== "") {
-      updated = updated.filter((p) =>
+    if (searchTerm.trim()) {
+      updated = updated.filter(p =>
         p.name.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
-
-    // Filter by category
-    if (categoryFilter !== "all") {
-      updated = updated.filter((p) => p.categoryId === Number(categoryFilter));
-
-    }
-
     setFilteredProducts(updated);
-  }, [products, searchTerm, categoryFilter, categories]);
-
+  }, [products, searchTerm]);
 
   // ----------------Product--------------------
   // Save/Edit products
@@ -347,59 +368,14 @@ const ProductManagement: React.FC = () => {
   // submit variant to backend
   const handleVariantSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // basic validation
-    if (!variantProductId) {
-      Swal.fire({
-        icon: "warning",
-        title: "Validation Error",
-        text: "Missing product id for variant.",
-        timer: 3000,
-        showConfirmButton: false,
-      });
+
+    if (!editingVariant && !variantProductId) {
+      Swal.fire("Validation Error", "Missing product id for variant.", "warning");
       return;
     }
 
     if (!variantForm.variantName.trim()) {
-      Swal.fire({
-        icon: "warning",
-        title: "Validation Error",
-        text: "Variant name is required.",
-        timer: 3000,
-        showConfirmButton: false,
-      });
-      return;
-    }
-
-    if (!variantForm.price || Number.isNaN(Number(variantForm.price))) {
-      Swal.fire({
-        icon: "warning",
-        title: "Validation Error",
-        text: "Valid price is required.",
-        timer: 3000,
-        showConfirmButton: false,
-      });
-      return;
-    }
-
-    if (!variantForm.mrp || Number.isNaN(Number(variantForm.mrp))) {
-      Swal.fire({
-        icon: "warning",
-        title: "Validation Error",
-        text: "Valid MRP is required.",
-        timer: 3000,
-        showConfirmButton: false,
-      });
-      return;
-    }
-
-    if (!variantForm.stockQty || Number.isNaN(Number(variantForm.stockQty))) {
-      Swal.fire({
-        icon: "warning",
-        title: "Validation Error",
-        text: "Valid stock qty is required.",
-        timer: 3000,
-        showConfirmButton: false,
-      });
+      Swal.fire("Validation Error", "Variant name is required.", "warning");
       return;
     }
 
@@ -413,30 +389,85 @@ const ProductManagement: React.FC = () => {
       productId: variantProductId,
     };
 
-    console.log("Varient form ", payload);
     try {
-      const created = await createVariant(variantProductId, payload);
-      if (created) {
+      let result = null;
+
+      if (editingVariant) {
+        // ✅ Update existing variant
+        result = await updateVariant(editingVariant, payload);
+      } else {
+        // ✅ Create new variant
+        result = await createVariant(variantProductId, payload);
+      }
+
+      if (result) {
         Swal.fire({
           icon: "success",
-          title: "Variant Created",
-          text: "Variant has been added successfully.",
+          title: editingVariant ? "Variant Updated" : "Variant Created",
+          text: editingVariant
+            ? "Variant has been updated successfully."
+            : "Variant has been added successfully.",
           timer: 2000,
           showConfirmButton: false,
         });
+
         await loadProducts();
         resetVariantForm();
       } else {
-        Swal.fire("Error", "Failed to create variant.", "error");
+        Swal.fire("Error", "Failed to save variant.", "error");
       }
-    } catch (err: any) {
-      console.error("Error creating variant:", err);
-      Swal.fire("Error", "Failed to create variant. Check console.", "error");
+    } catch (err) {
+      console.error("Error saving variant:", err);
+      Swal.fire("Error", "Failed to save variant. Check console.", "error");
     }
   };
 
+  //Edit 
+  const handleEditVarient = (varient: VariantDTO) => {
+    console.log("Edit varient ", varient);
+    setVariantForm({
+      variantName: varient.variantName || "",
+      price: varient.price || 0,
+      mrp: varient.mrp || 0,
+      stockQty: varient.stockQty || 0,
+      rating: varient.rating || 0,
+      images: varient.images,
+    });
 
+    setEditingVariant(varient.id ?? null);
+    setIsVariantDialogOpen(true);
+  };
 
+  //Delete varient 
+  const handleDeleteVarient = async (id: number) => {
+    const result = await Swal.fire({
+      title: "Are you sure?",
+      text: "This action cannot be undone!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, delete it!",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+    });
+
+    if (result.isConfirmed) {
+      try {
+        const success = await deleteVariant(id);
+        if (success) {
+          Swal.fire("Deleted!", "The variant has been deleted.", "success");
+          loadProducts();
+        } else {
+          Swal.fire("Error!", "Failed to delete variant.", "error");
+        }
+      } catch (error: any) {
+        console.error(`❌ Error deleting variant ${id}:`, error.response?.data || error.message);
+        Swal.fire("Error!", "Failed to delete variant. Check console for details.", "error");
+      }
+    }
+  };
+
+  //Upload File
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
@@ -447,15 +478,13 @@ const ProductManagement: React.FC = () => {
       const previewUrl = URL.createObjectURL(file);
       newPreviews.push(previewUrl);
     }
-
     // Add new previews to existing images
     setVariantForm(prev => ({
       ...prev,
       images: [...prev.images, ...newPreviews],
     }));
   };
-
-
+  //Remove img from cart
   const handleRemoveImage = (index: number) => {
     setVariantForm(prev => {
       const newImages = [...prev.images];
@@ -464,12 +493,6 @@ const ProductManagement: React.FC = () => {
       return { ...prev, images: newImages };
     });
   };
-
-
-  // const getCategoryName = (slug: string) => {
-  //   const found = categories.find((c: Category) => c.slug === slug);
-  //   return found ? found.name : slug;
-  // };
 
   const getViewUrl = (image?: string) => {
     if (!image) return "/placeholder.jpg"; // default
@@ -486,7 +509,6 @@ const ProductManagement: React.FC = () => {
   };
 
   // View Varient Table 
-  const [expandedProducts, setExpandedProducts] = useState<number[]>([]);
   const toggleVariants = (productId: number) => {
     setExpandedProducts((prev) =>
       prev.includes(productId)
@@ -654,79 +676,85 @@ const ProductManagement: React.FC = () => {
           </DialogContent>
         </Dialog>
 
-        {/*Add Varient Dorm */}
         {/* Variant Create Dialog */}
         <Dialog open={isVariantDialogOpen} onOpenChange={setIsVariantDialogOpen}>
           <DialogContent className="sm:max-w-[560px] max-h-[80vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Create Variant</DialogTitle>
+              <DialogTitle>
+                {editingVariant ? "Edit Variant" : "Create Variant"}
+              </DialogTitle>
               <DialogDescription>
-                Add variant for product ID: {variantProductId}
+                {editingVariant
+                  ? `Editing variant ID: ${editingVariant}`
+                  : `Add variant for product ID: ${variantProductId}`}
               </DialogDescription>
             </DialogHeader>
 
             <form onSubmit={handleVariantSubmit} className="space-y-6">
               {/* Variant Name */}
               <div className="space-y-2">
-                <Label htmlFor="variantName">
-                  Variant Name <span className="text-red-500">*</span>
-                </Label>
+                <Label htmlFor="variantName">Variant Name</Label>
                 <Input
                   id="variantName"
                   value={variantForm.variantName}
                   onChange={(e) =>
-                    setVariantForm((prev) => ({ ...prev, variantName: e.target.value }))
+                    setVariantForm((prev: any) => ({
+                      ...prev,
+                      variantName: e.target.value,
+                    }))
                   }
                   placeholder="e.g., 500g Pack"
                   required
-                  className="w-full"
                 />
               </div>
 
-              {/* Price & MRP & Stock & Rating */}
+              {/* Price, MRP, Stock, Rating */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="price">
-                    Price (₹) <span className="text-red-500">*</span>
-                  </Label>
+                  <Label htmlFor="price">Price (₹)</Label>
                   <Input
                     id="price"
                     type="number"
                     step="0.01"
                     value={variantForm.price}
                     onChange={(e) =>
-                      setVariantForm((prev) => ({ ...prev, price: e.target.value }))
+                      setVariantForm((prev: any) => ({
+                        ...prev,
+                        price: e.target.value,
+                      }))
                     }
                     required
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="mrp">
-                    MRP (₹) <span className="text-red-500">*</span>
-                  </Label>
+                  <Label htmlFor="mrp">MRP (₹)</Label>
                   <Input
                     id="mrp"
                     type="number"
                     step="0.01"
                     value={variantForm.mrp}
                     onChange={(e) =>
-                      setVariantForm((prev) => ({ ...prev, mrp: e.target.value }))
+                      setVariantForm((prev: any) => ({
+                        ...prev,
+                        mrp: e.target.value,
+                      }))
                     }
                     required
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="stockQty">
-                    Stock <span className="text-red-500">*</span>
-                  </Label>
+                  <Label htmlFor="stockQty">Stock</Label>
                   <Input
                     id="stockQty"
                     type="number"
                     value={variantForm.stockQty}
                     onChange={(e) =>
-                      setVariantForm((prev) => ({ ...prev, stockQty: e.target.value }))
+                      setVariantForm((prev: any) => ({
+                        ...prev,
+                        stockQty: e.target.value,
+                      }))
                     }
                     required
                   />
@@ -742,19 +770,23 @@ const ProductManagement: React.FC = () => {
                     max="5"
                     value={variantForm.rating}
                     onChange={(e) =>
-                      setVariantForm((prev) => ({ ...prev, rating: e.target.value }))
+                      setVariantForm((prev: any) => ({
+                        ...prev,
+                        rating: e.target.value,
+                      }))
                     }
                   />
                 </div>
               </div>
 
-              {/* Images */}
+              {/* Image Upload */}
               <div className="space-y-2">
                 <Label>Images</Label>
                 <div className="flex items-center space-x-2">
                   <Button
                     onClick={() => fileInputRef.current?.click()}
                     variant="outline"
+                    type="button"
                   >
                     <Upload className="mr-2" /> Select Images
                   </Button>
@@ -767,9 +799,9 @@ const ProductManagement: React.FC = () => {
                   />
                 </div>
 
-                {/* Preview all selected images */}
+                {/* Image Preview */}
                 <div className="flex flex-wrap gap-2 mt-2">
-                  {variantForm.images.map((img, idx) => (
+                  {variantForm.images.map((img: string, idx: number) => (
                     <div key={idx} className="relative">
                       <img
                         src={img}
@@ -780,6 +812,7 @@ const ProductManagement: React.FC = () => {
                         variant="destructive"
                         className="absolute top-0 right-0 p-1"
                         onClick={() => handleRemoveImage(idx)}
+                        type="button"
                       >
                         <X className="w-3 h-3" />
                       </Button>
@@ -788,15 +821,16 @@ const ProductManagement: React.FC = () => {
                 </div>
               </div>
 
-              {/* Form Footer */}
+              {/* Footer */}
               <DialogFooter className="flex justify-end space-x-2">
                 <Button type="button" variant="outline" onClick={resetVariantForm}>
                   Cancel
                 </Button>
-                <Button type="submit">Create Variant</Button>
+                <Button type="submit">
+                  {editingVariant ? "Update Variant" : "Create Variant"}
+                </Button>
               </DialogFooter>
             </form>
-
           </DialogContent>
         </Dialog>
       </div>
@@ -818,19 +852,23 @@ const ProductManagement: React.FC = () => {
               />
             </div>
 
-            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+            <Select
+              value={categoryFilter}
+              onValueChange={setCategoryFilter}
+            >
               <SelectTrigger className="w-48">
                 <SelectValue placeholder="Filter by category" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
-                {categories.map(cat => (
-                  <SelectItem key={cat.id} value={cat.slug}>
+                {categories.map((cat) => (
+                  <SelectItem key={cat.id} value={String(cat.id)}>
                     {cat.name}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
+
           </div>
         </CardContent>
       </Card>
@@ -943,14 +981,34 @@ const ProductManagement: React.FC = () => {
                                 </TableCell>
                                 <TableCell>{variant.rating}</TableCell>
                                 <TableCell>
-                                  <div className="flex space-x-2">
-                                    <Button variant="outline" size="sm">
-                                      <Edit className="h-4 w-4" />
-                                    </Button>
-                                    <Button variant="outline" size="sm">
-                                      <Trash2 className="h-4 w-4" />
-                                    </Button>
-                                  </div>
+                                  <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                        <MoreHorizontal className="h-4 w-4" />
+                                      </Button>
+                                    </DropdownMenuTrigger>
+
+                                    <DropdownMenuContent align="end" className="w-44">
+                                      <DropdownMenuLabel>Variant Actions</DropdownMenuLabel>
+                                      <DropdownMenuSeparator />
+
+                                      <DropdownMenuItem
+                                        onClick={() => handleEditVarient(variant)}
+                                        className="cursor-pointer hover:bg-green-50 flex items-center gap-2"
+                                      >
+                                        <Edit className="h-4 w-4 text-blue-500" />
+                                        Edit Variant
+                                      </DropdownMenuItem>
+
+                                      <DropdownMenuItem
+                                        onClick={() => handleDeleteVarient(variant.id)}
+                                        className="cursor-pointer hover:bg-green-50 flex items-center gap-2"
+                                      >
+                                        <Trash2 className="h-4 w-4 text-red-500" />
+                                        Delete Variant
+                                      </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                  </DropdownMenu>
                                 </TableCell>
                               </TableRow>
                             ))}
@@ -964,6 +1022,23 @@ const ProductManagement: React.FC = () => {
             </TableBody>
           </Table>
         </CardContent>
+        <div className="flex justify-between mt-4">
+          <Button
+            variant="outline"
+            disabled={page === 0}
+            onClick={() => setPage((prev) => Math.max(0, prev - 1))}
+          >
+            Previous
+          </Button>
+          <span>Page {page + 1} of {totalPages}</span>
+          <Button
+            variant="outline"
+            disabled={page + 1 >= totalPages}
+            onClick={() => setPage((prev) => prev + 1)}
+          >
+            Next
+          </Button>
+        </div>
       </Card>
     </div>
   )

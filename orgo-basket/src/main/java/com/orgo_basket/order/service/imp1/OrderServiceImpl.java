@@ -89,12 +89,29 @@ public class OrderServiceImpl implements OrderService {
 		return orderRepository.findById(id).orElse(null);
 	}
 
+//	@Override
+//	public OrderEntity updatePaymentStatus(Long id, String status) {
+//		OrderEntity order = orderRepository.findById(id).orElseThrow();
+//		order.setPaymentStatus(status);
+//		return orderRepository.save(order);
+//	}
+	
 	@Override
 	public OrderEntity updatePaymentStatus(Long id, String status) {
-		OrderEntity order = orderRepository.findById(id).orElseThrow();
-		order.setPaymentStatus(status);
-		return orderRepository.save(order);
+	    OrderEntity order = orderRepository.findById(id)
+	        .orElseThrow(() -> new RuntimeException("Order not found with ID: " + id));
+
+	    // ✅ Update orderStatus instead of paymentStatus
+	    order.setOrderStatus(Enum.valueOf(com.orgo_basket.order.entity.OrderStatus.class, status.toUpperCase()));
+
+	    // (optional) if you want to sync paymentStatus too
+	    if (status.equalsIgnoreCase("PAID") || status.equalsIgnoreCase("FAILED") || status.equalsIgnoreCase("PENDING")) {
+	        order.setPaymentStatus(status);
+	    }
+
+	    return orderRepository.save(order);
 	}
+
 
 	private String generateUniqueOrderId() {
 	    String prefix = "OB-";

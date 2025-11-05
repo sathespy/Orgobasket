@@ -200,6 +200,10 @@ public class UserService {
             return new ApiResponse(false, "Account not verified (OTP)", null);
         }
 
+        if (!u.isActive()) {
+            return new ApiResponse(false, "Your Account is blocked⚠️⚠️⚠️", null);
+        }
+
         // ✅ Use fully qualified Spring Security User class
         org.springframework.security.core.userdetails.User userDetails =
                 new org.springframework.security.core.userdetails.User(
@@ -259,5 +263,19 @@ public class UserService {
         return userRepository.findAll();
     }
 
+    public String blockUser(Long id) {
+        Optional<User> blockU = userRepository.findById(id);
+        User u = blockU.get();
+        u.setActive(false);
+        userRepository.save(u);
+        return u.getName()+" Blocked Succesflly";
+    }
 
+    public String unblockUser(Long id) {
+       Optional<User> unblockU = userRepository.findById(id);
+       User u = unblockU.get();
+       u.setActive(true);
+       userRepository.save(u);
+       return u.getName() + " Unblocked Successfully";
+    }
 }
