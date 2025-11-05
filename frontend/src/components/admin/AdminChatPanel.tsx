@@ -50,41 +50,55 @@ const AdminChatPanel: React.FC = () => {
   };
 
   const sendReply = async () => {
-  if (!reply.trim() || !selectedChat) return;
+    if (!reply.trim() || !selectedChat) return;
 
-  const newMessage: Chat = {
-    id: Date.now(),
-    userId: selectedChat.userId,
-    orderId: selectedChat.orderId,
-    sender: "admin",
-    message: reply,
-    timestamp: new Date().toISOString(),
+    const newMessage: Chat = {
+      id: Date.now(),
+      userId: selectedChat.userId,
+      orderId: selectedChat.orderId,
+      sender: "admin",
+      message: reply,
+      timestamp: new Date().toISOString(),
+    };
+
+    try {
+      await axiosInstance.post("/api/chat/send", {
+        userId: newMessage.userId,
+        orderId: newMessage.orderId,
+        sender: newMessage.sender,
+        message: newMessage.message,
+      });
+
+      setMessages((prev) => [...prev, newMessage]);
+      setReply("");
+      scrollToBottom();
+    } catch (err) {
+      console.error("Error sending reply:", err);
+    }
   };
 
-  try {
-    // Send flat object to backend
-    await axiosInstance.post("/api/chat/send", {
-      userId: newMessage.userId,
-      orderId: newMessage.orderId,
-      sender: newMessage.sender,
-      message: newMessage.message,
-    });
-
-    // Update UI immediately
-    setMessages((prev) => [...prev, newMessage]);
-    setReply("");
-    scrollToBottom(); // if you have this function
-  } catch (err) {
-    console.error("Error sending reply:", err);
-  }
-};
-
-
+  // Poll active chats every 2 seconds
   useEffect(() => {
-    loadChats();
+    loadChats(); // initial fetch
+    const chatInterval = setInterval(loadChats, 2000);
+    return () => clearInterval(chatInterval);
   }, []);
 
-  // Get unique chat sessions for the left panel
+  // Poll messages for selected chat every 2 seconds
+  useEffect(() => {
+    if (!selectedChat) return;
+
+    const fetchMessages = () => {
+      loadMessages(selectedChat.userId, selectedChat.orderId);
+    };
+
+    fetchMessages(); // initial fetch
+    const messageInterval = setInterval(fetchMessages, 2000);
+
+    return () => clearInterval(messageInterval);
+  }, [selectedChat]);
+
+  // Get unique chat sessions
   const uniqueChats = Array.from(
     new Map(chats.map((chat) => [`${chat.userId}-${chat.orderId}`, chat])).values()
   );
