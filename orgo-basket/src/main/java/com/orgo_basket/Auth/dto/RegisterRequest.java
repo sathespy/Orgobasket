@@ -15,6 +15,8 @@ public class RegisterRequest {
     private String phone;
     private String password;
     private String confirmPassword;
+    private String altPhone;
+
 
     public String getDob() {
         return dob;

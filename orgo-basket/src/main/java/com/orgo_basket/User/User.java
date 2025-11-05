@@ -39,5 +39,8 @@ public class User {
     @Column(nullable = false)
     private boolean isActive = true; // or false depending on your logic
 
+
     
+    @Column(name = "alt_phone")
+    private String altPhone;
 }
