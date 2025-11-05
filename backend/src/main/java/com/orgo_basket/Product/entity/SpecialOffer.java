@@ -22,7 +22,7 @@ public class SpecialOffer {
     @JoinColumn(
         name = "product_id",
         referencedColumnName = "id",
-        foreignKey = @ForeignKey(name = "fk_special_offer_product", foreignKeyDefinition = "FOREIGN KEY (product_id) REFERENCES products1(id)")
+        foreignKey = @ForeignKey(name = "fk_special_offer_product", foreignKeyDefinition = "FOREIGN KEY (product_id) REFERENCES products(id)")
     )
     private Product product;
 
