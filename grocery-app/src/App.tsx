@@ -29,6 +29,7 @@ function HomePage() {
       </div>
       <Footer />
       <ChatBot />
+        <FloatingCartButton />
     </>
   );
 }
@@ -61,9 +62,6 @@ export default function App() {
             }
           />
         </Routes>
-
-        {/* ✅ Floating cart is now inside both providers */}
-        <FloatingCartButton />
       </CartProvider>
     </AuthProvider>
   );
