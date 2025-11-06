@@ -1,16 +1,25 @@
-import React, { useState, KeyboardEvent, ChangeEvent } from "react";
+import React, { useState, KeyboardEvent, ChangeEvent, useEffect } from "react";
 
 interface Message {
   sender: "user" | "support";
   text: string;
 }
 
+// ✅ Allow global chat toggle using a custom event
 const ChatSupport: React.FC = () => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState<string>("");
 
-  const toggleChat = () => setIsOpen(!isOpen);
+  const toggleChat = () => setIsOpen((prev) => !prev);
+  const openChat = () => setIsOpen(true);
+
+  useEffect(() => {
+    // ✅ Listen for global "open-chat" event
+    const handleOpenChat = () => openChat();
+    window.addEventListener("open-chat", handleOpenChat);
+    return () => window.removeEventListener("open-chat", handleOpenChat);
+  }, []);
 
   const sendMessage = (): void => {
     if (!input.trim()) return;
@@ -18,7 +27,7 @@ const ChatSupport: React.FC = () => {
     const newMsg: Message = { sender: "user", text: input };
     setMessages((prev) => [...prev, newMsg]);
 
-    // Simple auto-reply logic (you can replace this with backend API)
+    // Simple auto-reply logic
     let reply = "Thank you for your message! We'll check your order.";
     const lower = input.toLowerCase();
 
@@ -49,14 +58,14 @@ const ChatSupport: React.FC = () => {
       {/* Floating chat button */}
       <button
         onClick={toggleChat}
-        className="fixed bottom-6 right-6 bg-green-600 text-white px-4 py-3 rounded-full shadow-lg"
+        className="fixed bottom-6 right-6 bg-green-600 text-white px-4 py-3 rounded-full shadow-lg z-50"
       >
         💬 Support
       </button>
 
       {/* Chat box */}
       {isOpen && (
-        <div className="fixed bottom-20 right-6 w-80 bg-white shadow-lg rounded-xl border border-green-400 p-3">
+        <div className="fixed bottom-20 right-6 w-80 bg-white shadow-lg rounded-xl border border-green-400 p-3 z-50">
           <div className="font-bold text-green-700 mb-2">Order Support</div>
           <div className="h-56 overflow-y-auto border p-2 rounded-md mb-2">
             {messages.map((msg, i) => (
