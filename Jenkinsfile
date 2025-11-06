@@ -46,7 +46,7 @@ pipeline {
                         ssh -o StrictHostKeyChecking=no ${REMOTE_USER}@${REMOTE_SERVER} "pm2 delete orgobasket.com-backend || true && lsof -t -i:8156 | xargs -r kill -9"
                         #ssh -o StrictHostKeyChecking=no ${REMOTE_USER}@${REMOTE_SERVER} "lsof -t -i:8156 | xargs -r kill -9"
                         #ssh -o StrictHostKeyChecking=no ${REMOTE_USER}@${REMOTE_SERVER} "nohup java -jar -Dserver.port=8156 ${REMOTE_BACKEND_DIR}backend-0.0.1-SNAPSHOT.jar > ${REMOTE_BACKEND_DIR}orgobasket.com.log 2>&1 &"
-                        ssh -o StrictHostKeyChecking=no ${REMOTE_USER}@${REMOTE_SERVER} "pm2 start \\"java -Dserver.port=8156 -jar /home/orgobasket.com/backend/orgobasket.com-backend-0.0.1-SNAPSHOT.jar\\" --name orgobasket.com-backend"
+                        ssh -o StrictHostKeyChecking=no ${REMOTE_USER}@${REMOTE_SERVER} "pm2 start \\"java -Dserver.port=8156 -jar /home/orgobasket.com/backend/orgo-basket-0.0.1-SNAPSHOT.jar\\" --name orgobasket.com-backend"
                         # Run remote backend commands via SSH
                         
                     '''
