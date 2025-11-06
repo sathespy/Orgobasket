@@ -41,7 +41,9 @@ public class FileStorageService {
             log.info("File stored successfully: {}", fileName);
 
             // Return path with /uploads/ prefix for frontend
-            return  "/uploads/" + fileName;
+
+            return fileName;
+
         } catch (IOException ex) {
             log.error("Could not store file. Please try again!", ex);
             throw new RuntimeException("Could not store file. Please try again!", ex);
