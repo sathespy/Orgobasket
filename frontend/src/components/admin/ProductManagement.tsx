@@ -173,18 +173,7 @@ const ProductManagement: React.FC = () => {
       alert("Failed to fetch categories.");
     }
   };
-  //Fetch Product
-  const loadProducts = async () => {
-    try {
-      const res = await getAllProducts(page, 10);
-      setProducts(res.products || []);
-      setTotalPages(res.totalPages || 1);
-    } catch (error) {
-      console.error("Failed to fetch products:", error);
-    }
-  };
-
-
+ 
   // Load categories
   useEffect(() => {
     loadCategories();
@@ -380,6 +369,8 @@ const ProductManagement: React.FC = () => {
       return;
     }
 
+    console.log("VVVVVVVVVVVVVV ",variantForm)
+    console.log("VVVVVVVVVVVVVV ",variantProductId)
     const payload: VariantDTO = {
       variantName: variantForm.variantName.trim(),
       price: Number(variantForm.price),
@@ -434,7 +425,6 @@ const ProductManagement: React.FC = () => {
       rating: varient.rating || 0,
       images: varient.images,
     });
-
     setEditingVariant(varient.id ?? null);
     setIsVariantDialogOpen(true);
   };

@@ -42,7 +42,7 @@ export default function ProductSection({
       setLoading(true);
       try {
         const data = await getProductsByCategory(categoryId);
-        console.log("Products for category", title, "=>", data);
+        // console.log("Products for category", title, "=>", data);
 
         const productArray = Array.isArray(data.products) ? data.products : [];
         const formattedProducts = productArray.map((p) => ({

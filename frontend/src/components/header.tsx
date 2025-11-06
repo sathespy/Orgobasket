@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLoadScript } from "@react-google-maps/api";
 import logo from "../assets/images/logo.png";
+import { getUserCart } from "@/api/addToCartAPI";
 
 // 🏠 Base store location (Panvel)
 const BASE_LOCATION = { lat: 18.968322, lng: 73.131884 };
@@ -16,8 +17,8 @@ function haversineDistance(lat1, lng1, lat2, lng2) {
   const a =
     Math.sin(dLat / 2) ** 2 +
     Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLng / 2) ** 2;
+    Math.cos((lat2 * Math.PI) / 180) *
+    Math.sin(dLng / 2) ** 2;
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return R * c;
 }
@@ -36,6 +37,7 @@ export default function Header() {
     }
   });
 
+  const [cartCount, setCartCount] = useState(0);
   const [showModal, setShowModal] = useState(false);
   const [showMapModal, setShowMapModal] = useState(false);
   const [geoLoading, setGeoLoading] = useState(false);
@@ -52,6 +54,18 @@ export default function Header() {
     libraries: ["places", "marker"],
   });
 
+  //Cart 
+  useEffect(() => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const userId = user?.id.userId;
+    if (!userId) return;
+    const fetchCartCount = async () => {
+      const res = await getUserCart(userId);
+      setCartCount(res.length);
+    };
+
+    fetchCartCount();
+  }, []);
   // 🧠 Close modal on Escape
   useEffect(() => {
     const handleKey = (e) =>
@@ -277,32 +291,32 @@ export default function Header() {
 
           {/* Actions */}
           {/* Actions */}
-<div className="flex items-center gap-6">
-  {/* 👤 Account/Login Button */}
-  <button
-    onClick={() => (user ? navigate("/account") : navigate("/login"))}
-    className="flex items-center gap-2 hover:text-accent transition"
-  >
-    <User size={24} />
-    <span className="hidden sm:inline text-sm font-medium">
-      {user ? user.id.name || "Account" : "Login"}
-    </span>
-  </button>
+          <div className="flex items-center gap-6">
+            {/* 👤 Account/Login Button */}
+            <button
+              onClick={() => (user ? navigate("/account") : navigate("/login"))}
+              className="flex items-center gap-2 hover:text-accent transition"
+            >
+              <User size={24} />
+              <span className="hidden sm:inline text-sm font-medium">
+                {user ? user.id.name || "Account" : "Login"}
+              </span>
+            </button>
 
-  {/* 🛒 Cart Button */}
-  <button
-    onClick={() => (user ? navigate("/cart") : navigate("/login"))}
-    className="relative flex items-center gap-2 hover:text-accent transition"
-  >
-    <ShoppingCart size={24} />
-    <span className="hidden sm:inline text-sm font-medium">Cart</span>
-    {cart.length > 0 && (
-      <span className="absolute -top-2 -right-2 bg-accent text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
-        {cart.length}
-      </span>
-    )}
-  </button>
-</div>
+            {/* 🛒 Cart Button */}
+            <button
+              onClick={() => (user ? navigate("/cart") : navigate("/login"))}
+              className="relative flex items-center gap-2 hover:text-accent transition"
+            >
+              <ShoppingCart size={24} />
+              <span className="hidden sm:inline text-sm font-medium">Cart</span>
+              {cartCount > 0 && (
+                <span className="absolute -top-2 -right-2 bg-accent text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                  {cartCount}
+                </span>
+              )}
+            </button>
+          </div>
 
         </div>
       </div>
