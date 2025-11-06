@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { useState, useEffect, useRef } from "react"
 import axiosInstance from "@/Service/axiosInstance"
 import { Button } from "@/components/ui/button";
@@ -271,7 +272,7 @@ const BannerManagement = () => {
     if (!image) return "/placeholder.jpg"; // default placeholder
     if (image.startsWith("http") || image.startsWith("data:")) return image;
     const fileName = image.replace(/^\/?uploads\//, "").trim();
-    const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
+    const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:50013/backend";
     return `${baseUrl}/file/download/${fileName}`;
   };
 

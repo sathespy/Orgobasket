@@ -1,15 +1,34 @@
-import { ShoppingCart, Search, MapPin, User, Clock, X } from "lucide-react";
-import { useState, useEffect, useRef, useCallback } from "react";
+import {
+  ShoppingCart,
+  Search,
+  MapPin,
+  User,
+  Clock,
+  X,
+} from "lucide-react";
+import {
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  // MutableRefObject,
+} from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLoadScript } from "@react-google-maps/api";
 import logo from "../assets/images/logo.png";
+import { getUserCart } from "@/api/addToCartAPI";
 
 // 🏠 Base store location (Panvel)
 const BASE_LOCATION = { lat: 18.968322, lng: 73.131884 };
 
 // 📏 Utility: Haversine distance (in km)
-function haversineDistance(lat1, lng1, lat2, lng2) {
+function haversineDistance(
+  lat1: number,
+  lng1: number,
+  lat2: number,
+  lng2: number
+): number {
   const R = 6371;
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
   const dLng = ((lng2 - lng1) * Math.PI) / 180;
@@ -22,12 +41,20 @@ function haversineDistance(lat1, lng1, lat2, lng2) {
   return R * c;
 }
 
+interface LocationType {
+  label: string;
+  coords: {
+    lat: number;
+    lng: number;
+  };
+}
+
 export default function Header() {
   const navigate = useNavigate();
-  const { user, cart } = useAuth();
+  const { user } = useAuth() as any;
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [location, setLocation] = useState(() => {
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [location, setLocation] = useState<LocationType | null>(() => {
     try {
       const saved = localStorage.getItem("deliveryLocation");
       return saved ? JSON.parse(saved) : null;
@@ -36,15 +63,17 @@ export default function Header() {
     }
   });
 
-  const [showModal, setShowModal] = useState(false);
-  const [showMapModal, setShowMapModal] = useState(false);
-  const [geoLoading, setGeoLoading] = useState(false);
-  const [showSweetMessage, setShowSweetMessage] = useState(false);
-  const [markerPosition, setMarkerPosition] = useState(BASE_LOCATION);
-  const mapContainerRef = useRef(null);
-  const modalRef = useRef(null);
-  const mapRef = useRef(null);
-  const markerRef = useRef(null);
+  const [cartCount, setCartCount] = useState<number>(0);
+  const [showModal, setShowModal] = useState<boolean>(false);
+  const [showMapModal, setShowMapModal] = useState<boolean>(false);
+  const [geoLoading, setGeoLoading] = useState<boolean>(false);
+  const [showSweetMessage, setShowSweetMessage] = useState<boolean>(false);
+  const [markerPosition, setMarkerPosition] = useState<{ lat: number; lng: number }>(BASE_LOCATION);
+
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<google.maps.Map | null>(null);
+  const markerRef = useRef<google.maps.marker.AdvancedMarkerElement | null>(null);
 
   // 🧠 Load Google Maps
   const { isLoaded } = useLoadScript({
@@ -52,18 +81,39 @@ export default function Header() {
     libraries: ["places", "marker"],
   });
 
+  // 🛒 Fetch Cart Count
+  useEffect(() => {
+    const userData = JSON.parse(localStorage.getItem("user") || "null");
+    const userId = userData?.id?.userId;
+    if (!userId) return;
+
+    const fetchCartCount = async () => {
+      try {
+        const res = await getUserCart(userId);
+        setCartCount(res.length || 0);
+      } catch (error) {
+        console.error("Error fetching cart count:", error);
+      }
+    };
+    fetchCartCount();
+  }, []);
+
   // 🧠 Close modal on Escape
   useEffect(() => {
-    const handleKey = (e) =>
-      e.key === "Escape" && (setShowModal(false), setShowMapModal(false));
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShowModal(false);
+        setShowMapModal(false);
+      }
+    };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
   }, []);
 
   // 🖱️ Close modal when clicking outside
   useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (modalRef.current && !modalRef.current.contains(e.target)) {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (modalRef.current && !modalRef.current.contains(e.target as Node)) {
         setShowModal(false);
       }
     };
@@ -72,7 +122,7 @@ export default function Header() {
   }, [showModal]);
 
   // 📦 Save location
-  const saveLocation = (loc) => {
+  const saveLocation = (loc: LocationType) => {
     setLocation(loc);
     localStorage.setItem("deliveryLocation", JSON.stringify(loc));
     setShowModal(false);
@@ -159,16 +209,20 @@ export default function Header() {
     markerRef.current = advancedMarker;
 
     // Drag event
-    advancedMarker.addListener("dragend", (e) => {
+    advancedMarker.addListener("dragend", (e: any) => {
       const pos = e.latLng;
-      setMarkerPosition({ lat: pos.lat(), lng: pos.lng() });
+      if (pos) {
+        setMarkerPosition({ lat: pos.lat(), lng: pos.lng() });
+      }
     });
 
     // Click event for pin placement
-    map.addListener("click", (e) => {
-      const pos = e.latLng;
-      setMarkerPosition({ lat: pos.lat(), lng: pos.lng() });
-      advancedMarker.position = pos;
+    map.addListener("click", (e: google.maps.MapMouseEvent) => {
+      if (e.latLng) {
+        const pos = e.latLng;
+        setMarkerPosition({ lat: pos.lat(), lng: pos.lng() });
+        advancedMarker.position = pos;
+      }
     });
   }, [isLoaded, markerPosition]);
 
@@ -214,10 +268,9 @@ export default function Header() {
 
   return (
     <header className="fixed sticky top-0 z-50 bg-white shadow-md">
-      {/* 🌿 Top Bar */}
+      {/* Top Bar */}
       <div className="bg-primary text-primary-foreground py-2 px-4">
         <div className="container mx-auto flex justify-between items-center text-sm">
-          {/* 📍 Location Selector */}
           <div
             onClick={() => setShowModal(true)}
             className="flex items-center gap-2 cursor-pointer"
@@ -231,7 +284,6 @@ export default function Header() {
             </span>
           </div>
 
-          {/* ETA */}
           <div className="flex items-center gap-1">
             <Clock size={16} />
             <span>Delivery in 10 min</span>
@@ -239,7 +291,7 @@ export default function Header() {
         </div>
       </div>
 
-      {/* 🏪 Main Header */}
+      {/* Main Header */}
       <div className="container mx-auto px-5 py-1.5">
         <div className="flex items-center justify-between gap-4">
           {/* Logo */}
@@ -247,11 +299,7 @@ export default function Header() {
             onClick={() => navigate("/")}
             className="cursor-pointer flex items-center space-x-4"
           >
-            <img
-              src={logo}
-              alt="OrgoBasket Logo"
-              className="h-15 w-20 object-contain"
-            />
+            <img src={logo} alt="OrgoBasket Logo" className="h-15 w-20 object-contain" />
             <h1 className="text-2xl font-bold text-primary leading-tight">
               <span className="text-accent block">Orgo</span>
               Basket
@@ -268,42 +316,35 @@ export default function Header() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full px-4 py-2 pl-10 border border-border rounded-full focus:outline-none focus:ring-2 focus:ring-accent"
               />
-              <Search
-                className="absolute left-3 top-2.5 text-muted-foreground"
-                size={20}
-              />
+              <Search className="absolute left-3 top-2.5 text-muted-foreground" size={20} />
             </div>
           </div>
 
           {/* Actions */}
-          {/* Actions */}
-<div className="flex items-center gap-6">
-  {/* 👤 Account/Login Button */}
-  <button
-    onClick={() => (user ? navigate("/account") : navigate("/login"))}
-    className="flex items-center gap-2 hover:text-accent transition"
-  >
-    <User size={24} />
-    <span className="hidden sm:inline text-sm font-medium">
-      {user ? user.id.name || "Account" : "Login"}
-    </span>
-  </button>
+          <div className="flex items-center gap-6">
+            <button
+              onClick={handleAccountClick}
+              className="flex items-center gap-2 hover:text-accent transition"
+            >
+              <User size={24} />
+              <span className="hidden sm:inline text-sm font-medium">
+                {user ? user?.id?.name || "Account" : "Login"}
+              </span>
+            </button>
 
-  {/* 🛒 Cart Button */}
-  <button
-    onClick={() => (user ? navigate("/cart") : navigate("/login"))}
-    className="relative flex items-center gap-2 hover:text-accent transition"
-  >
-    <ShoppingCart size={24} />
-    <span className="hidden sm:inline text-sm font-medium">Cart</span>
-    {cart.length > 0 && (
-      <span className="absolute -top-2 -right-2 bg-accent text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
-        {cart.length}
-      </span>
-    )}
-  </button>
-</div>
-
+            <button
+              onClick={handleCartClick}
+              className="relative flex items-center gap-2 hover:text-accent transition"
+            >
+              <ShoppingCart size={24} />
+              <span className="hidden sm:inline text-sm font-medium">Cart</span>
+              {cartCount > 0 && (
+                <span className="absolute -top-2 -right-2 bg-accent text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                  {cartCount}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
       </div>
 

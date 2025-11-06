@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React, { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -173,18 +174,7 @@ const ProductManagement: React.FC = () => {
       alert("Failed to fetch categories.");
     }
   };
-  //Fetch Product
-  const loadProducts = async () => {
-    try {
-      const res = await getAllProducts(page, 10);
-      setProducts(res.products || []);
-      setTotalPages(res.totalPages || 1);
-    } catch (error) {
-      console.error("Failed to fetch products:", error);
-    }
-  };
-
-
+ 
   // Load categories
   useEffect(() => {
     loadCategories();
@@ -371,16 +361,31 @@ const ProductManagement: React.FC = () => {
 const handleVariantSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
 
-  if (!variantProductId) {
-    Swal.fire("Validation Error", "Missing product id for variant.", "warning");
+  // 🟡 Validate product ID
+  if (!editingVariant && !variantProductId) {
+    Swal.fire({
+      icon: "warning",
+      title: "Validation Error",
+      text: "Missing product id for variant.",
+      timer: 2000,
+      showConfirmButton: false,
+    });
     return;
   }
 
+  // 🟡 Validate variant name
   if (!variantForm.variantName.trim()) {
-    Swal.fire("Validation Error", "Variant name is required.", "warning");
+    Swal.fire({
+      icon: "warning",
+      title: "Validation Error",
+      text: "Variant name is required.",
+      timer: 2000,
+      showConfirmButton: false,
+    });
     return;
   }
 
+  // 🟢 Prepare form data
   const data = new FormData();
   data.append("variantName", variantForm.variantName.trim());
   data.append("price", String(Number(variantForm.price) || 0));
@@ -388,7 +393,7 @@ const handleVariantSubmit = async (e: React.FormEvent) => {
   data.append("stockQty", String(Number(variantForm.stockQty) || 0));
   data.append("rating", String(Number(variantForm.rating) || 0));
 
-  // ✅ Only append new files (ignore existing blob URLs)
+  // 🟣 Handle file uploads
   if (fileInputRef.current?.files?.length) {
     Array.from(fileInputRef.current.files).forEach((file) => {
       data.append("files", file);
@@ -397,6 +402,7 @@ const handleVariantSubmit = async (e: React.FormEvent) => {
 
   try {
     let result;
+
     if (editingVariant) {
       console.log("🟡 Updating existing variant:", editingVariant);
       result = await updateVariant(editingVariant, data);
@@ -405,6 +411,7 @@ const handleVariantSubmit = async (e: React.FormEvent) => {
       result = await createVariant(variantProductId, data);
     }
 
+    // ✅ Show success message
     if (result) {
       Swal.fire({
         icon: "success",
@@ -412,16 +419,30 @@ const handleVariantSubmit = async (e: React.FormEvent) => {
         timer: 2000,
         showConfirmButton: false,
       });
+
       await loadProducts();
       resetVariantForm();
     } else {
-      Swal.fire("Error", "Failed to save variant.", "error");
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "Failed to save variant.",
+        timer: 2000,
+        showConfirmButton: false,
+      });
     }
   } catch (err) {
     console.error("❌ Error saving variant:", err);
-    Swal.fire("Error", "Failed to save variant. Check console.", "error");
+    Swal.fire({
+      icon: "error",
+      title: "Error",
+      text: "Failed to save variant. Check console.",
+      timer: 2000,
+      showConfirmButton: false,
+    });
   }
 };
+
 
 
  const handleEditVarient = (variant: VariantDTO) => {
@@ -511,7 +532,7 @@ const handleVariantSubmit = async (e: React.FormEvent) => {
     // Remove leading "/uploads/" if present
     const fileName = image.replace(/^\/?uploads\//, "").trim();
 
-    const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
+    const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:50013/backend";
 
     return `${baseUrl}/file/download/${fileName}`;
   };

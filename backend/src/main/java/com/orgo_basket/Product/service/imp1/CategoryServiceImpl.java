@@ -59,6 +59,7 @@ public class CategoryServiceImpl implements CategoryService {
         }
         return categoryRepository.save(existing);
     }
+    
     @Override
     public List<Category> getAllCategories() {
         return categoryRepository.findAll();
