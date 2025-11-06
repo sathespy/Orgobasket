@@ -173,18 +173,7 @@ const ProductManagement: React.FC = () => {
       alert("Failed to fetch categories.");
     }
   };
-  //Fetch Product
-  const loadProducts = async () => {
-    try {
-      const res = await getAllProducts(page, 10);
-      setProducts(res.products || []);
-      setTotalPages(res.totalPages || 1);
-    } catch (error) {
-      console.error("Failed to fetch products:", error);
-    }
-  };
-
-
+ 
   // Load categories
   useEffect(() => {
     loadCategories();
