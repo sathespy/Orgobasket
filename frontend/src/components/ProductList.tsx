@@ -36,15 +36,24 @@ const ProductList: React.FC = () => {
   const navigate = useNavigate();
   const [categoryName, setCategoryName] = useState<string>("");
 
-  // ✅ Build correct image URLhandleAddToCart
   const getViewUrl = (image?: string) => {
-    if (!image) return "/placeholder.jpg";
-    if (image.startsWith("http") || image.startsWith("data:")) return image;
-    const baseUrl =
-      import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
-    const fileName = image.replace(/^\/?uploads\//, "").trim();
-    return `${baseUrl}/file/download/${fileName}`;
-  };
+  if (!image) return "/placeholder.jpg"; // ✅ fallback
+
+  // ✅ If image already has full URL (starts with http)
+  if (image.startsWith("http")) return image;
+
+  // ✅ Clean filename (in case backend stores only the UUID or uploads path)
+  const cleanName = image
+    .replace(/^\/?uploads\//, "") // remove "uploads/"
+    .replace(/^file\/download\//, "") // remove "file/download/"
+    .trim();
+
+  // ✅ Always prepend backend base URL
+  const baseUrl =
+    import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
+
+  return `${baseUrl}/file/download/${cleanName}`;
+};
 
   // ✅ Map backend ProductDTO → frontend Product
   const mapProduct = (p: ProductDTO): Product => {

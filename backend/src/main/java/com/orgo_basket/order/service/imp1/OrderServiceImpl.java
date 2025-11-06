@@ -95,7 +95,6 @@ public class OrderServiceImpl implements OrderService {
 //		order.setPaymentStatus(status);
 //		return orderRepository.save(order);
 //	}
-	
 	@Override
 	public OrderEntity updatePaymentStatus(Long id, String status) {
 	    OrderEntity order = orderRepository.findById(id)
@@ -114,19 +113,19 @@ public class OrderServiceImpl implements OrderService {
 
 
 	private String generateUniqueOrderId() {
-	    String prefix = "OB-";
-	    String randomPart = generateRandomAlphaNumeric(5); // total length = 3 (OB-) + 5 = 8
-	    return prefix + randomPart;
+	    String prefix = "OB";
+	    String randomPart = generateRandomNumeric(6); 
+	    return prefix + randomPart; 
 	}
 
-	private String generateRandomAlphaNumeric(int length) {
-	    String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+	private String generateRandomNumeric(int length) {
 	    Random random = new Random();
 	    StringBuilder sb = new StringBuilder();
 	    for (int i = 0; i < length; i++) {
-	        sb.append(chars.charAt(random.nextInt(chars.length())));
+	        sb.append(random.nextInt(10)); 
 	    }
 	    return sb.toString();
 	}
+
 
 }

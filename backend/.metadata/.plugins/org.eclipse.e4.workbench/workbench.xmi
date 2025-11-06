@@ -2,7 +2,7 @@
 <application:Application xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:advanced="http://www.eclipse.org/ui/2010/UIModel/application/ui/advanced" xmlns:application="http://www.eclipse.org/ui/2010/UIModel/application" xmlns:basic="http://www.eclipse.org/ui/2010/UIModel/application/ui/basic" xmlns:menu="http://www.eclipse.org/ui/2010/UIModel/application/ui/menu" xmi:id="_-7O_QLFwEfCLFM5AaanStQ" elementId="org.eclipse.e4.legacy.ide.application" contributorURI="platform:/plugin/org.eclipse.platform" selectedElement="_-7O_QbFwEfCLFM5AaanStQ" bindingContexts="_-7O_SrFwEfCLFM5AaanStQ">
   <persistedState key="memento" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?>&#xD;&#xA;&lt;workbench>&#xD;&#xA;&lt;mruList/>&#xD;&#xA;&lt;/workbench>"/>
   <tags>activeSchemeId:org.eclipse.ui.defaultAcceleratorConfiguration</tags>
-  <children xsi:type="basic:TrimmedWindow" xmi:id="_-7O_QbFwEfCLFM5AaanStQ" elementId="IDEWindow" contributorURI="platform:/plugin/org.eclipse.platform" selectedElement="_AGkxAbFxEfCLFM5AaanStQ" label="%trimmedwindow.label.eclipseSDK" x="0" y="0" width="1024" height="768">
+  <children xsi:type="basic:TrimmedWindow" xmi:id="_-7O_QbFwEfCLFM5AaanStQ" elementId="IDEWindow" contributorURI="platform:/plugin/org.eclipse.platform" selectedElement="_AGkxAbFxEfCLFM5AaanStQ" label="%trimmedwindow.label.eclipseSDK" x="0" y="0" width="1024" height="737">
     <persistedState key="coolBarVisible" value="true"/>
     <persistedState key="perspectiveBarVisible" value="true"/>
     <persistedState key="isRestored" value="true"/>
@@ -13,7 +13,7 @@
     <tags>shellMaximized</tags>
     <children xsi:type="basic:PartSashContainer" xmi:id="_AGkxAbFxEfCLFM5AaanStQ" selectedElement="_AGlYELFxEfCLFM5AaanStQ" horizontal="true">
       <children xsi:type="advanced:PerspectiveStack" xmi:id="_AGlYELFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.ide.perspectivestack" containerData="7500" selectedElement="_AaX2wLFxEfCLFM5AaanStQ">
-        <children xsi:type="advanced:Perspective" xmi:id="_AaX2wLFxEfCLFM5AaanStQ" elementId="org.eclipse.jst.j2ee.J2EEPerspective" selectedElement="_AaX2wbFxEfCLFM5AaanStQ" label="Java EE" iconURI="platform:/plugin/org.eclipse.jst.j2ee.ui/icons/full/cview16/j2ee_perspective.gif">
+        <children xsi:type="advanced:Perspective" xmi:id="_AaX2wLFxEfCLFM5AaanStQ" elementId="org.eclipse.jst.j2ee.J2EEPerspective.&lt;Java EE>" selectedElement="_AaX2wbFxEfCLFM5AaanStQ" label="&lt;Java EE>" iconURI="platform:/plugin/org.eclipse.jst.j2ee.ui/icons/full/cview16/j2ee_perspective.gif">
           <persistedState key="persp.hiddenItems" value="persp.hideToolbarSC:print,persp.hideToolbarSC:org.eclipse.ui.edit.undo,persp.hideToolbarSC:org.eclipse.ui.edit.redo,persp.hideToolbarSC:org.eclipse.ui.edit.text.toggleShowSelectedElementOnly,persp.hideToolbarSC:org.eclipse.debug.ui.commands.RunToLine,persp.hideToolbarSC:org.eclipse.jdt.ui.actions.OpenProjectWizard,"/>
           <tags>persp.actionSet:org.eclipse.mylyn.tasks.ui.navigation</tags>
           <tags>persp.actionSet:org.eclipse.ui.cheatsheets.actionSet</tags>
@@ -204,6 +204,181 @@
                 <children xsi:type="advanced:Placeholder" xmi:id="_AaX247FxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.ui.SourceView" toBeRendered="false" ref="_AaJ0U7FxEfCLFM5AaanStQ" closeable="true">
                   <tags>View</tags>
                   <tags>categoryTag:Java</tags>
+                </children>
+              </children>
+            </children>
+          </children>
+        </children>
+        <children xsi:type="advanced:Perspective" xmi:id="_V2cCULoaEfCmYsKOUmioyw" elementId="org.eclipse.jdt.ui.JavaPerspective" selectedElement="_V2cCUboaEfCmYsKOUmioyw" label="Java" iconURI="platform:/plugin/org.eclipse.jdt.ui/$nl$/icons/full/eview16/jperspective.svg">
+          <persistedState key="persp.hiddenItems" value="persp.hideToolbarSC:print,persp.hideToolbarSC:org.eclipse.ui.edit.undo,persp.hideToolbarSC:org.eclipse.ui.edit.redo,persp.hideToolbarSC:org.eclipse.ui.edit.text.toggleShowSelectedElementOnly,persp.hideToolbarSC:org.eclipse.debug.ui.commands.RunToLine,persp.hideToolbarSC:org.eclipse.jdt.ui.actions.OpenProjectWizard,"/>
+          <tags>persp.actionSet:org.eclipse.mylyn.tasks.ui.navigation</tags>
+          <tags>persp.actionSet:org.eclipse.ui.cheatsheets.actionSet</tags>
+          <tags>persp.actionSet:org.eclipse.search.searchActionSet</tags>
+          <tags>persp.actionSet:org.eclipse.text.quicksearch.actionSet</tags>
+          <tags>persp.actionSet:org.eclipse.ui.edit.text.actionSet.annotationNavigation</tags>
+          <tags>persp.actionSet:org.eclipse.ui.edit.text.actionSet.navigation</tags>
+          <tags>persp.actionSet:org.eclipse.ui.edit.text.actionSet.convertLineDelimitersTo</tags>
+          <tags>persp.actionSet:org.eclipse.ui.externaltools.ExternalToolsSet</tags>
+          <tags>persp.actionSet:org.eclipse.ui.actionSet.keyBindings</tags>
+          <tags>persp.actionSet:org.eclipse.ui.actionSet.openFiles</tags>
+          <tags>persp.actionSet:org.springsource.ide.eclipse.commons.launch.actionSet</tags>
+          <tags>persp.actionSet:org.eclipse.debug.ui.launchActionSet</tags>
+          <tags>persp.actionSet:org.eclipse.jdt.ui.JavaActionSet</tags>
+          <tags>persp.actionSet:org.eclipse.jdt.ui.JavaElementCreationActionSet</tags>
+          <tags>persp.actionSet:org.eclipse.ui.NavigateActionSet</tags>
+          <tags>persp.viewSC:org.eclipse.jdt.ui.PackageExplorer</tags>
+          <tags>persp.viewSC:org.eclipse.jdt.ui.TypeHierarchy</tags>
+          <tags>persp.viewSC:org.eclipse.jdt.ui.SourceView</tags>
+          <tags>persp.viewSC:org.eclipse.jdt.ui.JavadocView</tags>
+          <tags>persp.viewSC:org.eclipse.search.ui.views.SearchView</tags>
+          <tags>persp.viewSC:org.eclipse.ui.console.ConsoleView</tags>
+          <tags>persp.viewSC:org.eclipse.ui.views.ContentOutline</tags>
+          <tags>persp.viewSC:org.eclipse.ui.views.ProblemView</tags>
+          <tags>persp.viewSC:org.eclipse.ui.views.TaskList</tags>
+          <tags>persp.viewSC:org.eclipse.ui.views.ProgressView</tags>
+          <tags>persp.viewSC:org.eclipse.ui.navigator.ProjectExplorer</tags>
+          <tags>persp.viewSC:org.eclipse.ui.texteditor.TemplatesView</tags>
+          <tags>persp.viewSC:org.eclipse.pde.runtime.LogView</tags>
+          <tags>persp.newWizSC:org.eclipse.jdt.ui.wizards.JavaProjectWizard</tags>
+          <tags>persp.newWizSC:org.eclipse.jdt.ui.wizards.NewPackageCreationWizard</tags>
+          <tags>persp.newWizSC:org.eclipse.jdt.ui.wizards.NewClassCreationWizard</tags>
+          <tags>persp.newWizSC:org.eclipse.jdt.ui.wizards.NewInterfaceCreationWizard</tags>
+          <tags>persp.newWizSC:org.eclipse.jdt.ui.wizards.NewEnumCreationWizard</tags>
+          <tags>persp.newWizSC:org.eclipse.jdt.ui.wizards.NewRecordCreationWizard</tags>
+          <tags>persp.newWizSC:org.eclipse.jdt.ui.wizards.NewAnnotationCreationWizard</tags>
+          <tags>persp.newWizSC:org.eclipse.jdt.ui.wizards.NewSourceFolderCreationWizard</tags>
+          <tags>persp.newWizSC:org.eclipse.jdt.ui.wizards.NewSnippetFileCreationWizard</tags>
+          <tags>persp.newWizSC:org.eclipse.jdt.ui.wizards.NewJavaWorkingSetWizard</tags>
+          <tags>persp.newWizSC:org.eclipse.ui.wizards.new.folder</tags>
+          <tags>persp.newWizSC:org.eclipse.ui.wizards.new.file</tags>
+          <tags>persp.newWizSC:org.eclipse.ui.editors.wizards.UntitledTextFileWizard</tags>
+          <tags>persp.perspSC:org.eclipse.jdt.ui.JavaBrowsingPerspective</tags>
+          <tags>persp.perspSC:org.eclipse.debug.ui.DebugPerspective</tags>
+          <tags>persp.editorOnboardingImageUri:platform:/plugin/org.eclipse.jdt.ui/$nl$/icons/full/onboarding_jperspective.svg</tags>
+          <tags>persp.editorOnboardingText:Open a file or drop files here to open them.</tags>
+          <tags>persp.showIn:org.eclipse.jdt.ui.PackageExplorer</tags>
+          <tags>persp.showIn:org.eclipse.team.ui.GenericHistoryView</tags>
+          <tags>persp.showIn:org.eclipse.ui.navigator.ProjectExplorer</tags>
+          <tags>persp.editorOnboardingCommand:Find Actions$$$Ctrl+3</tags>
+          <tags>persp.editorOnboardingCommand:Show Key Assist$$$Ctrl+Shift+L</tags>
+          <tags>persp.editorOnboardingCommand:New$$$Ctrl+N</tags>
+          <tags>persp.editorOnboardingCommand:Open Type$$$Ctrl+Shift+T</tags>
+          <tags>persp.viewSC:org.eclipse.mylyn.tasks.ui.views.tasks</tags>
+          <tags>persp.newWizSC:org.eclipse.mylyn.tasks.ui.wizards.new.repository.task</tags>
+          <tags>persp.viewSC:org.eclipse.terminal.view.ui.TerminalsView</tags>
+          <tags>persp.showIn:org.eclipse.terminal.view.ui.TerminalsView</tags>
+          <tags>persp.actionSet:org.eclipse.debug.ui.breakpointActionSet</tags>
+          <tags>persp.actionSet:org.eclipse.jdt.debug.ui.JDTDebugActionSet</tags>
+          <tags>persp.newWizSC:org.eclipse.m2e.core.wizards.Maven2ProjectWizard</tags>
+          <tags>persp.newWizSC:org.springsource.ide.eclipse.commons.gettingstarted.wizard.boot.NewSpringBootWizard</tags>
+          <tags>persp.newWizSC:org.springsource.ide.eclipse.gettingstarted.wizards.import.generic.newalias</tags>
+          <tags>persp.viewSC:org.eclipse.jdt.bcoview.views.BytecodeOutlineView</tags>
+          <tags>persp.showIn:org.eclipse.egit.ui.RepositoriesView</tags>
+          <tags>persp.newWizSC:org.eclipse.jdt.junit.wizards.NewTestCaseCreationWizard</tags>
+          <tags>persp.actionSet:org.eclipse.jdt.junit.JUnitActionSet</tags>
+          <tags>persp.viewSC:org.eclipse.ant.ui.views.AntView</tags>
+          <children xsi:type="basic:PartSashContainer" xmi:id="_V2cCUboaEfCmYsKOUmioyw" selectedElement="_V2cCUroaEfCmYsKOUmioyw" horizontal="true">
+            <children xsi:type="basic:PartSashContainer" xmi:id="_V2cCUroaEfCmYsKOUmioyw" containerData="2500" selectedElement="_V2cCU7oaEfCmYsKOUmioyw">
+              <children xsi:type="basic:PartSashContainer" xmi:id="_V2cCU7oaEfCmYsKOUmioyw" containerData="6000" selectedElement="_V2cCVLoaEfCmYsKOUmioyw">
+                <children xsi:type="basic:PartStack" xmi:id="_V2cCVLoaEfCmYsKOUmioyw" elementId="left" containerData="6600" selectedElement="_V2cCVboaEfCmYsKOUmioyw">
+                  <tags>org.eclipse.e4.primaryNavigationStack</tags>
+                  <children xsi:type="advanced:Placeholder" xmi:id="_V2cCVboaEfCmYsKOUmioyw" elementId="org.eclipse.jdt.ui.PackageExplorer" ref="_V17sALoaEfCmYsKOUmioyw" closeable="true">
+                    <tags>View</tags>
+                    <tags>categoryTag:Java</tags>
+                  </children>
+                  <children xsi:type="advanced:Placeholder" xmi:id="_V2cCVroaEfCmYsKOUmioyw" elementId="org.eclipse.jdt.ui.TypeHierarchy" toBeRendered="false" ref="_AaEUwbFxEfCLFM5AaanStQ" closeable="true">
+                    <tags>View</tags>
+                    <tags>categoryTag:Java</tags>
+                  </children>
+                  <children xsi:type="advanced:Placeholder" xmi:id="_V2cCV7oaEfCmYsKOUmioyw" elementId="org.eclipse.ui.navigator.ProjectExplorer" toBeRendered="false" ref="_AaBRcLFxEfCLFM5AaanStQ" closeable="true">
+                    <tags>View</tags>
+                    <tags>categoryTag:General</tags>
+                    <tags>active</tags>
+                    <tags>activeOnClose</tags>
+                  </children>
+                  <children xsi:type="advanced:Placeholder" xmi:id="_V2cCWLoaEfCmYsKOUmioyw" elementId="org.eclipse.jdt.junit.ResultView" toBeRendered="false" ref="_V2aNILoaEfCmYsKOUmioyw" closeable="true">
+                    <tags>View</tags>
+                    <tags>categoryTag:Java</tags>
+                  </children>
+                </children>
+                <children xsi:type="basic:PartStack" xmi:id="_V2cCWboaEfCmYsKOUmioyw" elementId="org.springframework.ide.eclipse.boot.dash.views.BootDashViewMStack" containerData="3400" selectedElement="_V2cCWroaEfCmYsKOUmioyw">
+                  <children xsi:type="advanced:Placeholder" xmi:id="_V2cCWroaEfCmYsKOUmioyw" elementId="org.springframework.ide.eclipse.boot.dash.views.BootDashView" ref="_V2a0MLoaEfCmYsKOUmioyw" closeable="true">
+                    <tags>View</tags>
+                    <tags>categoryTag:Other</tags>
+                  </children>
+                </children>
+              </children>
+              <children xsi:type="basic:PartStack" xmi:id="_V2cCW7oaEfCmYsKOUmioyw" elementId="org.eclipse.egit.ui.RepositoriesViewMStack" toBeRendered="false" containerData="4000">
+                <children xsi:type="advanced:Placeholder" xmi:id="_V2cCXLoaEfCmYsKOUmioyw" elementId="org.eclipse.egit.ui.RepositoriesView" toBeRendered="false" ref="_AaE70bFxEfCLFM5AaanStQ" closeable="true">
+                  <tags>View</tags>
+                  <tags>categoryTag:Git</tags>
+                </children>
+              </children>
+            </children>
+            <children xsi:type="basic:PartSashContainer" xmi:id="_V2cCXboaEfCmYsKOUmioyw" containerData="7500">
+              <children xsi:type="basic:PartSashContainer" xmi:id="_V2cCXroaEfCmYsKOUmioyw" containerData="7500" horizontal="true">
+                <children xsi:type="advanced:Placeholder" xmi:id="_V2cCX7oaEfCmYsKOUmioyw" elementId="org.eclipse.ui.editorss" containerData="7500" ref="_AZtvcLFxEfCLFM5AaanStQ"/>
+                <children xsi:type="basic:PartStack" xmi:id="_V2cCYLoaEfCmYsKOUmioyw" elementId="right" containerData="2500" selectedElement="_V2cCYboaEfCmYsKOUmioyw">
+                  <tags>org.eclipse.e4.secondaryNavigationStack</tags>
+                  <children xsi:type="advanced:Placeholder" xmi:id="_V2cCYboaEfCmYsKOUmioyw" elementId="org.eclipse.ui.views.ContentOutline" ref="_AaKbYLFxEfCLFM5AaanStQ" closeable="true">
+                    <tags>View</tags>
+                    <tags>categoryTag:General</tags>
+                  </children>
+                  <children xsi:type="advanced:Placeholder" xmi:id="_V2cCYroaEfCmYsKOUmioyw" elementId="org.eclipse.ui.texteditor.TemplatesView" toBeRendered="false" ref="_V2BLkLoaEfCmYsKOUmioyw" closeable="true">
+                    <tags>View</tags>
+                    <tags>categoryTag:General</tags>
+                  </children>
+                  <children xsi:type="advanced:Placeholder" xmi:id="_V2cCY7oaEfCmYsKOUmioyw" elementId="org.eclipse.ui.views.minimap.MinimapView" toBeRendered="false" ref="_AaLCcLFxEfCLFM5AaanStQ" closeable="true">
+                    <tags>View</tags>
+                    <tags>categoryTag:General</tags>
+                  </children>
+                  <children xsi:type="advanced:Placeholder" xmi:id="_V2cCZLoaEfCmYsKOUmioyw" elementId="org.eclipse.mylyn.tasks.ui.views.tasks" ref="_V2UtkLoaEfCmYsKOUmioyw" closeable="true">
+                    <tags>View</tags>
+                    <tags>categoryTag:Mylyn</tags>
+                  </children>
+                  <children xsi:type="advanced:Placeholder" xmi:id="_V2cCZboaEfCmYsKOUmioyw" elementId="org.eclipse.jdt.bcoview.views.BytecodeOutlineView" toBeRendered="false" ref="_V2Y_ALoaEfCmYsKOUmioyw" closeable="true">
+                    <tags>View</tags>
+                    <tags>categoryTag:Java</tags>
+                  </children>
+                  <children xsi:type="advanced:Placeholder" xmi:id="_V2cCZroaEfCmYsKOUmioyw" elementId="org.eclipse.ant.ui.views.AntView" toBeRendered="false" ref="_V2aNIboaEfCmYsKOUmioyw" closeable="true">
+                    <tags>View</tags>
+                    <tags>categoryTag:Ant</tags>
+                  </children>
+                </children>
+              </children>
+              <children xsi:type="basic:PartStack" xmi:id="_V2cCZ7oaEfCmYsKOUmioyw" elementId="bottom" containerData="2500" selectedElement="_V2cCaLoaEfCmYsKOUmioyw">
+                <tags>org.eclipse.e4.secondaryDataStack</tags>
+                <children xsi:type="advanced:Placeholder" xmi:id="_V2cCaLoaEfCmYsKOUmioyw" elementId="org.eclipse.ui.views.ProblemView" ref="_AaE70rFxEfCLFM5AaanStQ" closeable="true">
+                  <tags>View</tags>
+                  <tags>categoryTag:General</tags>
+                </children>
+                <children xsi:type="advanced:Placeholder" xmi:id="_V2cCaboaEfCmYsKOUmioyw" elementId="org.eclipse.jdt.ui.JavadocView" ref="_AaJ0UbFxEfCLFM5AaanStQ" closeable="true">
+                  <tags>View</tags>
+                  <tags>categoryTag:Java</tags>
+                </children>
+                <children xsi:type="advanced:Placeholder" xmi:id="_V2cCaroaEfCmYsKOUmioyw" elementId="org.eclipse.jdt.ui.SourceView" ref="_AaJ0U7FxEfCLFM5AaanStQ" closeable="true">
+                  <tags>View</tags>
+                  <tags>categoryTag:Java</tags>
+                </children>
+                <children xsi:type="advanced:Placeholder" xmi:id="_V2cCa7oaEfCmYsKOUmioyw" elementId="org.eclipse.search.ui.views.SearchView" toBeRendered="false" ref="_AaE70LFxEfCLFM5AaanStQ" closeable="true">
+                  <tags>View</tags>
+                  <tags>categoryTag:General</tags>
+                </children>
+                <children xsi:type="advanced:Placeholder" xmi:id="_V2cCbLoaEfCmYsKOUmioyw" elementId="org.eclipse.ui.console.ConsoleView" toBeRendered="false" ref="_AaJNQrFxEfCLFM5AaanStQ" closeable="true">
+                  <tags>View</tags>
+                  <tags>categoryTag:General</tags>
+                </children>
+                <children xsi:type="advanced:Placeholder" xmi:id="_V2cCbboaEfCmYsKOUmioyw" elementId="org.eclipse.ui.views.BookmarkView" toBeRendered="false" ref="_AaJNQLFxEfCLFM5AaanStQ" closeable="true">
+                  <tags>View</tags>
+                  <tags>categoryTag:General</tags>
+                </children>
+                <children xsi:type="advanced:Placeholder" xmi:id="_V2cCbroaEfCmYsKOUmioyw" elementId="org.eclipse.ui.views.ProgressView" toBeRendered="false" ref="_AaJ0ULFxEfCLFM5AaanStQ" closeable="true">
+                  <tags>View</tags>
+                  <tags>categoryTag:General</tags>
+                </children>
+                <children xsi:type="advanced:Placeholder" xmi:id="_V2cCb7oaEfCmYsKOUmioyw" elementId="org.eclipse.terminal.view.ui.TerminalsView" toBeRendered="false" ref="_V2Xw4LoaEfCmYsKOUmioyw" closeable="true">
+                  <tags>View</tags>
+                  <tags>categoryTag:Terminal</tags>
                 </children>
               </children>
             </children>
@@ -431,6 +606,64 @@
       <tags>View</tags>
       <tags>categoryTag:Debug</tags>
     </sharedElements>
+    <sharedElements xsi:type="basic:Part" xmi:id="_V17sALoaEfCmYsKOUmioyw" elementId="org.eclipse.jdt.ui.PackageExplorer" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView" label="Package Explorer" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/package.svg" tooltip="" closeable="true">
+      <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.jdt.ui"/>
+      <persistedState key="originalCompatibilityViewClass" value="org.eclipse.jdt.internal.ui.packageview.PackageExplorerPart"/>
+      <tags>View</tags>
+      <tags>categoryTag:Java</tags>
+      <menus xmi:id="_V4htALoaEfCmYsKOUmioyw" elementId="org.eclipse.jdt.ui.PackageExplorer">
+        <tags>ViewMenu</tags>
+        <tags>menuContribution:menu</tags>
+      </menus>
+      <toolbar xmi:id="_V4htAboaEfCmYsKOUmioyw" elementId="org.eclipse.jdt.ui.PackageExplorer" visible="false"/>
+    </sharedElements>
+    <sharedElements xsi:type="basic:Part" xmi:id="_V2BLkLoaEfCmYsKOUmioyw" elementId="org.eclipse.ui.texteditor.TemplatesView" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView" label="Templates" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/templates.svg" tooltip="" closeable="true">
+      <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.jdt.ui"/>
+      <persistedState key="originalCompatibilityViewClass" value="org.eclipse.ui.texteditor.templates.TemplatesView"/>
+      <tags>View</tags>
+      <tags>categoryTag:General</tags>
+    </sharedElements>
+    <sharedElements xsi:type="basic:Part" xmi:id="_V2UtkLoaEfCmYsKOUmioyw" elementId="org.eclipse.mylyn.tasks.ui.views.tasks" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView" label="Task List" iconURI="platform:/plugin/org.eclipse.mylyn.tasks.ui/icons/eview16/task-list.svg" tooltip="" closeable="true">
+      <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.mylyn.tasks.ui"/>
+      <persistedState key="originalCompatibilityViewClass" value="org.eclipse.mylyn.internal.tasks.ui.views.TaskListView"/>
+      <tags>View</tags>
+      <tags>categoryTag:Mylyn</tags>
+    </sharedElements>
+    <sharedElements xsi:type="basic:Part" xmi:id="_V2Xw4LoaEfCmYsKOUmioyw" elementId="org.eclipse.terminal.view.ui.TerminalsView" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView" label="Terminal" iconURI="platform:/plugin/org.eclipse.terminal.view.ui/icons/eview16/terminal_view.svg" tooltip="" closeable="true">
+      <persistedState key="originalCompatibilityViewClass" value="org.eclipse.terminal.view.ui.internal.view.TerminalsView"/>
+      <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.terminal.view.ui"/>
+      <tags>View</tags>
+      <tags>categoryTag:Terminal</tags>
+    </sharedElements>
+    <sharedElements xsi:type="basic:Part" xmi:id="_V2Y_ALoaEfCmYsKOUmioyw" elementId="org.eclipse.jdt.bcoview.views.BytecodeOutlineView" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView" label="Bytecode" iconURI="platform:/plugin/org.eclipse.jdt.bcoview/icons/bytecodeview.gif" tooltip="" closeable="true">
+      <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.jdt.bcoview"/>
+      <persistedState key="originalCompatibilityViewClass" value="org.eclipse.jdt.bcoview.views.BytecodeOutlineView"/>
+      <tags>View</tags>
+      <tags>categoryTag:Java</tags>
+    </sharedElements>
+    <sharedElements xsi:type="basic:Part" xmi:id="_V2aNILoaEfCmYsKOUmioyw" elementId="org.eclipse.jdt.junit.ResultView" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView" label="JUnit" iconURI="platform:/plugin/org.eclipse.jdt.junit/icons/full/eview16/junit.svg" tooltip="" closeable="true">
+      <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.jdt.junit"/>
+      <persistedState key="originalCompatibilityViewClass" value="org.eclipse.jdt.internal.junit.ui.TestRunnerViewPart"/>
+      <tags>View</tags>
+      <tags>categoryTag:Java</tags>
+    </sharedElements>
+    <sharedElements xsi:type="basic:Part" xmi:id="_V2aNIboaEfCmYsKOUmioyw" elementId="org.eclipse.ant.ui.views.AntView" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView" label="Ant" iconURI="platform:/plugin/org.eclipse.ant.ui/icons/full/eview16/ant_view.svg" tooltip="" closeable="true">
+      <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.ant.ui"/>
+      <persistedState key="originalCompatibilityViewClass" value="org.eclipse.ant.internal.ui.views.AntView"/>
+      <tags>View</tags>
+      <tags>categoryTag:Ant</tags>
+    </sharedElements>
+    <sharedElements xsi:type="basic:Part" xmi:id="_V2a0MLoaEfCmYsKOUmioyw" elementId="org.springframework.ide.eclipse.boot.dash.views.BootDashView" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView" label="Boot Dashboard" iconURI="platform:/plugin/org.springframework.ide.eclipse.boot.dash/icons/boot-icon.png" tooltip="" closeable="true">
+      <persistedState key="originalCompatibilityViewClass" value="org.springframework.ide.eclipse.boot.dash.views.BootDashTreeView"/>
+      <persistedState key="originalCompatibilityViewBundle" value="org.springframework.ide.eclipse.boot.dash"/>
+      <tags>View</tags>
+      <tags>categoryTag:Other</tags>
+      <menus xmi:id="_WLAkILoaEfCmYsKOUmioyw" elementId="org.springframework.ide.eclipse.boot.dash.views.BootDashView">
+        <tags>ViewMenu</tags>
+        <tags>menuContribution:menu</tags>
+      </menus>
+      <toolbar xmi:id="_WLAkIboaEfCmYsKOUmioyw" elementId="org.springframework.ide.eclipse.boot.dash.views.BootDashView" visible="false"/>
+    </sharedElements>
     <trimBars xmi:id="_-7O_QrFwEfCLFM5AaanStQ" elementId="org.eclipse.ui.main.toolbar" contributorURI="platform:/plugin/org.eclipse.platform">
       <children xsi:type="menu:ToolBar" xmi:id="_AQqhILFxEfCLFM5AaanStQ" elementId="group.file" toBeRendered="false">
         <tags>toolbarSeparator</tags>
@@ -438,7 +671,7 @@
       </children>
       <children xsi:type="menu:ToolBar" xmi:id="_AQrvQLFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.workbench.file">
         <tags>Draggable</tags>
-        <children xsi:type="menu:HandledToolItem" xmi:id="_lpuQkLk4EfCTBsX0QK3nrw" elementId="print" visible="false" iconURI="platform:/plugin/org.eclipse.ui/icons/full/etool16/print_edit.png" tooltip="Print" command="_-9nlCLFwEfCLFM5AaanStQ"/>
+        <children xsi:type="menu:HandledToolItem" xmi:id="_VcIE4LoaEfCmYsKOUmioyw" elementId="print" visible="false" iconURI="platform:/plugin/org.eclipse.ui/icons/full/etool16/print_edit.svg" tooltip="Print" command="_-9nlCLFwEfCLFM5AaanStQ"/>
       </children>
       <children xsi:type="menu:ToolBar" xmi:id="_AQrvQbFxEfCLFM5AaanStQ" elementId="group.edit" toBeRendered="false">
         <tags>toolbarSeparator</tags>
@@ -446,26 +679,29 @@
       </children>
       <children xsi:type="menu:ToolBar" xmi:id="_AQsWULFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.workbench.edit">
         <tags>Draggable</tags>
-        <children xsi:type="menu:HandledToolItem" xmi:id="_lpws0Lk4EfCTBsX0QK3nrw" elementId="undo" iconURI="platform:/plugin/org.eclipse.ui/icons/full/etool16/undo_edit.png" tooltip="Undo" enabled="false" command="_-9gQPLFwEfCLFM5AaanStQ"/>
-        <children xsi:type="menu:HandledToolItem" xmi:id="_lpx68Lk4EfCTBsX0QK3nrw" elementId="redo" iconURI="platform:/plugin/org.eclipse.ui/icons/full/etool16/redo_edit.png" tooltip="Redo" enabled="false" command="_-9jTmLFwEfCLFM5AaanStQ"/>
+        <children xsi:type="menu:HandledToolItem" xmi:id="_VcJTALoaEfCmYsKOUmioyw" elementId="undo" iconURI="platform:/plugin/org.eclipse.ui/icons/full/etool16/undo_edit.svg" tooltip="Undo" enabled="false" command="_-9gQPLFwEfCLFM5AaanStQ"/>
+        <children xsi:type="menu:HandledToolItem" xmi:id="_VcKhILoaEfCmYsKOUmioyw" elementId="redo" iconURI="platform:/plugin/org.eclipse.ui/icons/full/etool16/redo_edit.svg" tooltip="Redo" enabled="false" command="_-9jTmLFwEfCLFM5AaanStQ"/>
       </children>
       <children xsi:type="menu:ToolBar" xmi:id="_AQsWUbFxEfCLFM5AaanStQ" elementId="additions" toBeRendered="false">
         <tags>toolbarSeparator</tags>
         <children xsi:type="menu:ToolBarSeparator" xmi:id="_AQsWUrFxEfCLFM5AaanStQ" elementId="additions" toBeRendered="false"/>
       </children>
+      <children xsi:type="menu:ToolBar" xmi:id="_W7PHMLoaEfCmYsKOUmioyw" elementId="org.eclipse.jdt.ui.JavaElementCreationActionSet">
+        <tags>Draggable</tags>
+      </children>
       <children xsi:type="menu:ToolBar" xmi:id="_Af2MoLFxEfCLFM5AaanStQ" elementId="org.eclipse.debug.ui.launchActionSet">
         <tags>Draggable</tags>
       </children>
-      <children xsi:type="menu:ToolBar" xmi:id="_AdW5ULFxEfCLFM5AaanStQ" elementId="org.eclipse.jst.j2ee.J2eeMainActionSet">
+      <children xsi:type="menu:ToolBar" xmi:id="_AdW5ULFxEfCLFM5AaanStQ" elementId="org.eclipse.jst.j2ee.J2eeMainActionSet" visible="false">
         <tags>Draggable</tags>
       </children>
       <children xsi:type="menu:ToolBar" xmi:id="_AekaQLFxEfCLFM5AaanStQ" elementId="org.eclipse.search.searchActionSet">
         <tags>Draggable</tags>
       </children>
-      <children xsi:type="menu:ToolBar" xmi:id="_Ad3PoLFxEfCLFM5AaanStQ" elementId="org.eclipse.wst.server.ui.internal.webbrowser.actionSet">
+      <children xsi:type="menu:ToolBar" xmi:id="_Ad3PoLFxEfCLFM5AaanStQ" elementId="org.eclipse.wst.server.ui.internal.webbrowser.actionSet" visible="false">
         <tags>Draggable</tags>
       </children>
-      <children xsi:type="menu:ToolBar" xmi:id="_Ae_4ELFxEfCLFM5AaanStQ" elementId="org.eclipse.wst.ws.explorer.explorer">
+      <children xsi:type="menu:ToolBar" xmi:id="_Ae_4ELFxEfCLFM5AaanStQ" elementId="org.eclipse.wst.ws.explorer.explorer" visible="false">
         <tags>Draggable</tags>
       </children>
       <children xsi:type="menu:ToolBar" xmi:id="_AQsWU7FxEfCLFM5AaanStQ" elementId="group.nav" toBeRendered="false">
@@ -474,7 +710,7 @@
       </children>
       <children xsi:type="menu:ToolBar" xmi:id="_AQs9YLFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.workbench.navigate">
         <tags>Draggable</tags>
-        <children xsi:type="menu:HandledToolItem" xmi:id="_lp0XMLk4EfCTBsX0QK3nrw" elementId="org.eclipse.ui.window.pinEditor" iconURI="platform:/plugin/org.eclipse.ui/icons/full/etool16/pin_editor.png" tooltip="Pin Editor" enabled="false" type="Check" command="_-9m9-LFwEfCLFM5AaanStQ"/>
+        <children xsi:type="menu:HandledToolItem" xmi:id="_VcMWULoaEfCmYsKOUmioyw" elementId="org.eclipse.ui.window.pinEditor" iconURI="platform:/plugin/org.eclipse.ui/icons/full/etool16/pin_editor.svg" tooltip="Pin Editor" enabled="false" type="Check" command="_-9m9-LFwEfCLFM5AaanStQ"/>
       </children>
       <children xsi:type="menu:ToolBar" xmi:id="_AQs9YbFxEfCLFM5AaanStQ" elementId="group.editor" toBeRendered="false">
         <tags>toolbarSeparator</tags>
@@ -543,6 +779,7 @@
     <bindings xmi:id="_-_cw4bFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+F2" command="_-9lIybFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_cw4rFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+F3" command="_-9nlFLFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_cw6LFwEfCLFM5AaanStQ" keySequence="SHIFT+DEL" command="_-9gQRLFwEfCLFM5AaanStQ"/>
+    <bindings xmi:id="_Uhm9YroaEfCmYsKOUmioyw" keySequence="CTRL+6" command="_UgVLCLoaEfCmYsKOUmioyw"/>
   </bindingTables>
   <bindingTables xmi:id="_--qtwLFwEfCLFM5AaanStQ" elementId="org.eclipse.ui.textEditorScope" bindingContext="_-94qorFwEfCLFM5AaanStQ">
     <bindings xmi:id="_--7McLFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+CR" command="_-9nlE7FwEfCLFM5AaanStQ"/>
@@ -596,10 +833,11 @@
     <bindings xmi:id="_-_d_BbFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+NUMPAD_DIVIDE" command="_-9khxbFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_f0OrFwEfCLFM5AaanStQ" keySequence="ALT+/" command="_-9oMJ7FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_gbQ7FwEfCLFM5AaanStQ" keySequence="SHIFT+CR" command="_-9oMIbFwEfCLFM5AaanStQ"/>
+    <bindings xmi:id="_UhpZoLoaEfCmYsKOUmioyw" keySequence="CTRL+/" command="_UgUj87oaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_UhrO0LoaEfCmYsKOUmioyw" keySequence="CTRL+SHIFT+C" command="_UgUj87oaEfCmYsKOUmioyw"/>
   </bindingTables>
   <bindingTables xmi:id="_--9BoLFwEfCLFM5AaanStQ" elementId="org.eclipse.ui.contexts.window" bindingContext="_-7O_S7FwEfCLFM5AaanStQ">
     <bindings xmi:id="_--9BobFwEfCLFM5AaanStQ" keySequence="ALT+CTRL+SHIFT+A" command="_-9mWyrFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_--9osrFwEfCLFM5AaanStQ" keySequence="ALT+CTRL+SHIFT+T" command="_-9aJhLFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_--9os7FwEfCLFM5AaanStQ" keySequence="ALT+CTRL+SHIFT+L" command="_-9khtrFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_--9otLFwEfCLFM5AaanStQ" keySequence="ALT+CTRL+SHIFT+M" command="_-9oMN7FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_--_d4LFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+Q O" command="_-9lvubFwEfCLFM5AaanStQ">
@@ -643,7 +881,6 @@
     <bindings xmi:id="_-_E9ebFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+Q L" command="_-9lvubFwEfCLFM5AaanStQ">
       <parameters xmi:id="_-_FkgLFwEfCLFM5AaanStQ" elementId="org.eclipse.ui.views.showView.viewId" name="org.eclipse.ui.views.showView.viewId" value="org.eclipse.pde.runtime.LogView"/>
     </bindings>
-    <bindings xmi:id="_-_FkgbFwEfCLFM5AaanStQ" keySequence="CTRL+-" command="_-9oMFbFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_Fkg7FwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+N" command="_-9khkLFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_FkhLFwEfCLFM5AaanStQ" keySequence="CTRL+." command="_-9ozI7FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_GLkrFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+O" command="_-9ozALFwEfCLFM5AaanStQ"/>
@@ -651,7 +888,6 @@
     <bindings xmi:id="_-_GyobFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+A" command="_-9lvyrFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_Gyo7FwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+B" command="_-9awr7FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_GyprFwEfCLFM5AaanStQ" keySequence="CTRL+#" command="_-9aJhrFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_HZsrFwEfCLFM5AaanStQ" keySequence="ALT+CTRL+T" command="_-9j6pLFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_HZs7FwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+E" command="_-9b-vbFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_IAx7FwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+G" command="_-9ozM7FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_In0LFwEfCLFM5AaanStQ" keySequence="ALT+CTRL+H" command="_-9Zie7FwEfCLFM5AaanStQ"/>
@@ -670,7 +906,6 @@
     <bindings xmi:id="_-_J187FwEfCLFM5AaanStQ" keySequence="CTRL+S" command="_-9iFbbFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_KdA7FwEfCLFM5AaanStQ" keySequence="CTRL+U" command="_-9jTkbFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_KdBLFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+F" command="_-9nlH7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_KdBrFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+G" command="_-9lIqLFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_KdCLFwEfCLFM5AaanStQ" keySequence="CTRL+W" command="_-9jTorFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_KdCbFwEfCLFM5AaanStQ" keySequence="CTRL+H" command="_-9m-HLFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_LEFLFwEfCLFM5AaanStQ" keySequence="CTRL+K" command="_-9lvxrFwEfCLFM5AaanStQ"/>
@@ -701,7 +936,6 @@
     <bindings xmi:id="_-_OHabFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+K" command="_-9iFcrFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_OucLFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+L" command="_-9ea-7FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_OucbFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+M" command="_-9ozC7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_PVgLFwEfCLFM5AaanStQ" keySequence="CTRL+=" command="_-9heUrFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_PVgrFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+N" command="_-9gQPbFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_PVh7FwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+Z" command="_-9j6lrFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_QjoLFwEfCLFM5AaanStQ" keySequence="CTRL+_" command="_-9fpKbFwEfCLFM5AaanStQ">
@@ -710,7 +944,6 @@
     <bindings xmi:id="_-_QjprFwEfCLFM5AaanStQ" keySequence="CTRL+{" command="_-9fpKbFwEfCLFM5AaanStQ">
       <parameters xmi:id="_-_Qjp7FwEfCLFM5AaanStQ" elementId="Splitter.isHorizontal" name="Splitter.isHorizontal" value="false"/>
     </bindings>
-    <bindings xmi:id="_-_RKsbFwEfCLFM5AaanStQ" keySequence="CTRL+DEL" command="_-9oMGbFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_S_4LFwEfCLFM5AaanStQ" keySequence="ALT+ARROW_LEFT" command="_-9aJibFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_S_4rFwEfCLFM5AaanStQ" keySequence="ALT+ARROW_RIGHT" command="_-9heT7FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_Tm9rFwEfCLFM5AaanStQ" keySequence="SHIFT+F2" command="_-9lIoLFwEfCLFM5AaanStQ"/>
@@ -727,9 +960,7 @@
     <bindings xmi:id="_-_ZGgbFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+F8" command="_-9fpKLFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_ZGhbFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+F9" command="_-9isdbFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_ZGiLFwEfCLFM5AaanStQ" keySequence="ALT+CTRL+ARROW_LEFT" command="_-9nlGrFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_ZGibFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+F11" command="_-9j6k7FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_ZtkbFwEfCLFM5AaanStQ" keySequence="ALT+CTRL+ARROW_RIGHT" command="_-9b-tbFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_Ztk7FwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+F12" command="_-9YUZrFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_ZtlbFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+F4" command="_-9gQQrFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_ZtmbFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+F6" command="_-9lIvLFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_aUp7FwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+X J" command="_-9lv0bFwEfCLFM5AaanStQ"/>
@@ -745,13 +976,9 @@
     <bindings xmi:id="_-_cJ1LFwEfCLFM5AaanStQ" keySequence="CTRL+F6" command="_-9awo7FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_cJ1bFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+F7" command="_-9m90LFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_cJ1rFwEfCLFM5AaanStQ" keySequence="ALT+CTRL+X G" command="_-9oML7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_cw57FwEfCLFM5AaanStQ" keySequence="SHIFT+DEL" command="_-9fpIrFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_cw6bFwEfCLFM5AaanStQ" keySequence="ALT+CTRL+SHIFT+ARROW_UP" command="_-9kh07FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_cw6rFwEfCLFM5AaanStQ" keySequence="ALT+CTRL+SHIFT+ARROW_DOWN" command="_-9paHbFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_cw67FwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+X X" command="_-9khlbFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_cw7LFwEfCLFM5AaanStQ" keySequence="ALT+CTRL+SHIFT+ARROW_RIGHT" command="_-9khvrFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_dX8LFwEfCLFM5AaanStQ" keySequence="CTRL+BREAK" command="_-9aJmLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_dX8bFwEfCLFM5AaanStQ" keySequence="ALT+X" command="_-9j6lbFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_dX87FwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+X O" command="_-9lIobFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_dX9rFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+X P" command="_-9ozE7FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_dX97FwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+NUMPAD_MULTIPLY" command="_-9lIsbFwEfCLFM5AaanStQ"/>
@@ -761,28 +988,25 @@
     <bindings xmi:id="_-_d_BLFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+NUMPAD_DIVIDE" command="_-9fpK7FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_d_BrFwEfCLFM5AaanStQ" keySequence="ALT+CTRL+SHIFT+F12" command="_-9ozDbFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_d_B7FwEfCLFM5AaanStQ" keySequence="DEL" command="_-9awqbFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_d_CrFwEfCLFM5AaanStQ" keySequence="ALT+C" command="_-9gQJ7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_fNKbFwEfCLFM5AaanStQ" keySequence="ALT+V" command="_-9isi7FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_f0ObFwEfCLFM5AaanStQ" keySequence="ALT+-" command="_-9j6u7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_gbQLFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+E E" command="_-9aJi7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_gbQbFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+E G" command="_-9gQSrFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_gbQrFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+E J" command="_-9Y7eLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_gbRLFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+E S" command="_-9isg7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_gbRbFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+E T" command="_-9aJgrFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_gbRrFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+E L" command="_-9Y7gLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_gbR7FwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+E N" command="_-9ozKLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_hCULFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+E P" command="_-9XtQrFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_hCU7FwEfCLFM5AaanStQ" keySequence="ALT+CR" command="_-9m-CLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_hCVLFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+E R" command="_-9dz5LFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_hCVbFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+D E" command="_-9paJ7FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_hCVrFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+D A" command="_-9nk67FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_hCV7FwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+D R" command="_-9jTmbFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_hpYLFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+D T" command="_-9YUV7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_hpYbFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+D X" command="_-9jTjrFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_hpYrFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+D J" command="_-9m977FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_hpY7FwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+D O" command="_-9j6r7FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_hpZLFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+D P" command="_-9nlArFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_hpZbFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+D Q" command="_-9jTgbFwEfCLFM5AaanStQ"/>
+    <bindings xmi:id="_UhkhILoaEfCmYsKOUmioyw" keySequence="ALT+CTRL+SHIFT+T" command="_UgXARroaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_UhrO0boaEfCmYsKOUmioyw" keySequence="ALT+CTRL+T" command="_UgUj8boaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uhx8gboaEfCmYsKOUmioyw" keySequence="F2" command="_UgUj9roaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_UhzKoLoaEfCmYsKOUmioyw" keySequence="ALT+SHIFT+X B" command="_UgXnQLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh1m4LoaEfCmYsKOUmioyw" keySequence="ALT+CTRL+SHIFT+B D" command="_UgXAQLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh1m4boaEfCmYsKOUmioyw" keySequence="ALT+CTRL+SHIFT+B F" command="_UgVLA7oaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh1m5LoaEfCmYsKOUmioyw" keySequence="ALT+CTRL+SHIFT+B R" command="_UgVyJLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh1m5boaEfCmYsKOUmioyw" keySequence="ALT+CTRL+SHIFT+B S" command="_UgXAMLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh3cILoaEfCmYsKOUmioyw" keySequence="ALT+SHIFT+D B" command="_UgXAP7oaEfCmYsKOUmioyw"/>
   </bindingTables>
   <bindingTables xmi:id="_--9osLFwEfCLFM5AaanStQ" elementId="org.eclipse.mylyn.tasks.ui.views.tasks" bindingContext="_-94q0bFwEfCLFM5AaanStQ">
     <bindings xmi:id="_--9osbFwEfCLFM5AaanStQ" keySequence="CTRL+CR" command="_-9gQJbFwEfCLFM5AaanStQ"/>
@@ -798,30 +1022,8 @@
     <bindings xmi:id="_-_a7tbFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+ARROW_UP" command="_-9m-D7FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_biw7FwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+ARROW_DOWN" command="_-9isYLFwEfCLFM5AaanStQ"/>
   </bindingTables>
-  <bindingTables xmi:id="_--9otbFwEfCLFM5AaanStQ" elementId="org.eclipse.datatools.sqltools.SQLEditorScope" bindingContext="_-94qqLFwEfCLFM5AaanStQ">
-    <bindings xmi:id="_--9otrFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+P" command="_-9m97bFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_AsALFwEfCLFM5AaanStQ" keySequence="ALT+CTRL+D" command="_-9gQLrFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_FkhbFwEfCLFM5AaanStQ" keySequence="CTRL+/" command="_-9YUYbFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_GypLFwEfCLFM5AaanStQ" keySequence="ALT+CTRL+R" command="_-9oL_rFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_Qjo7FwEfCLFM5AaanStQ" keySequence="ALT+CTRL+X" command="_-9jTnLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_dX8rFwEfCLFM5AaanStQ" keySequence="ALT+X" command="_-9paK7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_d_C7FwEfCLFM5AaanStQ" keySequence="ALT+C" command="_-9fpE7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_fNJLFwEfCLFM5AaanStQ" keySequence="ALT+Q" command="_-9nlALFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_fNJrFwEfCLFM5AaanStQ" keySequence="ALT+S" command="_-9jTc7FwEfCLFM5AaanStQ"/>
-  </bindingTables>
-  <bindingTables xmi:id="_--9ot7FwEfCLFM5AaanStQ" elementId="org.eclipse.emf.codegen.ui.jetEditorScope" bindingContext="_-94quLFwEfCLFM5AaanStQ">
-    <bindings xmi:id="_--9ouLFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+P" command="_-9YUUrFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_IAwLFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+F" command="_-9ozFrFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_MSMrFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+R" command="_-9iFbrFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_M5RbFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+S" command="_-9isbLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_M5SLFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+T" command="_-9paILFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_OHarFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+L" command="_-9ea-7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_a7srFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+ARROW_UP" command="_-9jTgLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_biwLFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+ARROW_DOWN" command="_-9bXoLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_bixrFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+ARROW_LEFT" command="_-9heV7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_bizLFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+ARROW_RIGHT" command="_-9aJmbFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_biz7FwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+PAGE_UP" command="_-9m-CrFwEfCLFM5AaanStQ"/>
-  </bindingTables>
+  <bindingTables xmi:id="_--9otbFwEfCLFM5AaanStQ" elementId="org.eclipse.datatools.sqltools.SQLEditorScope" bindingContext="_-94qqLFwEfCLFM5AaanStQ"/>
+  <bindingTables xmi:id="_--9ot7FwEfCLFM5AaanStQ" elementId="org.eclipse.emf.codegen.ui.jetEditorScope" bindingContext="_-94quLFwEfCLFM5AaanStQ"/>
   <bindingTables xmi:id="_--9oubFwEfCLFM5AaanStQ" elementId="org.eclipse.jdt.ui.javaEditorScope" bindingContext="_-94qq7FwEfCLFM5AaanStQ">
     <bindings xmi:id="_--9ourFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+P" command="_-9mWzbFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_AE9bFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+T" command="_-9gQQ7FwEfCLFM5AaanStQ"/>
@@ -867,39 +1069,17 @@
     <bindings xmi:id="_-_a7tLFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+ARROW_UP" command="_-9khorFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_biwrFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+ARROW_DOWN" command="_-9khp7FwEfCLFM5AaanStQ"/>
   </bindingTables>
-  <bindingTables xmi:id="_--9ov7FwEfCLFM5AaanStQ" elementId="org.eclipse.wst.jsdt.ui.javaEditorScope" bindingContext="_-94qo7FwEfCLFM5AaanStQ">
-    <bindings xmi:id="_---PwLFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+P" command="_-9lItLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_AE97FwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+T" command="_-9jTiLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_B6JbFwEfCLFM5AaanStQ" keySequence="CTRL+7" command="_-9khvbFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_GLkbFwEfCLFM5AaanStQ" keySequence="CTRL+/" command="_-9khvbFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_Gyq7FwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+C" command="_-9khvbFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_IAxbFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+F" command="_-9aJlbFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_LEEbFwEfCLFM5AaanStQ" keySequence="CTRL+I" command="_-9isabFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_LrIbFwEfCLFM5AaanStQ" keySequence="CTRL+O" command="_-9Y7ZbFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_LrJbFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+/" command="_-9jThrFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_NgU7FwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+U" command="_-9gQQbFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_PVhbFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+O" command="_-9iFUbFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_QjqrFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+\" command="_-9awp7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_aUobFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+ARROW_UP" command="_-9paQLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_aUpLFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+ARROW_DOWN" command="_-9clxLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_bi2LFwEfCLFM5AaanStQ" keySequence="CTRL+F3" command="_-9j6rrFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_fNIbFwEfCLFM5AaanStQ" keySequence="CTRL+2 F" command="_-9iFXrFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_f0NLFwEfCLFM5AaanStQ" keySequence="CTRL+2 R" command="_-9ebD7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_f0N7FwEfCLFM5AaanStQ" keySequence="CTRL+2 L" command="_-9ozIrFwEfCLFM5AaanStQ"/>
-  </bindingTables>
+  <bindingTables xmi:id="_--9ov7FwEfCLFM5AaanStQ" elementId="org.eclipse.wst.jsdt.ui.javaEditorScope" bindingContext="_-94qo7FwEfCLFM5AaanStQ"/>
   <bindingTables xmi:id="_---PwbFwEfCLFM5AaanStQ" elementId="org.eclipse.wst.sse.ui.structuredTextEditorScope" bindingContext="_-94qrbFwEfCLFM5AaanStQ">
     <bindings xmi:id="_---PwrFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+P" command="_-9khn7FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_GyorFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+A" command="_-9paOLFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_GyrLFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+C" command="_-9oMHrFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_IAxrFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+F" command="_-9ozNLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_JO4bFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+>" command="_-9nk7LFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_LEErFwEfCLFM5AaanStQ" keySequence="CTRL+I" command="_-9nlDLFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_LrIrFwEfCLFM5AaanStQ" keySequence="CTRL+O" command="_-9khr7FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_LrJrFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+/" command="_-9j6urFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_RKsLFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+\" command="_-9lIyLFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_VcJLFwEfCLFM5AaanStQ" keySequence="F3" command="_-9khm7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_aUorFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+ARROW_UP" command="_-9cl17FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_aUpbFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+ARROW_DOWN" command="_-9jTh7FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_a7trFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+ARROW_UP" command="_-9mWw7FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_bixLFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+ARROW_DOWN" command="_-9m93bFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_biyLFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+ARROW_LEFT" command="_-9ZiebFwEfCLFM5AaanStQ"/>
@@ -914,36 +1094,14 @@
     <bindings xmi:id="_-_GypbFwEfCLFM5AaanStQ" keySequence="ALT+CTRL+R" command="_-9ozJbFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_GyrbFwEfCLFM5AaanStQ" keySequence="ALT+CTRL+S" command="_-9ea8bFwEfCLFM5AaanStQ"/>
   </bindingTables>
-  <bindingTables xmi:id="_-_BTErFwEfCLFM5AaanStQ" elementId="org.eclipse.wst.jsdt.ui.javascriptViewScope" bindingContext="_-94q1bFwEfCLFM5AaanStQ">
-    <bindings xmi:id="_-_BTE7FwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+U" command="_-9cl47FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_DIQ7FwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+H" command="_-9paOrFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_IAybFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+G" command="_-9khpbFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_In0rFwEfCLFM5AaanStQ" keySequence="ALT+CTRL+H" command="_-9m-ELFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_OHYbFwEfCLFM5AaanStQ" keySequence="CTRL+G" command="_-9lvyLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_OHaLFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+J" command="_-9kh1LFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_P8kLFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+Z" command="_-9isd7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_Tm97FwEfCLFM5AaanStQ" keySequence="SHIFT+F2" command="_-9m-LLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_VcI7FwEfCLFM5AaanStQ" keySequence="F3" command="_-9m91LFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_WqQbFwEfCLFM5AaanStQ" keySequence="F4" command="_-9jTebFwEfCLFM5AaanStQ"/>
-  </bindingTables>
-  <bindingTables xmi:id="_-_BTFbFwEfCLFM5AaanStQ" elementId="org.eclipse.tm.terminal.EditContext" bindingContext="_-94qoLFwEfCLFM5AaanStQ">
-    <bindings xmi:id="_-_BTFrFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+V" command="_-9iFW7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_GyqbFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+C" command="_-9m9_bFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_SY0LFwEfCLFM5AaanStQ" keySequence="ALT+ARROW_UP" command="_-9XtRbFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_S_4bFwEfCLFM5AaanStQ" keySequence="ALT+ARROW_RIGHT" command="_-9oMM7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_Tm87FwEfCLFM5AaanStQ" keySequence="SHIFT+INSERT" command="_-9iFW7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_bi0rFwEfCLFM5AaanStQ" keySequence="CTRL+INSERT" command="_-9m9_bFwEfCLFM5AaanStQ"/>
-  </bindingTables>
+  <bindingTables xmi:id="_-_BTErFwEfCLFM5AaanStQ" elementId="org.eclipse.wst.jsdt.ui.javascriptViewScope" bindingContext="_-94q1bFwEfCLFM5AaanStQ"/>
+  <bindingTables xmi:id="_-_BTFbFwEfCLFM5AaanStQ" elementId="org.eclipse.tm.terminal.EditContext" bindingContext="_-94qoLFwEfCLFM5AaanStQ"/>
   <bindingTables xmi:id="_-_B6I7FwEfCLFM5AaanStQ" elementId="org.eclipse.jdt.ui.propertiesEditorScope" bindingContext="_-94q2bFwEfCLFM5AaanStQ">
     <bindings xmi:id="_-_B6JLFwEfCLFM5AaanStQ" keySequence="CTRL+7" command="_-9khk7FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_GLkLFwEfCLFM5AaanStQ" keySequence="CTRL+/" command="_-9khk7FwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_GyqLFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+C" command="_-9khk7FwEfCLFM5AaanStQ"/>
   </bindingTables>
-  <bindingTables xmi:id="_-_E9dbFwEfCLFM5AaanStQ" elementId="org.eclipse.jst.jsp.ui.structured.text.editor.jsp.scope" bindingContext="_-94qvbFwEfCLFM5AaanStQ">
-    <bindings xmi:id="_-_E9drFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+M" command="_-9fpG7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_MSNbFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+R" command="_-9ozEbFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_NgVrFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+V" command="_-9ishbFwEfCLFM5AaanStQ"/>
-  </bindingTables>
+  <bindingTables xmi:id="_-_E9dbFwEfCLFM5AaanStQ" elementId="org.eclipse.jst.jsp.ui.structured.text.editor.jsp.scope" bindingContext="_-94qvbFwEfCLFM5AaanStQ"/>
   <bindingTables xmi:id="_-_E9d7FwEfCLFM5AaanStQ" elementId="org.eclipse.mylyn.tasks.ui.editors.task" bindingContext="_-94q0rFwEfCLFM5AaanStQ">
     <bindings xmi:id="_-_E9eLFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+M" command="_-9Y7ZLFwEfCLFM5AaanStQ"/>
     <bindings xmi:id="_-_J18rFwEfCLFM5AaanStQ" keySequence="ALT+SHIFT+C" command="_-9j6jrFwEfCLFM5AaanStQ"/>
@@ -1008,6 +1166,7 @@
     <bindings xmi:id="_-_P8lLFwEfCLFM5AaanStQ" keySequence="CTRL+Z" command="_-9ozGrFwEfCLFM5AaanStQ">
       <tags>platform:win32</tags>
     </bindings>
+    <bindings xmi:id="_Uhsc8LoaEfCmYsKOUmioyw" keySequence="CTRL+R" command="_UgVyIboaEfCmYsKOUmioyw"/>
   </bindingTables>
   <bindingTables xmi:id="_-_UOC7FwEfCLFM5AaanStQ" elementId="org.eclipse.mylyn.internal.wikitext.ui.editor.basicMarkupSourceContext" bindingContext="_-94q07FwEfCLFM5AaanStQ">
     <bindings xmi:id="_-_UODLFwEfCLFM5AaanStQ" keySequence="F1" command="_-9YUWLFwEfCLFM5AaanStQ"/>
@@ -1018,40 +1177,12 @@
   <bindingTables xmi:id="_-_WqQrFwEfCLFM5AaanStQ" elementId="org.eclipse.buildship.ui.contexts.taskview" bindingContext="_-94q1rFwEfCLFM5AaanStQ">
     <bindings xmi:id="_-_WqQ7FwEfCLFM5AaanStQ" keySequence="F5" command="_-9oMHbFwEfCLFM5AaanStQ"/>
   </bindingTables>
-  <bindingTables xmi:id="_-_ZGg7FwEfCLFM5AaanStQ" elementId="org.eclipse.jst.pagedesigner.editorContext" bindingContext="_-94qu7FwEfCLFM5AaanStQ">
-    <bindings xmi:id="_-_ZGhLFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+F9" command="_-9isa7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_ZGh7FwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+F10" command="_-9ozG7FwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_ZtkLFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+F11" command="_-9oMMrFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_ZtkrFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+F12" command="_-9ozLbFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_ZtmLFwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+F5" command="_-9m90LFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_cJ07FwEfCLFM5AaanStQ" keySequence="CTRL+F5" command="_-9khqbFwEfCLFM5AaanStQ"/>
-  </bindingTables>
-  <bindingTables xmi:id="_-_ZtlrFwEfCLFM5AaanStQ" elementId="org.eclipse.jst.jsf.facesconfig.editorContext" bindingContext="_-94q3LFwEfCLFM5AaanStQ">
-    <bindings xmi:id="_-_Ztl7FwEfCLFM5AaanStQ" keySequence="CTRL+SHIFT+F5" command="_-9m90LFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_cJ0rFwEfCLFM5AaanStQ" keySequence="CTRL+F5" command="_-9khqbFwEfCLFM5AaanStQ"/>
-  </bindingTables>
+  <bindingTables xmi:id="_-_ZGg7FwEfCLFM5AaanStQ" elementId="org.eclipse.jst.pagedesigner.editorContext" bindingContext="_-94qu7FwEfCLFM5AaanStQ"/>
+  <bindingTables xmi:id="_-_ZtlrFwEfCLFM5AaanStQ" elementId="org.eclipse.jst.jsf.facesconfig.editorContext" bindingContext="_-94q3LFwEfCLFM5AaanStQ"/>
   <bindingTables xmi:id="_-_bi1LFwEfCLFM5AaanStQ" elementId="org.eclipse.ui.console.ConsoleView" bindingContext="_-94qxLFwEfCLFM5AaanStQ">
     <bindings xmi:id="_-_bi1bFwEfCLFM5AaanStQ" keySequence="CTRL+INSERT" command="_-9lIrbFwEfCLFM5AaanStQ"/>
   </bindingTables>
-  <bindingTables xmi:id="_-_dX9LFwEfCLFM5AaanStQ" elementId="org.eclipse.tm.terminal.TerminalContext" bindingContext="_-94qzbFwEfCLFM5AaanStQ">
-    <bindings xmi:id="_-_dX9bFwEfCLFM5AaanStQ" keySequence="ALT+Y" command="_-9j6uLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_d_CLFwEfCLFM5AaanStQ" keySequence="ALT+A" command="_-9j6uLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_d_CbFwEfCLFM5AaanStQ" keySequence="ALT+B" command="_-9j6uLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_d_DLFwEfCLFM5AaanStQ" keySequence="ALT+C" command="_-9j6uLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_d_DbFwEfCLFM5AaanStQ" keySequence="ALT+D" command="_-9j6uLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_d_DrFwEfCLFM5AaanStQ" keySequence="ALT+E" command="_-9j6uLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_d_D7FwEfCLFM5AaanStQ" keySequence="ALT+F" command="_-9j6uLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_fNIrFwEfCLFM5AaanStQ" keySequence="ALT+G" command="_-9j6uLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_fNI7FwEfCLFM5AaanStQ" keySequence="ALT+P" command="_-9j6uLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_fNJbFwEfCLFM5AaanStQ" keySequence="ALT+R" command="_-9j6uLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_fNJ7FwEfCLFM5AaanStQ" keySequence="ALT+S" command="_-9j6uLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_fNKLFwEfCLFM5AaanStQ" keySequence="ALT+T" command="_-9j6uLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_fNKrFwEfCLFM5AaanStQ" keySequence="ALT+V" command="_-9j6uLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_fNK7FwEfCLFM5AaanStQ" keySequence="ALT+W" command="_-9j6uLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_f0MLFwEfCLFM5AaanStQ" keySequence="ALT+H" command="_-9j6uLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_f0MbFwEfCLFM5AaanStQ" keySequence="ALT+L" command="_-9j6uLFwEfCLFM5AaanStQ"/>
-    <bindings xmi:id="_-_f0MrFwEfCLFM5AaanStQ" keySequence="ALT+N" command="_-9j6uLFwEfCLFM5AaanStQ"/>
-  </bindingTables>
+  <bindingTables xmi:id="_-_dX9LFwEfCLFM5AaanStQ" elementId="org.eclipse.tm.terminal.TerminalContext" bindingContext="_-94qzbFwEfCLFM5AaanStQ"/>
   <bindingTables xmi:id="_-_hCUbFwEfCLFM5AaanStQ" elementId="org.eclipse.debug.ui.BreakpointView" bindingContext="_-94qobFwEfCLFM5AaanStQ">
     <bindings xmi:id="_-_hCUrFwEfCLFM5AaanStQ" keySequence="ALT+CR" command="_-9j6mrFwEfCLFM5AaanStQ"/>
   </bindingTables>
@@ -1100,6 +1231,35 @@
   <bindingTables xmi:id="_AZ9AA7FxEfCLFM5AaanStQ" bindingContext="_AZ9AArFxEfCLFM5AaanStQ"/>
   <bindingTables xmi:id="_AZ9ABbFxEfCLFM5AaanStQ" bindingContext="_AZ9ABLFxEfCLFM5AaanStQ"/>
   <bindingTables xmi:id="_AZ9AB7FxEfCLFM5AaanStQ" bindingContext="_AZ9ABrFxEfCLFM5AaanStQ"/>
+  <bindingTables xmi:id="_Uhm9YLoaEfCmYsKOUmioyw" elementId="org.eclipse.terminal.EditContext" bindingContext="_UgimYLoaEfCmYsKOUmioyw">
+    <bindings xmi:id="_Uhm9YboaEfCmYsKOUmioyw" keySequence="CTRL+SHIFT+V" command="_UgXARLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_UhqnwLoaEfCmYsKOUmioyw" keySequence="CTRL+SHIFT+C" command="_UgUj_roaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_UhxVcLoaEfCmYsKOUmioyw" keySequence="ALT+ARROW_UP" command="_UgWZJ7oaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_UhxVcboaEfCmYsKOUmioyw" keySequence="ALT+ARROW_RIGHT" command="_UgWZL7oaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uhx8gLoaEfCmYsKOUmioyw" keySequence="SHIFT+INSERT" command="_UgXARLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh0YwLoaEfCmYsKOUmioyw" keySequence="CTRL+INSERT" command="_UgUj_roaEfCmYsKOUmioyw"/>
+  </bindingTables>
+  <bindingTables xmi:id="_Uh1m4roaEfCmYsKOUmioyw" elementId="org.eclipse.terminal.TerminalContext" bindingContext="_UgimYroaEfCmYsKOUmioyw">
+    <bindings xmi:id="_Uh1m47oaEfCmYsKOUmioyw" keySequence="ALT+Y" command="_UgVLDLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh3cELoaEfCmYsKOUmioyw" keySequence="ALT+A" command="_UgVLDLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh3cEboaEfCmYsKOUmioyw" keySequence="ALT+B" command="_UgVLDLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh3cEroaEfCmYsKOUmioyw" keySequence="ALT+C" command="_UgVLDLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh3cE7oaEfCmYsKOUmioyw" keySequence="ALT+D" command="_UgVLDLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh3cFLoaEfCmYsKOUmioyw" keySequence="ALT+E" command="_UgVLDLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh3cFboaEfCmYsKOUmioyw" keySequence="ALT+F" command="_UgVLDLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh3cFroaEfCmYsKOUmioyw" keySequence="ALT+G" command="_UgVLDLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh3cF7oaEfCmYsKOUmioyw" keySequence="ALT+P" command="_UgVLDLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh3cGLoaEfCmYsKOUmioyw" keySequence="ALT+R" command="_UgVLDLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh3cGboaEfCmYsKOUmioyw" keySequence="ALT+S" command="_UgVLDLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh3cGroaEfCmYsKOUmioyw" keySequence="ALT+T" command="_UgVLDLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh3cG7oaEfCmYsKOUmioyw" keySequence="ALT+V" command="_UgVLDLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh3cHLoaEfCmYsKOUmioyw" keySequence="ALT+W" command="_UgVLDLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh3cHboaEfCmYsKOUmioyw" keySequence="ALT+H" command="_UgVLDLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh3cHroaEfCmYsKOUmioyw" keySequence="ALT+L" command="_UgVLDLoaEfCmYsKOUmioyw"/>
+    <bindings xmi:id="_Uh3cH7oaEfCmYsKOUmioyw" keySequence="ALT+N" command="_UgVLDLoaEfCmYsKOUmioyw"/>
+  </bindingTables>
+  <bindingTables xmi:id="_V12zgLoaEfCmYsKOUmioyw" bindingContext="_V11lYLoaEfCmYsKOUmioyw"/>
+  <bindingTables xmi:id="_V13akboaEfCmYsKOUmioyw" bindingContext="_V13akLoaEfCmYsKOUmioyw"/>
   <rootContext xmi:id="_-7O_SrFwEfCLFM5AaanStQ" elementId="org.eclipse.ui.contexts.dialogAndWindow" contributorURI="platform:/plugin/org.eclipse.platform" name="In Dialogs and Windows" description="Either a dialog or a window is open">
     <children xmi:id="_-7O_S7FwEfCLFM5AaanStQ" elementId="org.eclipse.ui.contexts.window" contributorURI="platform:/plugin/org.eclipse.platform" name="In Windows" description="A window is open">
       <children xmi:id="_-7O_TLFwEfCLFM5AaanStQ" elementId="org.eclipse.e4.ui.contexts.views" contributorURI="platform:/plugin/org.eclipse.platform" name="%bindingcontext.name.bindingView"/>
@@ -1164,6 +1324,9 @@
       <children xmi:id="_-94q2rFwEfCLFM5AaanStQ" elementId="org.eclipse.egit.ui.RepositoriesView" name="In Git Repositories View">
         <children xmi:id="_-94q27FwEfCLFM5AaanStQ" elementId="org.eclipse.egit.ui.RepositoriesView.SingleRepository" name="In Git Repositories View"/>
       </children>
+      <children xmi:id="_UgimYLoaEfCmYsKOUmioyw" elementId="org.eclipse.terminal.EditContext" name="Terminal Control in Focus" description="Show modified keyboard shortcuts in context menu"/>
+      <children xmi:id="_UgimYboaEfCmYsKOUmioyw" elementId="org.eclipse.terminal.view.ui.TerminalsView" name="In Terminal View" description="Show modified keyboard shortcuts in context menu"/>
+      <children xmi:id="_UgimYroaEfCmYsKOUmioyw" elementId="org.eclipse.terminal.TerminalContext" name="Terminal Typing Connected" description="Override ALT+x menu access keys while typing into the Terminal"/>
     </children>
     <children xmi:id="_-7O_TbFwEfCLFM5AaanStQ" elementId="org.eclipse.ui.contexts.dialog" contributorURI="platform:/plugin/org.eclipse.platform" name="In Dialogs" description="A dialog is open"/>
   </rootContext>
@@ -1219,11 +1382,13 @@
   <rootContext xmi:id="_AZ9AArFxEfCLFM5AaanStQ" elementId="org.eclipse.wst.server.ui.internal.webbrowser.actionSet" name="Auto::org.eclipse.wst.server.ui.internal.webbrowser.actionSet"/>
   <rootContext xmi:id="_AZ9ABLFxEfCLFM5AaanStQ" elementId="org.eclipse.wst.web.ui.wizardsActionSet" name="Auto::org.eclipse.wst.web.ui.wizardsActionSet"/>
   <rootContext xmi:id="_AZ9ABrFxEfCLFM5AaanStQ" elementId="org.eclipse.wst.ws.explorer.explorer" name="Auto::org.eclipse.wst.ws.explorer.explorer"/>
+  <rootContext xmi:id="_V11lYLoaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.launchActionSet" name="Auto::org.eclipse.linuxtools.docker.launchActionSet"/>
+  <rootContext xmi:id="_V13akLoaEfCmYsKOUmioyw" elementId="org.springsource.ide.eclipse.commons.launch.actionSet" name="Auto::org.springsource.ide.eclipse.commons.launch.actionSet"/>
   <descriptors xmi:id="__GJ10LFwEfCLFM5AaanStQ" elementId="org.eclipse.e4.ui.compatibility.editor" allowMultiple="true" category="org.eclipse.e4.primaryDataStack" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityEditor">
     <tags>Editor</tags>
     <tags>removeOnHide</tags>
   </descriptors>
-  <descriptors xmi:id="_AFQiYLFxEfCLFM5AaanStQ" elementId="org.eclipse.ant.ui.views.AntView" label="Ant" iconURI="platform:/plugin/org.eclipse.ant.ui/icons/full/eview16/ant_view.png" tooltip="" category="Ant" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFQiYLFxEfCLFM5AaanStQ" elementId="org.eclipse.ant.ui.views.AntView" label="Ant" iconURI="platform:/plugin/org.eclipse.ant.ui/icons/full/eview16/ant_view.svg" tooltip="" category="Ant" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.ant.internal.ui.views.AntView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.ant.ui"/>
     <tags>View</tags>
@@ -1241,75 +1406,51 @@
     <tags>View</tags>
     <tags>categoryTag:Gradle</tags>
   </descriptors>
-  <descriptors xmi:id="_AFUz0LFxEfCLFM5AaanStQ" elementId="org.eclipse.datatools.connectivity.DataSourceExplorerNavigator" label="Data Source Explorer" iconURI="platform:/plugin/org.eclipse.datatools.connectivity.ui.dse/icons/full/cview16/enterprise_explorer.gif" tooltip="" category="Data Management" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.datatools.connectivity.ui.dse.views.DataSourceExplorerView"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.datatools.connectivity.ui.dse"/>
-    <tags>View</tags>
-    <tags>categoryTag:Data Management</tags>
-  </descriptors>
-  <descriptors xmi:id="_AFVa4LFxEfCLFM5AaanStQ" elementId="org.eclipse.datatools.sqltools.plan.planView" label="Execution Plan" iconURI="platform:/plugin/org.eclipse.datatools.sqltools.plan/icons/sqlplan.gif" tooltip="" category="Data Management" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.datatools.sqltools.plan.internal.ui.view.PlanView"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.datatools.sqltools.plan"/>
-    <tags>View</tags>
-    <tags>categoryTag:Data Management</tags>
-  </descriptors>
-  <descriptors xmi:id="_AFWpALFxEfCLFM5AaanStQ" elementId="org.eclipse.datatools.sqltools.result.resultView" label="SQL Results" iconURI="platform:/plugin/org.eclipse.datatools.sqltools.result.ui/icons/sqlresult.gif" tooltip="" category="Data Management" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.datatools.sqltools.result.internal.ui.view.ResultsView"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.datatools.sqltools.result.ui"/>
-    <tags>View</tags>
-    <tags>categoryTag:Data Management</tags>
-  </descriptors>
-  <descriptors xmi:id="_AFX3ILFxEfCLFM5AaanStQ" elementId="org.eclipse.debug.ui.DebugView" label="Debug" iconURI="platform:/plugin/org.eclipse.debug.ui/icons/full/eview16/debug_view.png" tooltip="" category="Debug" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFX3ILFxEfCLFM5AaanStQ" elementId="org.eclipse.debug.ui.DebugView" label="Debug" iconURI="platform:/plugin/org.eclipse.debug.ui/icons/full/eview16/debug_view.svg" tooltip="" category="Debug" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.debug.internal.ui.views.launch.LaunchView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.debug.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Debug</tags>
   </descriptors>
-  <descriptors xmi:id="_AFZFQLFxEfCLFM5AaanStQ" elementId="org.eclipse.debug.ui.BreakpointView" label="Breakpoints" iconURI="platform:/plugin/org.eclipse.debug.ui/icons/full/eview16/breakpoint_view.png" tooltip="" allowMultiple="true" category="Debug" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFZFQLFxEfCLFM5AaanStQ" elementId="org.eclipse.debug.ui.BreakpointView" label="Breakpoints" iconURI="platform:/plugin/org.eclipse.debug.ui/icons/full/eview16/breakpoint_view.svg" tooltip="" allowMultiple="true" category="Debug" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.debug.internal.ui.views.breakpoints.BreakpointsView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.debug.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Debug</tags>
   </descriptors>
-  <descriptors xmi:id="_AFZFQbFxEfCLFM5AaanStQ" elementId="org.eclipse.debug.ui.VariableView" label="Variables" iconURI="platform:/plugin/org.eclipse.debug.ui/icons/full/eview16/variable_view.png" tooltip="" allowMultiple="true" category="Debug" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFZFQbFxEfCLFM5AaanStQ" elementId="org.eclipse.debug.ui.VariableView" label="Variables" iconURI="platform:/plugin/org.eclipse.debug.ui/icons/full/eview16/variable_view.svg" tooltip="" allowMultiple="true" category="Debug" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.debug.internal.ui.views.variables.VariablesView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.debug.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Debug</tags>
   </descriptors>
-  <descriptors xmi:id="_AFZsULFxEfCLFM5AaanStQ" elementId="org.eclipse.debug.ui.ExpressionView" label="Expressions" iconURI="platform:/plugin/org.eclipse.debug.ui/icons/full/eview16/watchlist_view.png" tooltip="" allowMultiple="true" category="Debug" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFZsULFxEfCLFM5AaanStQ" elementId="org.eclipse.debug.ui.ExpressionView" label="Expressions" iconURI="platform:/plugin/org.eclipse.debug.ui/icons/full/eview16/watchlist_view.svg" tooltip="" allowMultiple="true" category="Debug" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.debug.internal.ui.views.expression.ExpressionView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.debug.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Debug</tags>
   </descriptors>
-  <descriptors xmi:id="_AFaTYLFxEfCLFM5AaanStQ" elementId="org.eclipse.debug.ui.RegisterView" label="Registers" iconURI="platform:/plugin/org.eclipse.debug.ui/icons/full/eview16/register_view.png" tooltip="" allowMultiple="true" category="Debug" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFaTYLFxEfCLFM5AaanStQ" elementId="org.eclipse.debug.ui.RegisterView" label="Registers" iconURI="platform:/plugin/org.eclipse.debug.ui/icons/full/eview16/register_view.svg" tooltip="" allowMultiple="true" category="Debug" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.debug.internal.ui.views.registers.RegistersView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.debug.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Debug</tags>
   </descriptors>
-  <descriptors xmi:id="_AFa6cLFxEfCLFM5AaanStQ" elementId="org.eclipse.debug.ui.ModuleView" label="Modules" iconURI="platform:/plugin/org.eclipse.debug.ui/icons/full/eview16/module_view.png" tooltip="" allowMultiple="true" category="Debug" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFa6cLFxEfCLFM5AaanStQ" elementId="org.eclipse.debug.ui.ModuleView" label="Modules" iconURI="platform:/plugin/org.eclipse.debug.ui/icons/full/eview16/module_view.svg" tooltip="" allowMultiple="true" category="Debug" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.debug.internal.ui.views.modules.ModulesView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.debug.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Debug</tags>
   </descriptors>
-  <descriptors xmi:id="_AFa6cbFxEfCLFM5AaanStQ" elementId="org.eclipse.debug.ui.MemoryView" label="Memory" iconURI="platform:/plugin/org.eclipse.debug.ui/icons/full/eview16/memory_view.png" tooltip="" allowMultiple="true" category="Debug" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFa6cbFxEfCLFM5AaanStQ" elementId="org.eclipse.debug.ui.MemoryView" label="Memory" iconURI="platform:/plugin/org.eclipse.debug.ui/icons/full/eview16/memory_view.svg" tooltip="" allowMultiple="true" category="Debug" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.debug.internal.ui.views.memory.MemoryView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.debug.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Debug</tags>
   </descriptors>
-  <descriptors xmi:id="_AFbhgLFxEfCLFM5AaanStQ" elementId="org.eclipse.debug.ui.launchView" label="Launch Configurations" iconURI="platform:/plugin/org.eclipse.debug.ui.launchview/icons/run_exc.png" tooltip="" category="Debug" closeable="true" contributionURI="bundleclass://org.eclipse.debug.ui.launchview/org.eclipse.debug.ui.launchview.internal.view.LaunchViewImpl">
+  <descriptors xmi:id="_AFbhgLFxEfCLFM5AaanStQ" elementId="org.eclipse.debug.ui.launchView" label="Launch Configurations" iconURI="platform:/plugin/org.eclipse.debug.ui.launchview/icons/run_exc.svg" tooltip="" category="Debug" closeable="true" contributionURI="bundleclass://org.eclipse.debug.ui.launchview/org.eclipse.debug.ui.launchview.internal.view.LaunchViewImpl">
     <tags>View</tags>
     <tags>categoryTag:Debug</tags>
-  </descriptors>
-  <descriptors xmi:id="_AFcIkLFxEfCLFM5AaanStQ" elementId="org.eclipse.eclemma.ui.CoverageView" label="Coverage" iconURI="platform:/plugin/org.eclipse.eclemma.ui/icons/full/eview16/coverage.png" tooltip="" category="Java" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.eclemma.internal.ui.coverageview.CoverageView"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.eclemma.ui"/>
-    <tags>View</tags>
-    <tags>categoryTag:Java</tags>
   </descriptors>
   <descriptors xmi:id="_AFdWsLFxEfCLFM5AaanStQ" elementId="org.eclipse.egit.ui.RepositoriesView" label="Git Repositories" iconURI="platform:/plugin/org.eclipse.egit.ui/icons/eview16/repo_rep.png" tooltip="" category="Git" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.egit.ui.internal.repository.RepositoriesView"/>
@@ -1342,13 +1483,7 @@
     <tags>View</tags>
     <tags>categoryTag:Git</tags>
   </descriptors>
-  <descriptors xmi:id="_AFhoILFxEfCLFM5AaanStQ" elementId="org.eclipse.gef.ui.palette_view" label="Palette" iconURI="platform:/plugin/org.eclipse.gef/icons/palette_view.png" tooltip="" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.gef.ui.views.palette.PaletteView"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.gef"/>
-    <tags>View</tags>
-    <tags>categoryTag:General</tags>
-  </descriptors>
-  <descriptors xmi:id="_AFi2QLFxEfCLFM5AaanStQ" elementId="org.eclipse.help.ui.HelpView" label="Help" iconURI="platform:/plugin/org.eclipse.help.ui/icons/view16/help_view.png" tooltip="" category="Help" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFi2QLFxEfCLFM5AaanStQ" elementId="org.eclipse.help.ui.HelpView" label="Help" iconURI="platform:/plugin/org.eclipse.help.ui/icons/view16/help_view.svg" tooltip="" category="Help" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.help.ui.internal.views.HelpView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.help.ui"/>
     <tags>View</tags>
@@ -1366,107 +1501,77 @@
     <tags>View</tags>
     <tags>categoryTag:Java</tags>
   </descriptors>
-  <descriptors xmi:id="_AFlSgLFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.debug.ui.DisplayView" label="Debug Shell" iconURI="platform:/plugin/org.eclipse.jdt.debug.ui/icons/full/etool16/disp_sbook.png" tooltip="" category="Debug" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFlSgLFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.debug.ui.DisplayView" label="Debug Shell" iconURI="platform:/plugin/org.eclipse.jdt.debug.ui/icons/full/etool16/disp_sbook.svg" tooltip="" category="Debug" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.jdt.internal.debug.ui.display.DisplayView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.jdt.debug.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Debug</tags>
   </descriptors>
-  <descriptors xmi:id="_AFmgoLFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.junit.ResultView" label="JUnit" iconURI="platform:/plugin/org.eclipse.jdt.junit/icons/full/eview16/junit.png" tooltip="" category="Java" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFmgoLFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.junit.ResultView" label="JUnit" iconURI="platform:/plugin/org.eclipse.jdt.junit/icons/full/eview16/junit.svg" tooltip="" category="Java" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.jdt.internal.junit.ui.TestRunnerViewPart"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.jdt.junit"/>
     <tags>View</tags>
     <tags>categoryTag:Java</tags>
   </descriptors>
-  <descriptors xmi:id="_AFnuwLFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.ui.PackageExplorer" label="Package Explorer" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/package.png" tooltip="" category="Java" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFnuwLFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.ui.PackageExplorer" label="Package Explorer" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/package.svg" tooltip="" category="Java" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.jdt.internal.ui.packageview.PackageExplorerPart"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.jdt.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Java</tags>
   </descriptors>
-  <descriptors xmi:id="_AFqLALFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.ui.TypeHierarchy" label="Type Hierarchy" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/class_hi.png" tooltip="" category="Java" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFqLALFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.ui.TypeHierarchy" label="Type Hierarchy" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/class_hi.svg" tooltip="" category="Java" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.jdt.internal.ui.typehierarchy.TypeHierarchyViewPart"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.jdt.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Java</tags>
   </descriptors>
-  <descriptors xmi:id="_AFqyELFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.ui.ProjectsView" label="Projects" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/projects.png" tooltip="" category="Java Browsing" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFqyELFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.ui.ProjectsView" label="Projects" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/projects.svg" tooltip="" category="Java Browsing" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.jdt.internal.ui.browsing.ProjectsView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.jdt.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Java Browsing</tags>
   </descriptors>
-  <descriptors xmi:id="_AFqyEbFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.ui.PackagesView" label="Packages" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/packages.png" tooltip="" category="Java Browsing" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFqyEbFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.ui.PackagesView" label="Packages" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/packages.svg" tooltip="" category="Java Browsing" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.jdt.internal.ui.browsing.PackagesView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.jdt.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Java Browsing</tags>
   </descriptors>
-  <descriptors xmi:id="_AFrZILFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.ui.TypesView" label="Types" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/types.png" tooltip="" category="Java Browsing" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFrZILFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.ui.TypesView" label="Types" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/types.svg" tooltip="" category="Java Browsing" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.jdt.internal.ui.browsing.TypesView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.jdt.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Java Browsing</tags>
   </descriptors>
-  <descriptors xmi:id="_AFrZIbFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.ui.MembersView" label="Members" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/members.png" tooltip="" category="Java Browsing" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFrZIbFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.ui.MembersView" label="Members" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/members.svg" tooltip="" category="Java Browsing" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.jdt.internal.ui.browsing.MembersView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.jdt.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Java Browsing</tags>
   </descriptors>
-  <descriptors xmi:id="_AFsAMLFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.callhierarchy.view" label="Call Hierarchy" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/call_hierarchy.png" tooltip="" allowMultiple="true" category="Java" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFsAMLFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.callhierarchy.view" label="Call Hierarchy" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/call_hierarchy.svg" tooltip="" allowMultiple="true" category="Java" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.jdt.internal.ui.callhierarchy.CallHierarchyViewPart"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.jdt.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Java</tags>
   </descriptors>
-  <descriptors xmi:id="_AFsnQLFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.texteditor.TemplatesView" label="Templates" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/templates.png" tooltip="" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFsnQLFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.texteditor.TemplatesView" label="Templates" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/templates.svg" tooltip="" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.ui.texteditor.templates.TemplatesView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.jdt.ui"/>
     <tags>View</tags>
     <tags>categoryTag:General</tags>
   </descriptors>
-  <descriptors xmi:id="_AFtOULFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.ui.SourceView" label="Declaration" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/source.png" tooltip="" category="Java" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFtOULFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.ui.SourceView" label="Declaration" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/source.svg" tooltip="" category="Java" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.jdt.internal.ui.infoviews.SourceView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.jdt.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Java</tags>
   </descriptors>
-  <descriptors xmi:id="_AFt1YLFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.ui.JavadocView" label="Javadoc" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/javadoc.png" tooltip="" category="Java" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFt1YLFxEfCLFM5AaanStQ" elementId="org.eclipse.jdt.ui.JavadocView" label="Javadoc" iconURI="platform:/plugin/org.eclipse.jdt.ui/icons/full/eview16/javadoc.svg" tooltip="" category="Java" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.jdt.internal.ui.infoviews.JavadocView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.jdt.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Java</tags>
-  </descriptors>
-  <descriptors xmi:id="_AFt1YbFxEfCLFM5AaanStQ" elementId="org.eclipse.jpt.ui.jpaStructureView" label="JPA Structure" iconURI="platform:/plugin/org.eclipse.jpt.jpa.ui/images/views/jpa-structure.gif" tooltip="" category="JPA" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.jpt.jpa.ui.internal.views.JpaStructureView"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.jpt.jpa.ui"/>
-    <tags>View</tags>
-    <tags>categoryTag:JPA</tags>
-  </descriptors>
-  <descriptors xmi:id="_AFvDgLFxEfCLFM5AaanStQ" elementId="org.eclipse.jpt.ui.jpaDetailsView" label="JPA Details" iconURI="platform:/plugin/org.eclipse.jpt.jpa.ui/images/views/jpa-details.gif" tooltip="" category="JPA" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.jpt.jpa.ui.internal.views.JpaDetailsView"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.jpt.jpa.ui"/>
-    <tags>View</tags>
-    <tags>categoryTag:JPA</tags>
-  </descriptors>
-  <descriptors xmi:id="_AFvqkLFxEfCLFM5AaanStQ" elementId="org.eclipse.jst.jsf.ui.component.ComponentTreeView" label="JSF Component Tree" iconURI="platform:/plugin/org.eclipse.ui/icons/full/eview16/defaultview_misc.png" tooltip="" category="JavaServer Faces" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.jst.jsf.ui.internal.component.ComponentTreeView"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.jst.jsf.ui"/>
-    <tags>View</tags>
-    <tags>categoryTag:JavaServer Faces</tags>
-  </descriptors>
-  <descriptors xmi:id="_AFwRoLFxEfCLFM5AaanStQ" elementId="org.eclipse.jst.jsf.ui.tagregistry.TagRegistryView" label="Tag Registry" iconURI="platform:/plugin/org.eclipse.jst.jsf.ui/icons/obj16/library_obj.gif" tooltip="" category="JavaServer Faces" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.jst.jsf.ui.internal.tagregistry.TagRegistryView"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.jst.jsf.ui"/>
-    <tags>View</tags>
-    <tags>categoryTag:JavaServer Faces</tags>
-  </descriptors>
-  <descriptors xmi:id="_AFxfwLFxEfCLFM5AaanStQ" elementId="org.eclipse.jst.ws.jaxws.ui.views.AnnotationsView" label="Annotation Properties" iconURI="platform:/plugin/org.eclipse.jst.ws.jaxws.ui/icons/eview16/prop_ps.gif" tooltip="" category="Web Services" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.jst.ws.internal.jaxws.ui.views.AnnotationsView"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.jst.ws.jaxws.ui"/>
-    <tags>View</tags>
-    <tags>categoryTag:Web Services</tags>
   </descriptors>
   <descriptors xmi:id="_AFyG0LFxEfCLFM5AaanStQ" elementId="org.eclipse.lsp4e.callHierarchy.callHierarchyView" label="Call Hierarchy" iconURI="platform:/plugin/org.eclipse.lsp4e/icons/full/dlcl16/call_hierarchy.gif" tooltip="" category="Language Servers" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.lsp4e.callhierarchy.CallHierarchyView"/>
@@ -1480,41 +1585,29 @@
     <tags>View</tags>
     <tags>categoryTag:Language Servers</tags>
   </descriptors>
-  <descriptors xmi:id="_AFz8ALFxEfCLFM5AaanStQ" elementId="org.eclipse.lsp4e.ui.languageServersView" label="Language Servers" iconURI="platform:/plugin/org.eclipse.ui/icons/full/eview16/defaultview_misc.png" tooltip="" category="Language Servers" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AFz8ALFxEfCLFM5AaanStQ" elementId="org.eclipse.lsp4e.ui.languageServersView" label="Language Servers" iconURI="platform:/plugin/org.eclipse.ui/icons/full/eview16/defaultview_misc.svg" tooltip="" category="Language Servers" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.lsp4e.ui.LanguageServersView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.lsp4e"/>
     <tags>View</tags>
     <tags>categoryTag:Language Servers</tags>
   </descriptors>
-  <descriptors xmi:id="_AF0jELFxEfCLFM5AaanStQ" elementId="org.eclipse.m2e.core.views.MavenRepositoryView" label="Maven Repositories" iconURI="platform:/plugin/org.eclipse.m2e.core.ui/icons/maven_indexes.png" tooltip="" category="Maven" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AF0jELFxEfCLFM5AaanStQ" elementId="org.eclipse.m2e.core.views.MavenRepositoryView" label="Maven Repositories" iconURI="platform:/plugin/org.eclipse.m2e.core.ui/icons/maven_indexes.svg" tooltip="" category="Maven" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.m2e.core.ui.internal.views.MavenRepositoryView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.m2e.core.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Maven</tags>
   </descriptors>
-  <descriptors xmi:id="_AF1xMLFxEfCLFM5AaanStQ" elementId="org.eclipse.m2e.core.views.MavenLifecycleMappingsView" label="Maven Lifecycle Mappings" iconURI="platform:/plugin/org.eclipse.m2e.core.ui/icons/main_tab.png" tooltip="" category="Maven" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AF1xMLFxEfCLFM5AaanStQ" elementId="org.eclipse.m2e.core.views.MavenLifecycleMappingsView" label="Maven Lifecycle Mappings" iconURI="platform:/plugin/org.eclipse.m2e.core.ui/icons/main_tab.svg" tooltip="" category="Maven" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.m2e.core.ui.internal.views.MavenLifecycleMappingsView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.m2e.core.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Maven</tags>
   </descriptors>
-  <descriptors xmi:id="_AF2YQLFxEfCLFM5AaanStQ" elementId="org.eclipse.m2e.core.views.MavenBuild" label="Maven Workspace Build" iconURI="platform:/plugin/org.eclipse.ui/icons/full/eview16/defaultview_misc.png" tooltip="" category="Maven" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AF2YQLFxEfCLFM5AaanStQ" elementId="org.eclipse.m2e.core.views.MavenBuild" label="Maven Workspace Build" iconURI="platform:/plugin/org.eclipse.ui/icons/full/eview16/defaultview_misc.svg" tooltip="" category="Maven" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.m2e.core.ui.internal.views.build.BuildDebugView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.m2e.core.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Maven</tags>
-  </descriptors>
-  <descriptors xmi:id="_AF2YQbFxEfCLFM5AaanStQ" elementId="org.eclipse.mylyn.builds.navigator.builds" label="Builds" iconURI="platform:/plugin/org.eclipse.mylyn.builds.ui/icons/eview16/build-view.png" tooltip="" category="Mylyn" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.mylyn.internal.builds.ui.view.BuildsView"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.mylyn.builds.ui"/>
-    <tags>View</tags>
-    <tags>categoryTag:Mylyn</tags>
-  </descriptors>
-  <descriptors xmi:id="_AF3mYLFxEfCLFM5AaanStQ" elementId="org.eclipse.mylyn.commons.identity.ui.navigator.People" label="People" iconURI="platform:/plugin/org.eclipse.mylyn.commons.identity.ui/icons/obj16/people.gif" tooltip="" category="Mylyn" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.mylyn.internal.commons.identity.ui.PeopleView"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.mylyn.commons.identity.ui"/>
-    <tags>View</tags>
-    <tags>categoryTag:Mylyn</tags>
   </descriptors>
   <descriptors xmi:id="_AF4NcLFxEfCLFM5AaanStQ" elementId="org.eclipse.mylyn.commons.repositories.ui.navigator.Repositories" label="Team Repositories" iconURI="platform:/plugin/org.eclipse.mylyn.commons.repositories.ui/icons/eview16/repositories.gif" tooltip="" category="Mylyn" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.mylyn.internal.commons.repositories.ui.RepositoriesView"/>
@@ -1522,38 +1615,19 @@
     <tags>View</tags>
     <tags>categoryTag:Mylyn</tags>
   </descriptors>
-  <descriptors xmi:id="_AF40gLFxEfCLFM5AaanStQ" elementId="org.eclipse.mylyn.reviews.Explorer" label="Review" iconURI="platform:/plugin/org.eclipse.mylyn.reviews.ui/icons/obj16/review.png" tooltip="View artifacts and comments associated with reviews." category="Mylyn" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.mylyn.internal.reviews.ui.views.ReviewExplorer"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.mylyn.reviews.ui"/>
-    <tags>View</tags>
-    <tags>categoryTag:Mylyn</tags>
-  </descriptors>
-  <descriptors xmi:id="_AF5bkLFxEfCLFM5AaanStQ" elementId="org.eclipse.mylyn.tasks.ui.views.tasks" label="Task List" iconURI="platform:/plugin/org.eclipse.mylyn.tasks.ui/icons/eview16/task-list.png" tooltip="" allowMultiple="true" category="Mylyn" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AF5bkLFxEfCLFM5AaanStQ" elementId="org.eclipse.mylyn.tasks.ui.views.tasks" label="Task List" iconURI="platform:/plugin/org.eclipse.mylyn.tasks.ui/icons/eview16/task-list.svg" tooltip="" allowMultiple="true" category="Mylyn" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.mylyn.internal.tasks.ui.views.TaskListView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.mylyn.tasks.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Mylyn</tags>
   </descriptors>
-  <descriptors xmi:id="_AF6CoLFxEfCLFM5AaanStQ" elementId="org.eclipse.mylyn.tasks.ui.views.repositories" label="Task Repositories" iconURI="platform:/plugin/org.eclipse.mylyn.tasks.ui/icons/eview16/repositories.png" tooltip="" category="Mylyn" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AF6CoLFxEfCLFM5AaanStQ" elementId="org.eclipse.mylyn.tasks.ui.views.repositories" label="Task Repositories" iconURI="platform:/plugin/org.eclipse.mylyn.tasks.ui/icons/eview16/repositories.svg" tooltip="" category="Mylyn" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.mylyn.internal.tasks.ui.views.TaskRepositoriesView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.mylyn.tasks.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Mylyn</tags>
   </descriptors>
-  <descriptors xmi:id="_AF6psLFxEfCLFM5AaanStQ" elementId="org.eclipse.oomph.p2.ui.RepositoryExplorer" label="Repository Explorer" iconURI="platform:/plugin/org.eclipse.oomph.p2.ui/icons/obj16/repository.gif" tooltip="" category="Oomph" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.oomph.p2.internal.ui.RepositoryExplorer"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.oomph.p2.ui"/>
-    <tags>View</tags>
-    <tags>categoryTag:Oomph</tags>
-  </descriptors>
-  <descriptors xmi:id="_AF7QwLFxEfCLFM5AaanStQ" elementId="org.eclipse.oomph.setup.presentation.NotificationView" label="Notification" iconURI="platform:/plugin/org.eclipse.oomph.setup.editor/icons/notification.png" tooltip="" allowMultiple="true" category="Oomph" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.oomph.setup.presentation.NotificationViewPart"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.oomph.setup.editor"/>
-    <tags>View</tags>
-    <tags>categoryTag:Oomph</tags>
-    <tags>NoRestore</tags>
-  </descriptors>
-  <descriptors xmi:id="_AF8e4LFxEfCLFM5AaanStQ" elementId="org.eclipse.pde.api.tools.ui.views.apitooling.views.apitoolingview" label="API Tools" iconURI="platform:/plugin/org.eclipse.pde.api.tools.ui/icons/full/obj16/api_tools.png" tooltip="" category="API Tools" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AF8e4LFxEfCLFM5AaanStQ" elementId="org.eclipse.pde.api.tools.ui.views.apitooling.views.apitoolingview" label="API Tools" iconURI="platform:/plugin/org.eclipse.pde.api.tools.ui/icons/full/obj16/api_tools.svg" tooltip="" category="API Tools" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.pde.api.tools.ui.internal.views.APIToolingView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.pde.api.tools.ui"/>
     <tags>View</tags>
@@ -1565,163 +1639,145 @@
     <tags>View</tags>
     <tags>categoryTag:OSGi</tags>
   </descriptors>
-  <descriptors xmi:id="_AF-7ILFxEfCLFM5AaanStQ" elementId="org.eclipse.pde.runtime.RegistryBrowser" label="Plug-in Registry" iconURI="platform:/plugin/org.eclipse.pde.runtime/icons/eview16/registry.png" tooltip="" category="Plug-in Development" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AF-7ILFxEfCLFM5AaanStQ" elementId="org.eclipse.pde.runtime.RegistryBrowser" label="Plug-in Registry" iconURI="platform:/plugin/org.eclipse.pde.runtime/icons/eview16/registry.svg" tooltip="" category="Plug-in Development" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.pde.internal.runtime.registry.RegistryBrowser"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.pde.runtime"/>
     <tags>View</tags>
     <tags>categoryTag:Plug-in Development</tags>
   </descriptors>
-  <descriptors xmi:id="_AGAJQLFxEfCLFM5AaanStQ" elementId="org.eclipse.pde.ui.PluginsView" label="Plug-ins" iconURI="platform:/plugin/org.eclipse.pde.ui/icons/eview16/plugin_depend.png" tooltip="" category="Plug-in Development" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGAJQLFxEfCLFM5AaanStQ" elementId="org.eclipse.pde.ui.PluginsView" label="Plug-ins" iconURI="platform:/plugin/org.eclipse.pde.ui/icons/eview16/plugin_depend.svg" tooltip="" category="Plug-in Development" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.pde.internal.ui.views.plugins.PluginsView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.pde.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Plug-in Development</tags>
   </descriptors>
-  <descriptors xmi:id="_AGB-cLFxEfCLFM5AaanStQ" elementId="org.eclipse.pde.ui.FeaturesView" label="Features" iconURI="platform:/plugin/org.eclipse.pde.ui/icons/obj16/feature_obj.png" tooltip="" category="Plug-in Development" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGB-cLFxEfCLFM5AaanStQ" elementId="org.eclipse.pde.ui.FeaturesView" label="Features" iconURI="platform:/plugin/org.eclipse.pde.ui/icons/obj16/feature_obj.svg" tooltip="" category="Plug-in Development" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.pde.internal.ui.views.features.FeaturesView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.pde.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Plug-in Development</tags>
   </descriptors>
-  <descriptors xmi:id="_AGClgLFxEfCLFM5AaanStQ" elementId="org.eclipse.pde.ui.DependenciesView" label="Plug-in Dependencies" iconURI="platform:/plugin/org.eclipse.pde.ui/icons/obj16/req_plugins_obj.png" tooltip="" category="Plug-in Development" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGClgLFxEfCLFM5AaanStQ" elementId="org.eclipse.pde.ui.DependenciesView" label="Plug-in Dependencies" iconURI="platform:/plugin/org.eclipse.pde.ui/icons/obj16/req_plugins_obj.svg" tooltip="" category="Plug-in Development" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.pde.internal.ui.views.dependencies.DependenciesView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.pde.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Plug-in Development</tags>
   </descriptors>
-  <descriptors xmi:id="_AGClgbFxEfCLFM5AaanStQ" elementId="org.eclipse.pde.ui.TargetPlatformState" label="Target Platform State" iconURI="platform:/plugin/org.eclipse.pde.ui/icons/obj16/target_profile_xml_obj.png" tooltip="" category="Plug-in Development" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGClgbFxEfCLFM5AaanStQ" elementId="org.eclipse.pde.ui.TargetPlatformState" label="Target Platform State" iconURI="platform:/plugin/org.eclipse.pde.ui/icons/obj16/target_profile_xml_obj.svg" tooltip="" category="Plug-in Development" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.pde.internal.ui.views.target.TargetStateView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.pde.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Plug-in Development</tags>
   </descriptors>
-  <descriptors xmi:id="_AGDMkLFxEfCLFM5AaanStQ" elementId="org.eclipse.pde.ui.ImageBrowserView" label="Plug-in Image Browser" iconURI="platform:/plugin/org.eclipse.pde.ui/icons/obj16/psearch_obj.png" tooltip="" category="Plug-in Development" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGDMkLFxEfCLFM5AaanStQ" elementId="org.eclipse.pde.ui.ImageBrowserView" label="Plug-in Image Browser" iconURI="platform:/plugin/org.eclipse.pde.ui/icons/obj16/psearch_obj.svg" tooltip="" category="Plug-in Development" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.pde.internal.ui.views.imagebrowser.ImageBrowserView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.pde.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Plug-in Development</tags>
   </descriptors>
-  <descriptors xmi:id="_AGDzoLFxEfCLFM5AaanStQ" elementId="org.eclipse.search.ui.views.SearchView" label="Search" iconURI="platform:/plugin/org.eclipse.search/icons/full/eview16/searchres.png" tooltip="" allowMultiple="true" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGDzoLFxEfCLFM5AaanStQ" elementId="org.eclipse.search.ui.views.SearchView" label="Search" iconURI="platform:/plugin/org.eclipse.search/icons/full/eview16/searchres.svg" tooltip="" allowMultiple="true" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.search2.internal.ui.SearchView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.search"/>
     <tags>View</tags>
     <tags>categoryTag:General</tags>
   </descriptors>
-  <descriptors xmi:id="_AGFBwLFxEfCLFM5AaanStQ" elementId="org.eclipse.team.sync.views.SynchronizeView" label="Synchronize" iconURI="platform:/plugin/org.eclipse.team.ui/icons/full/eview16/synch_synch.png" tooltip="" allowMultiple="true" category="Version Control (Team)" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGFBwLFxEfCLFM5AaanStQ" elementId="org.eclipse.team.sync.views.SynchronizeView" label="Synchronize" iconURI="platform:/plugin/org.eclipse.team.ui/icons/full/eview16/synch_synch.svg" tooltip="" allowMultiple="true" category="Version Control (Team)" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.team.internal.ui.synchronize.SynchronizeView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.team.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Version Control (Team)</tags>
   </descriptors>
-  <descriptors xmi:id="_AGGP4LFxEfCLFM5AaanStQ" elementId="org.eclipse.team.ui.GenericHistoryView" label="History" iconURI="platform:/plugin/org.eclipse.team.ui/icons/full/eview16/history_view.png" tooltip="" allowMultiple="true" category="Version Control (Team)" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGGP4LFxEfCLFM5AaanStQ" elementId="org.eclipse.team.ui.GenericHistoryView" label="History" iconURI="platform:/plugin/org.eclipse.team.ui/icons/full/eview16/history_view.svg" tooltip="" allowMultiple="true" category="Version Control (Team)" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.team.internal.ui.history.GenericHistoryView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.team.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Version Control (Team)</tags>
   </descriptors>
-  <descriptors xmi:id="_AGG28LFxEfCLFM5AaanStQ" elementId="org.eclipse.tips.ide.tipPart" label="Tip of the Day" iconURI="platform:/plugin/org.eclipse.tips.ui/icons/lightbulb.png" tooltip="" category="Help" closeable="true" contributionURI="bundleclass://org.eclipse.tips.ide/org.eclipse.tips.ide.internal.TipPart">
+  <descriptors xmi:id="_AGG28LFxEfCLFM5AaanStQ" elementId="org.eclipse.tips.ide.tipPart" label="Tip of the Day" iconURI="platform:/plugin/org.eclipse.tips.ui/icons/lightbulb.svg" tooltip="" category="Help" closeable="true" contributionURI="bundleclass://org.eclipse.tips.ide/org.eclipse.tips.ide.internal.TipPart">
     <tags>View</tags>
     <tags>categoryTag:Help</tags>
   </descriptors>
-  <descriptors xmi:id="_AGHeALFxEfCLFM5AaanStQ" elementId="org.eclipse.tm.terminal.view.ui.TerminalsView" label="Terminal" iconURI="platform:/plugin/org.eclipse.tm.terminal.view.ui/icons/eview16/terminal_view.gif" tooltip="" allowMultiple="true" category="Terminal" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.tm.terminal.view.ui.view.TerminalsView"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.tm.terminal.view.ui"/>
-    <tags>View</tags>
-    <tags>categoryTag:Terminal</tags>
-  </descriptors>
-  <descriptors xmi:id="_AGIFELFxEfCLFM5AaanStQ" elementId="org.eclipse.tcf.te.ui.terminals.TerminalsView" label="Terminals (Old)" iconURI="platform:/plugin/org.eclipse.tm.terminal.view.ui/icons/eview16/terminal_view.gif" tooltip="" allowMultiple="true" category="Other" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.tm.terminal.view.ui.view.OldTerminalsViewHandler"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.tm.terminal.view.ui"/>
-    <tags>View</tags>
-    <tags>categoryTag:Other</tags>
-  </descriptors>
-  <descriptors xmi:id="_AGIFEbFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.internal.introview" label="Welcome" iconURI="platform:/plugin/org.eclipse.ui/icons/full/eview16/defaultview_misc.png" tooltip="" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGIFEbFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.internal.introview" label="Welcome" iconURI="platform:/plugin/org.eclipse.ui/icons/full/eview16/defaultview_misc.svg" tooltip="" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.ui.internal.ViewIntroAdapterPart"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.ui"/>
     <tags>View</tags>
     <tags>categoryTag:General</tags>
   </descriptors>
-  <descriptors xmi:id="_AGJTMLFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.browser.view" label="Internal Web Browser" iconURI="platform:/plugin/org.eclipse.ui.browser/icons/obj16/internal_browser.png" tooltip="" allowMultiple="true" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGJTMLFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.browser.view" label="Internal Web Browser" iconURI="platform:/plugin/org.eclipse.ui.browser/icons/obj16/internal_browser.svg" tooltip="" allowMultiple="true" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.ui.internal.browser.WebBrowserView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.ui.browser"/>
     <tags>View</tags>
     <tags>categoryTag:General</tags>
   </descriptors>
-  <descriptors xmi:id="_AGJ6QLFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.cheatsheets.views.CheatSheetView" label="Cheat Sheets" iconURI="platform:/plugin/org.eclipse.ui.cheatsheets/icons/view16/cheatsheet_view.png" tooltip="" category="Help" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGJ6QLFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.cheatsheets.views.CheatSheetView" label="Cheat Sheets" iconURI="platform:/plugin/org.eclipse.ui.cheatsheets/icons/view16/cheatsheet_view.svg" tooltip="" category="Help" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.ui.internal.cheatsheets.views.CheatSheetView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.ui.cheatsheets"/>
     <tags>View</tags>
     <tags>categoryTag:Help</tags>
   </descriptors>
-  <descriptors xmi:id="_AGLIYLFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.console.ConsoleView" label="Console" iconURI="platform:/plugin/org.eclipse.ui.console/icons/full/cview16/console_view.png" tooltip="" allowMultiple="true" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGLIYLFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.console.ConsoleView" label="Console" iconURI="platform:/plugin/org.eclipse.ui.console/icons/full/cview16/console_view.svg" tooltip="" allowMultiple="true" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.ui.internal.console.ConsoleView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.ui.console"/>
     <tags>View</tags>
     <tags>categoryTag:General</tags>
   </descriptors>
-  <descriptors xmi:id="_AGLvcLFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.views.ProgressView" label="Progress" iconURI="platform:/plugin/org.eclipse.ui.ide/icons/full/eview16/pview.png" tooltip="" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGLvcLFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.views.ProgressView" label="Progress" iconURI="platform:/plugin/org.eclipse.ui.ide/icons/full/eview16/pview.svg" tooltip="" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.ui.internal.progress.ProgressView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.ui.ide"/>
     <tags>View</tags>
     <tags>categoryTag:General</tags>
   </descriptors>
-  <descriptors xmi:id="_AGM9kLFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.views.BookmarkView" label="Bookmarks" iconURI="platform:/plugin/org.eclipse.ui.ide/icons/full/eview16/bkmrk_nav.png" tooltip="" allowMultiple="true" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGM9kLFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.views.BookmarkView" label="Bookmarks" iconURI="platform:/plugin/org.eclipse.ui.ide/icons/full/eview16/bkmrk_nav.svg" tooltip="" allowMultiple="true" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.ui.internal.views.markers.BookmarksView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.ui.ide"/>
     <tags>View</tags>
     <tags>categoryTag:General</tags>
   </descriptors>
-  <descriptors xmi:id="_AGNkoLFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.views.TaskList" label="Tasks" iconURI="platform:/plugin/org.eclipse.ui.ide/icons/full/eview16/tasks_tsk.png" tooltip="" allowMultiple="true" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGNkoLFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.views.TaskList" label="Tasks" iconURI="platform:/plugin/org.eclipse.ui.ide/icons/full/eview16/tasks_tsk.svg" tooltip="" allowMultiple="true" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.ui.internal.views.markers.TasksView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.ui.ide"/>
     <tags>View</tags>
     <tags>categoryTag:General</tags>
   </descriptors>
-  <descriptors xmi:id="_AGOLsLFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.views.ProblemView" label="Problems" iconURI="platform:/plugin/org.eclipse.ui.ide/icons/full/eview16/problems_view.png" tooltip="" allowMultiple="true" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGOLsLFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.views.ProblemView" label="Problems" iconURI="platform:/plugin/org.eclipse.ui.ide/icons/full/eview16/problems_view.svg" tooltip="" allowMultiple="true" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.ui.internal.views.markers.ProblemsView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.ui.ide"/>
     <tags>View</tags>
     <tags>categoryTag:General</tags>
   </descriptors>
-  <descriptors xmi:id="_AGOywLFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.views.AllMarkersView" label="Markers" iconURI="platform:/plugin/org.eclipse.ui.ide/icons/full/eview16/problems_view.png" tooltip="" allowMultiple="true" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGOywLFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.views.AllMarkersView" label="Markers" iconURI="platform:/plugin/org.eclipse.ui.ide/icons/full/eview16/problems_view.svg" tooltip="" allowMultiple="true" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.ui.internal.views.markers.AllMarkersView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.ui.ide"/>
     <tags>View</tags>
     <tags>categoryTag:General</tags>
   </descriptors>
-  <descriptors xmi:id="_AGPZ0LFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.navigator.ProjectExplorer" label="Project Explorer" iconURI="platform:/plugin/org.eclipse.ui.navigator.resources/icons/full/eview16/resource_persp.png" tooltip="" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGPZ0LFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.navigator.ProjectExplorer" label="Project Explorer" iconURI="platform:/plugin/org.eclipse.ui.navigator.resources/icons/full/eview16/resource_persp.svg" tooltip="" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.ui.navigator.resources.ProjectExplorer"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.ui.navigator.resources"/>
     <tags>View</tags>
     <tags>categoryTag:General</tags>
   </descriptors>
-  <descriptors xmi:id="_AGQA4LFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.views.PropertySheet" label="Properties" iconURI="platform:/plugin/org.eclipse.ui.views/icons/full/eview16/prop_ps.png" tooltip="" allowMultiple="true" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGQA4LFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.views.PropertySheet" label="Properties" iconURI="platform:/plugin/org.eclipse.ui.views/icons/full/eview16/prop_ps.svg" tooltip="" allowMultiple="true" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.ui.views.properties.PropertySheet"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.ui.views"/>
     <tags>View</tags>
     <tags>categoryTag:General</tags>
   </descriptors>
-  <descriptors xmi:id="_AGRPALFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.views.ContentOutline" label="Outline" iconURI="platform:/plugin/org.eclipse.ui.views/icons/full/eview16/outline_co.png" tooltip="" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGRPALFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.views.ContentOutline" label="Outline" iconURI="platform:/plugin/org.eclipse.ui.views/icons/full/eview16/outline_co.svg" tooltip="" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.ui.views.contentoutline.ContentOutline"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.ui.views"/>
     <tags>View</tags>
     <tags>categoryTag:General</tags>
   </descriptors>
-  <descriptors xmi:id="_AGR2ELFxEfCLFM5AaanStQ" elementId="org.eclipse.pde.runtime.LogView" label="Error Log" iconURI="platform:/plugin/org.eclipse.ui.views.log/icons/eview16/error_log.png" tooltip="" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGR2ELFxEfCLFM5AaanStQ" elementId="org.eclipse.pde.runtime.LogView" label="Error Log" iconURI="platform:/plugin/org.eclipse.ui.views.log/icons/eview16/error_log.svg" tooltip="" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.ui.internal.views.log.LogView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.ui.views.log"/>
     <tags>View</tags>
     <tags>categoryTag:General</tags>
   </descriptors>
-  <descriptors xmi:id="_AGSdILFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.views.minimap.MinimapView" label="Minimap" iconURI="platform:/plugin/org.eclipse.ui.workbench.texteditor/icons/full/eview16/minimap.png" tooltip="" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+  <descriptors xmi:id="_AGSdILFxEfCLFM5AaanStQ" elementId="org.eclipse.ui.views.minimap.MinimapView" label="Minimap" iconURI="platform:/plugin/org.eclipse.ui.workbench.texteditor/icons/full/eview16/minimap.svg" tooltip="" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.ui.internal.views.minimap.MinimapView"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.ui.workbench.texteditor"/>
-    <tags>View</tags>
-    <tags>categoryTag:General</tags>
-  </descriptors>
-  <descriptors xmi:id="_AGTrQLFxEfCLFM5AaanStQ" elementId="org.eclipse.wst.common.snippets.internal.ui.SnippetsView" label="Snippets" iconURI="platform:/plugin/org.eclipse.wst.common.snippets/icons/snippets_view.gif" tooltip="" category="General" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.wst.common.snippets.internal.ui.SnippetsView"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.wst.common.snippets"/>
     <tags>View</tags>
     <tags>categoryTag:General</tags>
   </descriptors>
@@ -1731,59 +1787,59 @@
     <tags>View</tags>
     <tags>categoryTag:Debug</tags>
   </descriptors>
-  <descriptors xmi:id="_AGWHgLFxEfCLFM5AaanStQ" elementId="org.eclipse.wst.jsdt.callhierarchy.view" label="Call Hierarchy" iconURI="platform:/plugin/org.eclipse.wst.jsdt.ui/icons/full/eview16/call_hierarchy.gif" tooltip="" category="Other" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.wst.jsdt.internal.ui.callhierarchy.CallHierarchyViewPart"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.wst.jsdt.ui"/>
-    <tags>View</tags>
-    <tags>categoryTag:Other</tags>
-  </descriptors>
-  <descriptors xmi:id="_AGX8sLFxEfCLFM5AaanStQ" elementId="org.eclipse.wst.jsdt.ui.SourceView" label="Declaration" iconURI="platform:/plugin/org.eclipse.wst.jsdt.ui/icons/full/eview16/source.gif" tooltip="" category="Other" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.wst.jsdt.internal.ui.infoviews.SourceView"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.wst.jsdt.ui"/>
-    <tags>View</tags>
-    <tags>categoryTag:Other</tags>
-  </descriptors>
-  <descriptors xmi:id="_AGYjwLFxEfCLFM5AaanStQ" elementId="org.eclipse.wst.jsdt.ui.JavadocView" label="Documentation" iconURI="platform:/plugin/org.eclipse.wst.jsdt.ui/icons/full/eview16/javadoc.gif" tooltip="JavaScript Documentation" category="Other" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.wst.jsdt.internal.ui.infoviews.JavadocView"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.wst.jsdt.ui"/>
-    <tags>View</tags>
-    <tags>categoryTag:Other</tags>
-  </descriptors>
   <descriptors xmi:id="_AGZK0LFxEfCLFM5AaanStQ" elementId="org.eclipse.wst.server.ui.ServersView" label="Servers" iconURI="platform:/plugin/org.eclipse.wst.server.ui/icons/cview16/servers_view.gif" tooltip="" category="Server" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
     <persistedState key="originalCompatibilityViewClass" value="org.eclipse.wst.server.ui.internal.cnf.ServersView2"/>
     <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.wst.server.ui"/>
     <tags>View</tags>
     <tags>categoryTag:Server</tags>
   </descriptors>
-  <descriptors xmi:id="_AGZx4LFxEfCLFM5AaanStQ" elementId="org.eclipse.wst.xml.ui.views.annotations.XMLAnnotationsView" label="Documentation" iconURI="platform:/plugin/org.eclipse.wst.xml.ui/icons/full/obj16/comment_obj.gif" tooltip="" category="XML" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.wst.xml.ui.internal.views.annotations.XMLAnnotationsView"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.wst.xml.ui"/>
+  <descriptors xmi:id="_VZJpYLoaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.dockerContainersView" label="Docker Containers" iconURI="platform:/plugin/org.eclipse.linuxtools.docker.ui/icons/mock-repository.gif" tooltip="" category="Docker" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.linuxtools.internal.docker.ui.views.DockerContainersView"/>
+    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.linuxtools.docker.ui"/>
     <tags>View</tags>
-    <tags>categoryTag:XML</tags>
+    <tags>categoryTag:Docker</tags>
   </descriptors>
-  <descriptors xmi:id="_AGbAALFxEfCLFM5AaanStQ" elementId="org.eclipse.wst.xml.ui.contentmodel.view" label="Content Model" iconURI="platform:/plugin/org.eclipse.wst.xml.ui/icons/full/view16/hierarchy.gif" tooltip="" category="XML" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.wst.xml.ui.internal.views.contentmodel.ContentModelView"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.wst.xml.ui"/>
+  <descriptors xmi:id="_VZMssLoaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.dockerImagesView" label="Docker Images" iconURI="platform:/plugin/org.eclipse.linuxtools.docker.ui/icons/dbgroup_obj.gif" tooltip="" category="Docker" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.linuxtools.internal.docker.ui.views.DockerImagesView"/>
+    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.linuxtools.docker.ui"/>
     <tags>View</tags>
-    <tags>categoryTag:XML</tags>
+    <tags>categoryTag:Docker</tags>
   </descriptors>
-  <descriptors xmi:id="_AGbAAbFxEfCLFM5AaanStQ" elementId="org.eclipse.wst.xml.views.XPathView" label="XPath" iconURI="platform:/plugin/org.eclipse.wst.xml.xpath.ui/icons/full/xpath.gif" tooltip="" category="XML" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.wst.xml.xpath.ui.internal.views.XPathView"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.wst.xml.xpath.ui"/>
+  <descriptors xmi:id="_VZNTwLoaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.dockerExplorerView" label="Docker Explorer" iconURI="platform:/plugin/org.eclipse.linuxtools.docker.ui/icons/repositories-blue.gif" tooltip="" category="Docker" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.linuxtools.internal.docker.ui.views.DockerExplorerView"/>
+    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.linuxtools.docker.ui"/>
     <tags>View</tags>
-    <tags>categoryTag:XML</tags>
+    <tags>categoryTag:Docker</tags>
   </descriptors>
-  <descriptors xmi:id="_AGbnELFxEfCLFM5AaanStQ" elementId="org.eclipse.wst.xsl.jaxp.debug.ui.resultview" label="Result" iconURI="platform:/plugin/org.eclipse.ui/icons/full/eview16/defaultview_misc.png" tooltip="" category="XML" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.wst.xsl.jaxp.debug.ui.internal.views.ResultView"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.wst.xsl.jaxp.debug.ui"/>
+  <descriptors xmi:id="_VZOh4LoaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.dockerImageHierarchyView" label="Docker Image Hierarchy" iconURI="platform:/plugin/org.eclipse.linuxtools.docker.ui/icons/class_hi.png" tooltip="" category="Docker" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.linuxtools.internal.docker.ui.views.DockerImageHierarchyView"/>
+    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.linuxtools.docker.ui"/>
     <tags>View</tags>
-    <tags>categoryTag:XML</tags>
+    <tags>categoryTag:Docker</tags>
   </descriptors>
-  <descriptors xmi:id="_AGc1MLFxEfCLFM5AaanStQ" elementId="org.eclipse.wst.xsl.ui.view.outline" label="Stylesheet Model" iconURI="platform:/plugin/org.eclipse.wst.xsl.ui/icons/full/hierarchy.gif" tooltip="" category="XML" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
-    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.wst.xsl.ui.internal.views.stylesheet.StylesheetModelView"/>
-    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.wst.xsl.ui"/>
+  <descriptors xmi:id="_VZTaYLoaEfCmYsKOUmioyw" elementId="pde.bnd.ui.impExpView" label="OSGi Resolution" iconURI="platform:/plugin/org.eclipse.pde.bnd.ui/icons/webresources16.svg" tooltip="" category="OSGi" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.pde.bnd.ui.views.resolution.ResolutionView"/>
+    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.pde.bnd.ui"/>
     <tags>View</tags>
-    <tags>categoryTag:XML</tags>
+    <tags>categoryTag:OSGi</tags>
+  </descriptors>
+  <descriptors xmi:id="_VZYS4LoaEfCmYsKOUmioyw" elementId="org.eclipse.terminal.view.ui.TerminalsView" label="Terminal" iconURI="platform:/plugin/org.eclipse.terminal.view.ui/icons/eview16/terminal_view.svg" tooltip="" allowMultiple="true" category="Terminal" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+    <persistedState key="originalCompatibilityViewClass" value="org.eclipse.terminal.view.ui.internal.view.TerminalsView"/>
+    <persistedState key="originalCompatibilityViewBundle" value="org.eclipse.terminal.view.ui"/>
+    <tags>View</tags>
+    <tags>categoryTag:Terminal</tags>
+  </descriptors>
+  <descriptors xmi:id="_VZkgILoaEfCmYsKOUmioyw" elementId="org.springframework.ide.eclipse.boot.dash.views.BootDashView" label="Boot Dashboard" iconURI="platform:/plugin/org.springframework.ide.eclipse.boot.dash/icons/boot-icon.png" tooltip="" category="Other" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+    <persistedState key="originalCompatibilityViewClass" value="org.springframework.ide.eclipse.boot.dash.views.BootDashTreeView"/>
+    <persistedState key="originalCompatibilityViewBundle" value="org.springframework.ide.eclipse.boot.dash"/>
+    <tags>View</tags>
+    <tags>categoryTag:Other</tags>
+  </descriptors>
+  <descriptors xmi:id="_VZluQLoaEfCmYsKOUmioyw" elementId="org.springframework.tooling.ls.eclipse.gotosymbol.view.SpringSymbolsView" label="Spring Symbols" iconURI="platform:/plugin/org.springframework.tooling.ls.eclipse.gotosymbol/icons/boot-icon.png" tooltip="" category="Other" closeable="true" contributionURI="bundleclass://org.eclipse.ui.workbench/org.eclipse.ui.internal.e4.compatibility.CompatibilityView">
+    <persistedState key="originalCompatibilityViewClass" value="org.springframework.tooling.ls.eclipse.gotosymbol.view.SpringSymbolsView"/>
+    <persistedState key="originalCompatibilityViewBundle" value="org.springframework.tooling.ls.eclipse.gotosymbol"/>
+    <tags>View</tags>
+    <tags>categoryTag:Other</tags>
   </descriptors>
   <trimContributions xmi:id="_2r10UF9tEeO-yojH_y4TJA" elementId="org.eclipse.ui.ide.application.trimcontribution.QuickAccess" contributorURI="platform:/plugin/org.eclipse.ui.ide.application" toBeRendered="false" parentId="org.eclipse.ui.main.toolbar" positionInParent="last">
     <children xsi:type="menu:ToolControl" xmi:id="_76uUAF9tEeO-yojH_y4TJA" elementId="Spacer Glue" contributorURI="platform:/plugin/org.eclipse.ui.ide.application" contributionURI="bundleclass://org.eclipse.e4.ui.workbench.renderers.swt/org.eclipse.e4.ui.workbench.renderers.swt.LayoutModifierToolControl">
@@ -1802,6 +1858,201 @@
       <tags>SHOW_RESTORE_MENU</tags>
     </children>
   </trimContributions>
+  <snippets xsi:type="advanced:Perspective" xmi:id="_W6UhMLoaEfCmYsKOUmioyw" elementId="org.eclipse.jst.j2ee.J2EEPerspective.&lt;Java EE>" selectedElement="_W6UhMboaEfCmYsKOUmioyw" label="&lt;Java EE>" iconURI="platform:/plugin/org.eclipse.jst.j2ee.ui/icons/full/cview16/j2ee_perspective.gif">
+    <persistedState key="persp.hiddenItems" value="persp.hideToolbarSC:print,persp.hideToolbarSC:org.eclipse.ui.edit.undo,persp.hideToolbarSC:org.eclipse.ui.edit.redo,persp.hideToolbarSC:org.eclipse.ui.edit.text.toggleShowSelectedElementOnly,persp.hideToolbarSC:org.eclipse.debug.ui.commands.RunToLine,persp.hideToolbarSC:org.eclipse.jdt.ui.actions.OpenProjectWizard,"/>
+    <tags>persp.actionSet:org.eclipse.mylyn.tasks.ui.navigation</tags>
+    <tags>persp.actionSet:org.eclipse.ui.cheatsheets.actionSet</tags>
+    <tags>persp.actionSet:org.eclipse.search.searchActionSet</tags>
+    <tags>persp.actionSet:org.eclipse.text.quicksearch.actionSet</tags>
+    <tags>persp.actionSet:org.eclipse.ui.edit.text.actionSet.annotationNavigation</tags>
+    <tags>persp.actionSet:org.eclipse.ui.edit.text.actionSet.navigation</tags>
+    <tags>persp.actionSet:org.eclipse.ui.edit.text.actionSet.convertLineDelimitersTo</tags>
+    <tags>persp.actionSet:org.eclipse.ui.externaltools.ExternalToolsSet</tags>
+    <tags>persp.actionSet:org.eclipse.ui.actionSet.keyBindings</tags>
+    <tags>persp.actionSet:org.eclipse.ui.actionSet.openFiles</tags>
+    <tags>persp.actionSet:org.eclipse.jst.j2ee.J2eeMainActionSet</tags>
+    <tags>persp.actionSet:org.eclipse.jdt.ui.JavaActionSet</tags>
+    <tags>persp.actionSet:org.eclipse.debug.ui.launchActionSet</tags>
+    <tags>persp.actionSet:org.eclipse.ui.NavigateActionSet</tags>
+    <tags>persp.actionSet:org.eclipse.debug.ui.debugActionSet</tags>
+    <tags>persp.viewSC:org.eclipse.ui.navigator.ProjectExplorer</tags>
+    <tags>persp.viewSC:org.eclipse.wst.server.ui.ServersView</tags>
+    <tags>persp.viewSC:org.eclipse.datatools.connectivity.DataSourceExplorerNavigator</tags>
+    <tags>persp.viewSC:org.eclipse.ui.views.BookmarkView</tags>
+    <tags>persp.viewSC:org.eclipse.ui.views.ContentOutline</tags>
+    <tags>persp.viewSC:org.eclipse.ui.views.PropertySheet</tags>
+    <tags>persp.viewSC:org.eclipse.wst.common.snippets.internal.ui.SnippetsView</tags>
+    <tags>persp.viewSC:org.eclipse.ui.views.AllMarkersView</tags>
+    <tags>persp.viewSC:org.eclipse.ui.views.ProblemView</tags>
+    <tags>persp.viewSC:org.eclipse.mylyn.tasks.ui.views.tasks</tags>
+    <tags>persp.viewSC:org.eclipse.tm.terminal.view.ui.TerminalsView</tags>
+    <tags>persp.viewSC:org.eclipse.jdt.ui.PackagesView</tags>
+    <tags>persp.viewSC:org.eclipse.search.ui.views.SearchView</tags>
+    <tags>persp.viewSC:org.eclipse.ui.console.ConsoleView</tags>
+    <tags>persp.showIn:org.eclipse.ui.navigator.ProjectExplorer</tags>
+    <tags>persp.showIn:org.eclipse.jdt.ui.PackagesView</tags>
+    <tags>persp.actionSet:org.eclipse.wst.ws.explorer.explorer</tags>
+    <tags>persp.newWizSC:org.eclipse.m2e.core.wizards.Maven2ProjectWizard</tags>
+    <tags>persp.newWizSC:org.eclipse.wst.css.ui.internal.wizard.NewCSSWizard</tags>
+    <tags>persp.newWizSC:org.eclipse.wst.jsdt.ui.NewJSWizard</tags>
+    <tags>persp.perspSC:org.eclipse.debug.ui.DebugPerspective</tags>
+    <tags>persp.perspSC:org.eclipse.jdt.ui.JavaPerspective</tags>
+    <tags>persp.perspSC:org.eclipse.ui.resourcePerspective</tags>
+    <tags>persp.perspSC:org.eclipse.wst.web.ui.webDevPerspective</tags>
+    <tags>persp.newWizSC:org.eclipse.jst.j2ee.ui.project.facet.EarProjectWizard</tags>
+    <tags>persp.newWizSC:org.eclipse.jst.servlet.ui.project.facet.WebProjectWizard</tags>
+    <tags>persp.newWizSC:org.eclipse.jst.ejb.ui.project.facet.EjbProjectWizard</tags>
+    <tags>persp.newWizSC:org.eclipse.jst.j2ee.jca.ui.internal.wizard.ConnectorProjectWizard</tags>
+    <tags>persp.newWizSC:org.eclipse.jst.j2ee.ui.project.facet.appclient.AppClientProjectWizard</tags>
+    <tags>persp.newWizSC:org.eclipse.wst.web.ui.internal.wizards.SimpleWebProjectWizard</tags>
+    <tags>persp.newWizSC:org.eclipse.jpt.ui.wizard.newJpaProject</tags>
+    <tags>persp.newWizSC:org.eclipse.jst.servlet.ui.internal.wizard.AddServletWizard</tags>
+    <tags>persp.newWizSC:org.eclipse.jst.ejb.ui.internal.wizard.AddSessionBeanWizard</tags>
+    <tags>persp.newWizSC:org.eclipse.jst.ejb.ui.internal.wizard.AddMessageDrivenBeanWizard</tags>
+    <tags>persp.newWizSC:org.eclipse.jpt.ui.wizard.newEntity</tags>
+    <tags>persp.newWizSC:org.eclipse.jst.ws.creation.ui.wizard.serverwizard</tags>
+    <tags>persp.newWizSC:org.eclipse.wst.html.ui.internal.wizard.NewHTMLWizard</tags>
+    <tags>persp.newWizSC:org.eclipse.wst.xml.ui.internal.wizards.NewXMLWizard</tags>
+    <tags>persp.newWizSC:org.eclipse.ui.wizards.new.folder</tags>
+    <tags>persp.newWizSC:org.eclipse.ui.wizards.new.file</tags>
+    <tags>persp.actionSet:org.eclipse.wst.server.ui.internal.webbrowser.actionSet</tags>
+    <tags>persp.actionSet:org.eclipse.debug.ui.breakpointActionSet</tags>
+    <tags>persp.actionSet:org.eclipse.eclemma.ui.CoverageActionSet</tags>
+    <tags>persp.showIn:org.eclipse.eclemma.ui.CoverageView</tags>
+    <tags>persp.showIn:org.eclipse.tm.terminal.view.ui.TerminalsView</tags>
+    <tags>persp.newWizSC:org.eclipse.jst.jsp.ui.internal.wizard.NewJSPWizard</tags>
+    <tags>persp.newWizSC:org.eclipse.jpt.jpa.ui.wizard.newJpaProject</tags>
+    <tags>persp.perspSC:org.eclipse.jpt.ui.jpaPerspective</tags>
+    <tags>persp.editorOnboardingText:Open a file or drop files here to open them.</tags>
+    <tags>persp.editorOnboardingCommand:Find Actions$$$Ctrl+3</tags>
+    <tags>persp.editorOnboardingCommand:Show Key Assist$$$Ctrl+Shift+L</tags>
+    <tags>persp.editorOnboardingCommand:New$$$Ctrl+N</tags>
+    <children xsi:type="basic:PartSashContainer" xmi:id="_W6UhMboaEfCmYsKOUmioyw" selectedElement="_W6UhMroaEfCmYsKOUmioyw" horizontal="true">
+      <children xsi:type="basic:PartStack" xmi:id="_W6UhMroaEfCmYsKOUmioyw" elementId="topLeft" containerData="2000" selectedElement="_W6UhM7oaEfCmYsKOUmioyw">
+        <children xsi:type="advanced:Placeholder" xmi:id="_W6UhM7oaEfCmYsKOUmioyw" elementId="org.eclipse.ui.navigator.ProjectExplorer" closeable="true">
+          <tags>View</tags>
+          <tags>categoryTag:General</tags>
+        </children>
+        <children xsi:type="advanced:Placeholder" xmi:id="_W6UhNLoaEfCmYsKOUmioyw" elementId="org.eclipse.jdt.ui.PackagesView" toBeRendered="false" closeable="true">
+          <tags>View</tags>
+          <tags>categoryTag:Java Browsing</tags>
+        </children>
+        <children xsi:type="advanced:Placeholder" xmi:id="_W6UhNboaEfCmYsKOUmioyw" elementId="org.eclipse.ui.navigator.ProjectExplorer" toBeRendered="false" closeable="true">
+          <tags>View</tags>
+          <tags>categoryTag:General</tags>
+        </children>
+        <children xsi:type="advanced:Placeholder" xmi:id="_W6UhNroaEfCmYsKOUmioyw" elementId="org.eclipse.jdt.ui.TypeHierarchy" toBeRendered="false" closeable="true">
+          <tags>View</tags>
+          <tags>categoryTag:Java</tags>
+        </children>
+        <children xsi:type="advanced:Placeholder" xmi:id="_W6UhN7oaEfCmYsKOUmioyw" elementId="org.eclipse.debug.ui.DebugView" toBeRendered="false" closeable="true">
+          <tags>View</tags>
+          <tags>categoryTag:Debug</tags>
+        </children>
+        <children xsi:type="advanced:Placeholder" xmi:id="_W6UhOLoaEfCmYsKOUmioyw" elementId="org.eclipse.search.ui.views.SearchView" toBeRendered="false" closeable="true">
+          <tags>View</tags>
+          <tags>categoryTag:General</tags>
+        </children>
+        <children xsi:type="advanced:Placeholder" xmi:id="_W6UhOboaEfCmYsKOUmioyw" elementId="org.eclipse.egit.ui.RepositoriesView" toBeRendered="false" closeable="true">
+          <tags>View</tags>
+          <tags>categoryTag:Git</tags>
+        </children>
+        <children xsi:type="advanced:Placeholder" xmi:id="_W6UhOroaEfCmYsKOUmioyw" elementId="org.eclipse.debug.ui.VariableView" toBeRendered="false" closeable="true">
+          <tags>View</tags>
+          <tags>categoryTag:Debug</tags>
+        </children>
+        <children xsi:type="advanced:Placeholder" xmi:id="_W6UhO7oaEfCmYsKOUmioyw" elementId="org.eclipse.debug.ui.ExpressionView" toBeRendered="false" closeable="true">
+          <tags>View</tags>
+          <tags>categoryTag:Debug</tags>
+        </children>
+        <children xsi:type="advanced:Placeholder" xmi:id="_W6UhPLoaEfCmYsKOUmioyw" elementId="org.eclipse.debug.ui.BreakpointView" toBeRendered="false" closeable="true">
+          <tags>View</tags>
+          <tags>categoryTag:Debug</tags>
+        </children>
+        <children xsi:type="advanced:Placeholder" xmi:id="_W6UhPboaEfCmYsKOUmioyw" elementId="org.eclipse.debug.ui.MemoryView" toBeRendered="false" closeable="true">
+          <tags>View</tags>
+          <tags>categoryTag:Debug</tags>
+        </children>
+      </children>
+      <children xsi:type="basic:PartSashContainer" xmi:id="_W6UhProaEfCmYsKOUmioyw" containerData="8000">
+        <children xsi:type="basic:PartSashContainer" xmi:id="_W6UhP7oaEfCmYsKOUmioyw" containerData="8000" horizontal="true">
+          <children xsi:type="advanced:Placeholder" xmi:id="_W6UhQLoaEfCmYsKOUmioyw" elementId="org.eclipse.ui.editorss" containerData="8000"/>
+          <children xsi:type="basic:PartStack" xmi:id="_W6UhQboaEfCmYsKOUmioyw" elementId="topRight" containerData="2000" selectedElement="_W6UhQroaEfCmYsKOUmioyw">
+            <children xsi:type="advanced:Placeholder" xmi:id="_W6UhQroaEfCmYsKOUmioyw" elementId="org.eclipse.ui.views.ContentOutline" closeable="true">
+              <tags>View</tags>
+              <tags>categoryTag:General</tags>
+            </children>
+            <children xsi:type="advanced:Placeholder" xmi:id="_W6UhQ7oaEfCmYsKOUmioyw" elementId="org.eclipse.ui.views.minimap.MinimapView" toBeRendered="false" closeable="true">
+              <tags>View</tags>
+              <tags>categoryTag:General</tags>
+            </children>
+            <children xsi:type="advanced:Placeholder" xmi:id="_W6UhRLoaEfCmYsKOUmioyw" elementId="org.eclipse.ui.views.minimap.MinimapView" toBeRendered="false" closeable="true">
+              <tags>View</tags>
+              <tags>categoryTag:General</tags>
+            </children>
+          </children>
+        </children>
+        <children xsi:type="basic:PartStack" xmi:id="_W6UhRboaEfCmYsKOUmioyw" elementId="bottomRight" containerData="2000" selectedElement="_W6UhRroaEfCmYsKOUmioyw">
+          <children xsi:type="advanced:Placeholder" xmi:id="_W6UhRroaEfCmYsKOUmioyw" elementId="org.eclipse.ui.views.ProblemView" closeable="true">
+            <tags>View</tags>
+            <tags>categoryTag:General</tags>
+          </children>
+          <children xsi:type="advanced:Placeholder" xmi:id="_W6UhR7oaEfCmYsKOUmioyw" elementId="org.eclipse.wst.server.ui.ServersView" closeable="true">
+            <tags>View</tags>
+            <tags>categoryTag:Server</tags>
+          </children>
+          <children xsi:type="advanced:Placeholder" xmi:id="_W6UhSLoaEfCmYsKOUmioyw" elementId="org.eclipse.tm.terminal.view.ui.TerminalsView" closeable="true">
+            <tags>View</tags>
+            <tags>categoryTag:Terminal</tags>
+          </children>
+          <children xsi:type="advanced:Placeholder" xmi:id="_W6UhSboaEfCmYsKOUmioyw" elementId="org.eclipse.datatools.connectivity.DataSourceExplorerNavigator" closeable="true">
+            <tags>View</tags>
+            <tags>categoryTag:Data Management</tags>
+          </children>
+          <children xsi:type="advanced:Placeholder" xmi:id="_W6UhSroaEfCmYsKOUmioyw" elementId="org.eclipse.ui.views.PropertySheet" closeable="true">
+            <tags>View</tags>
+            <tags>categoryTag:General</tags>
+          </children>
+          <children xsi:type="advanced:Placeholder" xmi:id="_W6UhS7oaEfCmYsKOUmioyw" elementId="org.eclipse.wst.common.snippets.internal.ui.SnippetsView" toBeRendered="false" closeable="true">
+            <tags>View</tags>
+            <tags>categoryTag:General</tags>
+          </children>
+          <children xsi:type="advanced:Placeholder" xmi:id="_W6UhTLoaEfCmYsKOUmioyw" elementId="org.eclipse.ui.views.AllMarkersView" toBeRendered="false" closeable="true">
+            <tags>View</tags>
+            <tags>categoryTag:General</tags>
+          </children>
+          <children xsi:type="advanced:Placeholder" xmi:id="_W6UhTboaEfCmYsKOUmioyw" elementId="org.eclipse.ui.views.BookmarkView" toBeRendered="false" closeable="true">
+            <tags>View</tags>
+            <tags>categoryTag:General</tags>
+          </children>
+          <children xsi:type="advanced:Placeholder" xmi:id="_W6UhTroaEfCmYsKOUmioyw" elementId="org.eclipse.ui.views.TaskList" toBeRendered="false" closeable="true">
+            <tags>View</tags>
+            <tags>categoryTag:General</tags>
+          </children>
+          <children xsi:type="advanced:Placeholder" xmi:id="_W6UhT7oaEfCmYsKOUmioyw" elementId="org.eclipse.ui.console.ConsoleView" toBeRendered="false" closeable="true">
+            <tags>View</tags>
+            <tags>categoryTag:General</tags>
+          </children>
+          <children xsi:type="advanced:Placeholder" xmi:id="_W6UhULoaEfCmYsKOUmioyw" elementId="org.eclipse.ui.views.ProgressView" toBeRendered="false" closeable="true">
+            <tags>View</tags>
+            <tags>categoryTag:General</tags>
+          </children>
+          <children xsi:type="advanced:Placeholder" xmi:id="_W6UhUboaEfCmYsKOUmioyw" elementId="org.eclipse.jdt.ui.JavadocView" toBeRendered="false" closeable="true">
+            <tags>View</tags>
+            <tags>categoryTag:Java</tags>
+          </children>
+          <children xsi:type="advanced:Placeholder" xmi:id="_W6UhUroaEfCmYsKOUmioyw" elementId="org.eclipse.jdt.ui.MembersView" toBeRendered="false" closeable="true">
+            <tags>View</tags>
+            <tags>categoryTag:Java Browsing</tags>
+          </children>
+          <children xsi:type="advanced:Placeholder" xmi:id="_W6UhU7oaEfCmYsKOUmioyw" elementId="org.eclipse.jdt.ui.SourceView" toBeRendered="false" closeable="true">
+            <tags>View</tags>
+            <tags>categoryTag:Java</tags>
+          </children>
+        </children>
+      </children>
+    </children>
+  </snippets>
   <commands xmi:id="_-9V4ELFwEfCLFM5AaanStQ" elementId="org.eclipse.jdt.ui.correction.inlineLocal.assist" commandName="Quick Assist - Inline local variable" description="Invokes quick assist and selects 'Inline local variable'" category="_-9Q_m7FwEfCLFM5AaanStQ"/>
   <commands xmi:id="_-9V4EbFwEfCLFM5AaanStQ" elementId="org.eclipse.ui.edit.text.select.pageUp" commandName="Select Page Up" description="Select to the top of the page" category="_-9PxdLFwEfCLFM5AaanStQ"/>
   <commands xmi:id="_-9V4ErFwEfCLFM5AaanStQ" elementId="org.eclipse.ui.edit.text.toggleWordWrap" commandName="Toggle Word Wrap" description="Toggle word wrap in the current text editor" category="_-9PxcLFwEfCLFM5AaanStQ"/>
@@ -3079,6 +3330,117 @@
   <commands xmi:id="_AEd4MrFxEfCLFM5AaanStQ" elementId="AUTOGEN:::org.eclipse.mylyn.tasks.ui.actions.view/org.eclipse.mylyn.context.ui.actions.tasklist.focus" commandName="Focus on Workweek" description="Focus on Workweek" category="_-9QYkLFwEfCLFM5AaanStQ"/>
   <commands xmi:id="_AEefQLFxEfCLFM5AaanStQ" elementId="AUTOGEN:::org.eclipse.pde.ui.logViewActions/org.eclipse.jdt.debug.ui.LogViewActions.showStackTrace" commandName="Show Stack Trace in Console View" description="Show Stack Trace in Console View" category="_-9QYkLFwEfCLFM5AaanStQ"/>
   <commands xmi:id="_AEefQbFxEfCLFM5AaanStQ" elementId="AUTOGEN:::org.eclipse.ui.articles.action.contribution.view/org.eclipse.wst.wsi.ui.internal.actions.actionDelegates.ValidateWSIProfileActionDelegate" commandName="WS-I Profile Validator" description="Validate WS-I Message Log File" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgUj8LoaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.startContainers" commandName="&amp;Start" description="Start the selected containers" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgUj8boaEfCmYsKOUmioyw" elementId="org.eclipse.terminal.connector.local.command.launch" commandName="Open Local Terminal on Selection" category="_UgSuxboaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgUj8roaEfCmYsKOUmioyw" elementId="org.eclipse.egit.gitflow.ui.command.hotfixPublish" commandName="Publish Hotfix" category="_-9Q_lrFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgUj87oaEfCmYsKOUmioyw" elementId="org.springframework.tooling.boot.ls.ToggleComment" commandName="Toggle Comment" category="_UgSuw7oaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgUj9LoaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.editConnection" commandName="Edit..." category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgUj9boaEfCmYsKOUmioyw" elementId="org.eclipse.egit.gitflow.ui.command.featurePublish" commandName="Publish Feature" category="_-9Q_lrFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgUj9roaEfCmYsKOUmioyw" elementId="org.eclipse.debug.ui.commands.BreakpointLabelCommand" commandName="EditBreakpointLabel" description="Opens inline editor to change breakpoint label" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgUj97oaEfCmYsKOUmioyw" elementId="org.eclipse.terminal.view.ui.command.disconnect" commandName="Disconnect Terminal" category="_UgSuxboaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgUj-LoaEfCmYsKOUmioyw" elementId="org.eclipse.egit.gitflow.ui.command.featureCheckout" commandName="Check Out Feature" category="_-9Q_lrFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgUj-boaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.copytocontainer" commandName="Copy to Container" description="Copy local files to a running Container" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgUj-roaEfCmYsKOUmioyw" elementId="org.springframework.ide.eclipse.boot.dash.ToggleLineNumbers" commandName="Toggle Line Numbers" description="Toggle Line Numbers" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgUj-7oaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.pauseContainers" commandName="&amp;Pause" description="Pause the selected containers" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgUj_LoaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.pullImage" commandName="&amp;Pull..." description="Pull Image from registry" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgUj_boaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.configureLabels" commandName="&amp;Configure Labels Filter..." description="Configure container labels to match with for filter." category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgUj_roaEfCmYsKOUmioyw" elementId="org.eclipse.terminal.copy" commandName="Copy" category="_UgSuwroaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgUj_7oaEfCmYsKOUmioyw" elementId="org.springframework.tooling.ls.eclipse.commons.commands.OpenResourceInEditor" commandName="Open File in Editor" category="_-9QYkLFwEfCLFM5AaanStQ">
+    <parameters xmi:id="_UgVLALoaEfCmYsKOUmioyw" elementId="path" name="path" optional="false"/>
+  </commands>
+  <commands xmi:id="_UgVLAboaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.buildImage" commandName="&amp;Build Image" description="Build Image from Dockerfile" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVLAroaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.openInHierarchyView" commandName="Open Image Hierarchy" description="Open the Docker image Hierarchy view" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVLA7oaEfCmYsKOUmioyw" elementId="org.springframework.ide.eclipse.boot.dash.boot.dash.OpenLaunchConfigAction" commandName="Open Config" description="Open Launch Configuration" category="_-9QYhLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVLBLoaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.removeContainers" commandName="&amp;Remove" description="Remove the selected containers" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVLBboaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.refreshConnection" commandName="Refresh" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVLBroaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.pushImage" commandName="P&amp;ush..." description="Push Image tag to registry" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVLB7oaEfCmYsKOUmioyw" elementId="org.eclipse.egit.gitflow.ui.command.releasePublish" commandName="Publish Release" category="_-9Q_lrFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVLCLoaEfCmYsKOUmioyw" elementId="org.springframework.tooling.ls.eclipse.gotosymbol.command" commandName="Goto Symbol" category="_UgSuwLoaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgVLCboaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.runImage" commandName="Run" description="Run an Image" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVLCroaEfCmYsKOUmioyw" elementId="org.springframework.ide.eclipse.boot.properties.editor.convertPropertiesToYaml" commandName="Convert .properties to .yaml" category="_UgSuwboaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgVLC7oaEfCmYsKOUmioyw" elementId="org.springframework.tooling.boot.ls.rewrite.refactor" commandName="Refactor Spring Boot Project..." description="Rewrite Refactorings for Spring Boot projects" category="_UgSuw7oaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgVLDLoaEfCmYsKOUmioyw" elementId="org.eclipse.terminal.command1" commandName="Terminal view insert" category="_UgSuwroaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgVLDboaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.commitContainer" commandName="Commit" description="Commit the selected container into a new image" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVLDroaEfCmYsKOUmioyw" elementId="org.eclipse.egit.gitflow.ui.command.init" commandName="Init Gitflow..." category="_-9Q_lrFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVLD7oaEfCmYsKOUmioyw" elementId="org.springframework.tooling.boot.ls.properties.convert-yaml-to-props" commandName="Convert .yaml to .properties" description="Converts Spring Boot properties file from .properties format to .yaml format" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVLELoaEfCmYsKOUmioyw" elementId="org.eclipse.egit.gitflow.ui.command.releaseStart" commandName="Start Release" category="_-9Q_lrFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVyELoaEfCmYsKOUmioyw" elementId="org.eclipse.egit.gitflow.ui.command.compareWithDevelop" commandName="Compare with develop branch" category="_-9Q_lrFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVyEboaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.tagImage" commandName="Add &amp;Tag" description="Add a tag to an Image" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVyEroaEfCmYsKOUmioyw" elementId="org.eclipse.terminal.view.ui.command.launch" commandName="Open Terminal on Selection" category="_UgSuxboaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgVyE7oaEfCmYsKOUmioyw" elementId="org.springframework.ide.eclipse.boot.dash.ShowBootDashboard" commandName="Boot Dashboard" description="Show Boot Dashboard view" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVyFLoaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.execContainer" commandName="Execute Shell" description="Get an interactive shell into this container" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVyFboaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.addConnection" commandName="&amp;Add Connection" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVyFroaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.displayContainerLog" commandName="Display Log" description="Display the log for the selected container in the Console" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVyF7oaEfCmYsKOUmioyw" elementId="org.eclipse.egit.gitflow.ui.command.featureStart" commandName="Start Feature" category="_-9Q_lrFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVyGLoaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.showInWebBrowser" commandName="Web Browser" description="Show in Web Browser" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVyGboaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.showAllContainers" commandName="&amp;Show all Containers" description="Show all Containers, including non-running ones." category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVyGroaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.removeImages" commandName="Re&amp;move " description="Remove the selected images" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVyG7oaEfCmYsKOUmioyw" elementId="org.springframework.tooling.boot.ls.rewrite.boot-upgrade" commandName="Upgrade Spring Boot Version..." description="Upgrade Spring Boot Version for a Spring Boot project" category="_UgSuw7oaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgVyHLoaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.removeTag" commandName="&amp;Remove Tag" description="Remove a tag from an Image with multiple tags" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVyHboaEfCmYsKOUmioyw" elementId="org.eclipse.egit.gitflow.ui.command.replaceWithDevelop" commandName="Replace with develop branch" category="_-9Q_lrFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVyHroaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.removeContainerLog" commandName="Remove Log" description="Remove the console log for the selected container" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVyH7oaEfCmYsKOUmioyw" elementId="org.springframework.ide.eclipse.boot.commands.editStartersCommand2" commandName="Edit Starters 2" category="_UgSuwboaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgVyILoaEfCmYsKOUmioyw" elementId="org.eclipse.terminal.view.ui.command.launchConsole" commandName="Open Terminal on Selection" category="_UgSuxboaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgVyIboaEfCmYsKOUmioyw" elementId="org.springframework.ide.eclipse.boot.restart.commands.restart" commandName="Trigger Restart" description="Restart Spring Boot Application" category="_-9QYh7FwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVyIroaEfCmYsKOUmioyw" elementId="org.eclipse.egit.gitflow.ui.command.featureFinish" commandName="Finish Feature" category="_-9Q_lrFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVyI7oaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.restartContainers" commandName="Res&amp;tart" description="Restart selected containers" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgVyJLoaEfCmYsKOUmioyw" elementId="org.springframework.ide.eclipse.boot.dash.boot.dash.RestartAction" commandName="(Re)start" description="(Re)start Boot App" category="_-9QYhLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgWZILoaEfCmYsKOUmioyw" elementId="editor.action.triggerSuggest" commandName="Invoke Content Assist" category="_-9QYkLFwEfCLFM5AaanStQ">
+    <parameters xmi:id="_UgWZIboaEfCmYsKOUmioyw" elementId="org.eclipse.lsp4e.path.param" name="Resource Path (unnecessary, only to make lsp4e happy)" typeId="org.eclipse.lsp4e.pathParameterType"/>
+    <parameters xmi:id="_UgWZIroaEfCmYsKOUmioyw" elementId="org.eclipse.lsp4e.command.param" name="Command id (unnecessary, only to make lsp4e happy)" typeId="org.eclipse.lsp4e.commandParameterType"/>
+  </commands>
+  <commands xmi:id="_UgWZI7oaEfCmYsKOUmioyw" elementId="org.eclipse.egit.gitflow.ui.command.developCheckout" commandName="Check Out Develop" category="_-9Q_lrFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgWZJLoaEfCmYsKOUmioyw" elementId="org.eclipse.egit.gitflow.ui.command.hotfixFinish" commandName="Finish Hotfix" category="_-9Q_lrFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgWZJboaEfCmYsKOUmioyw" elementId="org.springframework.ide.eclipse.boot.properties.editor.convertYamlToProperties" commandName="Convert .yaml to .properties" category="_UgSuwboaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgWZJroaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.copyfromcontainer" commandName="Copy from Container" description="Copy files from running Container to a local directory" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgWZJ7oaEfCmYsKOUmioyw" elementId="org.eclipse.terminal.maximize" commandName="Maximize Active View or Editor" category="_UgSuwroaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgWZKLoaEfCmYsKOUmioyw" elementId="org.springframework.ide.eclipse.boot.ui.EnableDisableBootDevtools" commandName="Add/Remove Boot Devtools" category="_UgSuwboaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgWZKboaEfCmYsKOUmioyw" elementId="org.springframework.ide.eclipse.boot.commands.editStartersCommand" commandName="Edit Starters" category="_UgSuwboaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgWZKroaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.showInPropertiesView" commandName="Properties" description="Show in Properties View" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgWZK7oaEfCmYsKOUmioyw" elementId="org.springsource.ide.eclipse.commons.ui.stop" commandName="Stop Application" description="Stop last launched application" category="_UgSuxLoaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgWZLLoaEfCmYsKOUmioyw" elementId="java.execute.workspaceCommand" commandName="Execute Java Command in Workspace" category="_-9QYkLFwEfCLFM5AaanStQ">
+    <parameters xmi:id="_UgWZLboaEfCmYsKOUmioyw" elementId="org.eclipse.lsp4e.path.param" name="Resource Path (unnecessary, only to make lsp4e happy)" typeId="org.eclipse.lsp4e.pathParameterType"/>
+    <parameters xmi:id="_UgWZLroaEfCmYsKOUmioyw" elementId="org.eclipse.lsp4e.command.param" name="Command id (unnecessary, only to make lsp4e happy)" typeId="org.eclipse.lsp4e.commandParameterType"/>
+  </commands>
+  <commands xmi:id="_UgWZL7oaEfCmYsKOUmioyw" elementId="org.eclipse.terminal.quickaccess" commandName="Quick Access" category="_UgSuwroaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgWZMLoaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.removeConnection" commandName="&amp;Remove" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgXAMLoaEfCmYsKOUmioyw" elementId="org.springframework.ide.eclipse.boot.dash.boot.dash.StopAction" commandName="Stop" description="Stop Boot App" category="_-9QYhLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgXAMboaEfCmYsKOUmioyw" elementId="org.eclipse.terminal.view.ui.command.newview" commandName="New Terminal View" category="_UgSuxboaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgXAMroaEfCmYsKOUmioyw" elementId="org.eclipse.egit.gitflow.ui.command.releaseFinish" commandName="Finish Release" category="_-9Q_lrFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgXAM7oaEfCmYsKOUmioyw" elementId="org.eclipse.egit.gitflow.ui.command.hotfixStart" commandName="Start Hotfix" category="_-9Q_lrFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgXANLoaEfCmYsKOUmioyw" elementId="org.springsource.ide.eclipse.commons.ui.relaunch" commandName="Relaunch Application" description="Relaunch last launched application" category="_UgSuxLoaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgXANboaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.showAllImages" commandName="&amp;Show all Images" description="Show all Images, including intermediate images." category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgXANroaEfCmYsKOUmioyw" elementId="org.springframework.tooling.boot.ls.modulith.metadata.refresh" commandName="Refresh Modulith Metadata" description="Refresh project's Modulith metadata and re-validate the project" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgXAN7oaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.showInSystemExplorer" commandName="System Explorer" description="%command.showInSystemExplorer.menu.description" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgXAOLoaEfCmYsKOUmioyw" elementId="org.eclipse.egit.gitflow.ui.command.featureTrack" commandName="Track Feature" category="_-9Q_lrFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgXAOboaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.stopContainers" commandName="&amp;Stop" description="Stop the selected containers" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgXAOroaEfCmYsKOUmioyw" elementId="spring.initializr.addStarters" commandName="Add Spring Boot Starters" description="Adds Spring Boot Starters dependencies">
+    <parameters xmi:id="_UgXAO7oaEfCmYsKOUmioyw" elementId="org.eclipse.lsp4e.command.param" name="command" typeId="org.eclipse.lsp4e.commandParameterType"/>
+    <parameters xmi:id="_UgXAPLoaEfCmYsKOUmioyw" elementId="org.eclipse.lsp4e.path.param" name="path" typeId="org.eclipse.lsp4e.pathParameterType"/>
+  </commands>
+  <commands xmi:id="_UgXAPboaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.filterContainersWithLabels" commandName="Filter by &amp;Labels" description="Show containers that have specified labels." category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgXAProaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.enableConnection" commandName="&amp;Enable Connection" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgXAP7oaEfCmYsKOUmioyw" elementId="org.springsource.ide.eclipse.boot.BootLaunchShortcut.debug" commandName="Debug Spring Boot App" description="Debug Spring Boot App" category="_-9QYh7FwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgXAQLoaEfCmYsKOUmioyw" elementId="org.springframework.ide.eclipse.boot.dash.boot.dash.RedebugAction" commandName="(Re)debug" description="(Re)debug Boot App" category="_-9QYhLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgXAQboaEfCmYsKOUmioyw" elementId="org.springframework.tooling.boot.ls.properties.convert-props-to-yaml" commandName="Convert .properties to .yaml" description="Converts Spring Boot properties file from .yaml format to .properties format" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgXAQroaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.unpauseContainers" commandName="&amp;Unpause" description="Unpause the selected containers" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgXAQ7oaEfCmYsKOUmioyw" elementId="org.sonatype.m2e.egit.CloneAsMavenProjects" commandName="Clone Maven Projects..." category="_-9Q_lrFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgXARLoaEfCmYsKOUmioyw" elementId="org.eclipse.terminal.paste" commandName="Paste" category="_UgSuwroaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgXARboaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.killContainers" commandName="&amp;Kill" description="Kill the selected containers" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgXARroaEfCmYsKOUmioyw" elementId="org.eclipse.terminal.view.ui.command.launchToolbar" commandName="Open Local Terminal on Selection" category="_UgSuxboaEfCmYsKOUmioyw"/>
+  <commands xmi:id="_UgXAR7oaEfCmYsKOUmioyw" elementId="org.eclipse.egit.gitflow.ui.command.featureRebase" commandName="Rebase Feature" category="_-9Q_lrFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgXASLoaEfCmYsKOUmioyw" elementId="org.eclipse.linuxtools.docker.ui.commands.refreshExplorerView" commandName="&amp;Refresh" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgXnQLoaEfCmYsKOUmioyw" elementId="org.springsource.ide.eclipse.boot.BootLaunchShortcut.run" commandName="Run Spring Boot App" description="Run Spring Boot App" category="_-9QYh7FwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_UgXnQboaEfCmYsKOUmioyw" elementId="org.springframework.tooling.ls.eclipse.commons.commands.OpenJavaElementInEditor" commandName="Open Java Element in Editor" category="_-9QYkLFwEfCLFM5AaanStQ">
+    <parameters xmi:id="_UgXnQroaEfCmYsKOUmioyw" elementId="bindingKey" name="bindingKey" optional="false"/>
+    <parameters xmi:id="_UgXnQ7oaEfCmYsKOUmioyw" elementId="projectName" name="projectName" optional="false"/>
+  </commands>
+  <commands xmi:id="_VYErULoaEfCmYsKOUmioyw" elementId="AUTOGEN:::org.eclipse.linuxtools.docker.launchActionSet/org.eclipse.debug.internal.ui.actions.RunWithConfigurationAction" commandName="Run As" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_VYGggLoaEfCmYsKOUmioyw" elementId="AUTOGEN:::org.eclipse.linuxtools.docker.launchActionSet/org.eclipse.debug.internal.ui.actions.RunHistoryMenuAction" commandName="Run History" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_VYHHkLoaEfCmYsKOUmioyw" elementId="AUTOGEN:::org.eclipse.linuxtools.docker.launchActionSet/org.eclipse.debug.internal.ui.actions.RunDropDownAction" commandName="Run" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_VYI8wLoaEfCmYsKOUmioyw" elementId="AUTOGEN:::org.springsource.ide.eclipse.commons.launch.actionSet/org.springsource.ide.eclipse.commons.launch.relaunch.action" commandName="Relaunch" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_VYKK4LoaEfCmYsKOUmioyw" elementId="AUTOGEN:::org.springsource.ide.eclipse.commons.launch.actionSet/org.springsource.ide.eclipse.commons.launch.stop.action" commandName="Terminate" category="_-9QYkLFwEfCLFM5AaanStQ"/>
+  <commands xmi:id="_VYMAELoaEfCmYsKOUmioyw" elementId="AUTOGEN:::org.eclipse.jdt.debug.ui.LaunchViewActions/org.eclipse.jdt.debug.ui.launchViewActions.CollapseStackFrames" commandName="Collapse Stack Frames" description="Hide less relevant stack frames" category="_-9QYkLFwEfCLFM5AaanStQ"/>
   <addons xmi:id="_-7O_TrFwEfCLFM5AaanStQ" elementId="org.eclipse.e4.core.commands.service" contributorURI="platform:/plugin/org.eclipse.platform" contributionURI="bundleclass://org.eclipse.e4.core.commands/org.eclipse.e4.core.commands.CommandServiceAddon"/>
   <addons xmi:id="_-7O_T7FwEfCLFM5AaanStQ" elementId="org.eclipse.e4.ui.contexts.service" contributorURI="platform:/plugin/org.eclipse.platform" contributionURI="bundleclass://org.eclipse.e4.ui.services/org.eclipse.e4.ui.services.ContextServiceAddon"/>
   <addons xmi:id="_-7O_ULFwEfCLFM5AaanStQ" elementId="org.eclipse.e4.ui.bindings.service" contributorURI="platform:/plugin/org.eclipse.platform" contributionURI="bundleclass://org.eclipse.e4.ui.bindings/org.eclipse.e4.ui.bindings.BindingServiceAddon"/>
@@ -3087,10 +3449,12 @@
   <addons xmi:id="_-7O_U7FwEfCLFM5AaanStQ" elementId="org.eclipse.e4.ui.workbench.bindings.model" contributorURI="platform:/plugin/org.eclipse.platform" contributionURI="bundleclass://org.eclipse.e4.ui.workbench.swt/org.eclipse.e4.ui.workbench.swt.util.BindingProcessingAddon"/>
   <addons xmi:id="_-7O_VLFwEfCLFM5AaanStQ" elementId="Cleanup Addon" contributorURI="platform:/plugin/org.eclipse.platform" contributionURI="bundleclass://org.eclipse.e4.ui.workbench.addons.swt/org.eclipse.e4.ui.workbench.addons.cleanupaddon.CleanupAddon"/>
   <addons xmi:id="_-7O_VbFwEfCLFM5AaanStQ" elementId="DnD Addon" contributorURI="platform:/plugin/org.eclipse.platform" contributionURI="bundleclass://org.eclipse.e4.ui.workbench.addons.swt/org.eclipse.e4.ui.workbench.addons.dndaddon.DnDAddon"/>
-  <addons xmi:id="_-7O_VrFwEfCLFM5AaanStQ" elementId="MinMax Addon" contributorURI="platform:/plugin/org.eclipse.platform" contributionURI="bundleclass://org.eclipse.e4.ui.workbench.addons.swt/org.eclipse.e4.ui.workbench.addons.minmax.MinMaxAddon"/>
+  <addons xmi:id="_-7O_VrFwEfCLFM5AaanStQ" elementId="MinMax Addon" contributorURI="platform:/plugin/org.eclipse.platform" contributionURI="bundleclass://org.eclipse.e4.ui.workbench.addons.swt/org.eclipse.e4.ui.workbench.addons.minmax.MinMaxAddon">
+    <persistedState key="org.eclipse.jst.j2ee.J2EEPerspective.&lt;Java EE>" value=""/>
+  </addons>
   <addons xmi:id="_-7O_V7FwEfCLFM5AaanStQ" elementId="org.eclipse.ui.workbench.addon.0" contributorURI="platform:/plugin/org.eclipse.platform" contributionURI="bundleclass://org.eclipse.e4.ui.workbench/org.eclipse.e4.ui.internal.workbench.addons.HandlerProcessingAddon"/>
   <addons xmi:id="_-72DQLFwEfCLFM5AaanStQ" elementId="SplitterAddon" contributionURI="bundleclass://org.eclipse.e4.ui.workbench.addons.swt/org.eclipse.e4.ui.workbench.addons.splitteraddon.SplitterAddon"/>
-  <addons xmi:id="_IYS0IKimEeS11vbz3f9ezw" elementId="org.eclipse.ui.ide.addon.0" contributorURI="platform:/plugin/org.eclipse.ui.ide" contributionURI="bundleclass://org.eclipse.ui.ide/org.eclipse.ui.internal.ide.addons.SaveAllDirtyPartsAddon"/>
+  <addons xmi:id="_UizQMLoaEfCmYsKOUmioyw" elementId="org.eclipse.ui.ide.addon.0" contributionURI="bundleclass://org.eclipse.ui.ide/org.eclipse.ui.internal.ide.addons.SaveAllDirtyPartsAddon"/>
   <addons xmi:id="_dz0JgGOlEeSMMaPQU2nlzw" elementId="org.eclipse.ui.ide.application.addon.0" contributorURI="platform:/plugin/org.eclipse.ui.ide.application" contributionURI="bundleclass://org.eclipse.ui.ide.application/org.eclipse.ui.internal.ide.application.addons.ModelCleanupAddon"/>
   <categories xmi:id="_-9PxcLFwEfCLFM5AaanStQ" elementId="org.eclipse.ui.category.edit" name="Edit"/>
   <categories xmi:id="_-9PxcbFwEfCLFM5AaanStQ" elementId="org.eclipse.mylyn.wikitext.ui.editor.category" name="WikiText Markup Editing Commands" description="commands for editing lightweight markup"/>
@@ -3147,4 +3511,10 @@
   <categories xmi:id="_-9Q_mrFwEfCLFM5AaanStQ" elementId="org.eclipse.gef.category.view" name="View" description="View"/>
   <categories xmi:id="_-9Q_m7FwEfCLFM5AaanStQ" elementId="org.eclipse.jdt.ui.category.source" name="Source" description="Java Source Actions"/>
   <categories xmi:id="_-9Q_nLFwEfCLFM5AaanStQ" elementId="org.eclipse.pde.runtime.spy.commands.category" name="Spy"/>
+  <categories xmi:id="_UgSuwLoaEfCmYsKOUmioyw" elementId="org.springframework.tooling.ls.eclipse.gotosymbol.commands.category" name="STS4"/>
+  <categories xmi:id="_UgSuwboaEfCmYsKOUmioyw" elementId="org.springframework.ide.eclipse.boot.commands.category" name="Spring Boot"/>
+  <categories xmi:id="_UgSuwroaEfCmYsKOUmioyw" elementId="org.eclipse.terminal.category1" name="Terminal view commands" description="Terminal view commands"/>
+  <categories xmi:id="_UgSuw7oaEfCmYsKOUmioyw" elementId="org.springframework.ide.eclipse.commands" name="Spring Generic Text Editor" description="Spring Language Server Commands"/>
+  <categories xmi:id="_UgSuxLoaEfCmYsKOUmioyw" elementId="org.springsource.ide.eclipse.common.ui.commands" name="SpringSource Tools"/>
+  <categories xmi:id="_UgSuxboaEfCmYsKOUmioyw" elementId="org.eclipse.terminal.view.ui.commands.category" name="Terminal Commands"/>
 </application:Application>

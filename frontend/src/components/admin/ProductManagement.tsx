@@ -356,78 +356,84 @@ const ProductManagement: React.FC = () => {
   };
 
   // submit variant to backend
-  const handleVariantSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+    // ✅ Updated variant submit handler to use FormData (for image upload)
+const handleVariantSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
 
-    if (!editingVariant && !variantProductId) {
-      Swal.fire("Validation Error", "Missing product id for variant.", "warning");
-      return;
-    }
+  if (!variantProductId) {
+    Swal.fire("Validation Error", "Missing product id for variant.", "warning");
+    return;
+  }
 
-    if (!variantForm.variantName.trim()) {
-      Swal.fire("Validation Error", "Variant name is required.", "warning");
-      return;
-    }
+  if (!variantForm.variantName.trim()) {
+    Swal.fire("Validation Error", "Variant name is required.", "warning");
+    return;
+  }
 
-    console.log("VVVVVVVVVVVVVV ",variantForm)
-    console.log("VVVVVVVVVVVVVV ",variantProductId)
-    const payload: VariantDTO = {
-      variantName: variantForm.variantName.trim(),
-      price: Number(variantForm.price),
-      mrp: Number(variantForm.mrp),
-      stockQty: Number(variantForm.stockQty),
-      rating: variantForm.rating ? Number(variantForm.rating) : undefined,
-      images: variantForm.images,
-      productId: variantProductId,
-    };
+  const data = new FormData();
+  data.append("variantName", variantForm.variantName.trim());
+  data.append("price", String(Number(variantForm.price) || 0));
+  data.append("mrp", String(Number(variantForm.mrp) || 0));
+  data.append("stockQty", String(Number(variantForm.stockQty) || 0));
+  data.append("rating", String(Number(variantForm.rating) || 0));
 
-    try {
-      let result = null;
-
-      if (editingVariant) {
-        // ✅ Update existing variant
-        result = await updateVariant(editingVariant, payload);
-      } else {
-        // ✅ Create new variant
-        result = await createVariant(variantProductId, payload);
-      }
-
-      if (result) {
-        Swal.fire({
-          icon: "success",
-          title: editingVariant ? "Variant Updated" : "Variant Created",
-          text: editingVariant
-            ? "Variant has been updated successfully."
-            : "Variant has been added successfully.",
-          timer: 2000,
-          showConfirmButton: false,
-        });
-
-        await load();
-        resetVariantForm();
-      } else {
-        Swal.fire("Error", "Failed to save variant.", "error");
-      }
-    } catch (err) {
-      console.error("Error saving variant:", err);
-      Swal.fire("Error", "Failed to save variant. Check console.", "error");
-    }
-  };
-
-  //Edit 
-  const handleEditVarient = (varient: VariantDTO) => {
-    console.log("Edit varient ", varient);
-    setVariantForm({
-      variantName: varient.variantName || "",
-      price: varient.price || 0,
-      mrp: varient.mrp || 0,
-      stockQty: varient.stockQty || 0,
-      rating: varient.rating || 0,
-      images: varient.images,
+  // ✅ Only append new files (ignore existing blob URLs)
+  if (fileInputRef.current?.files?.length) {
+    Array.from(fileInputRef.current.files).forEach((file) => {
+      data.append("files", file);
     });
-    setEditingVariant(varient.id ?? null);
-    setIsVariantDialogOpen(true);
-  };
+  }
+
+  try {
+    let result;
+    if (editingVariant) {
+      console.log("🟡 Updating existing variant:", editingVariant);
+      result = await updateVariant(editingVariant, data);
+    } else {
+      console.log("🟢 Creating new variant for product:", variantProductId);
+      result = await createVariant(variantProductId, data);
+    }
+
+    if (result) {
+      Swal.fire({
+        icon: "success",
+        title: editingVariant ? "Variant Updated" : "Variant Created",
+        timer: 2000,
+        showConfirmButton: false,
+      });
+      await loadProducts();
+      resetVariantForm();
+    } else {
+      Swal.fire("Error", "Failed to save variant.", "error");
+    }
+  } catch (err) {
+    console.error("❌ Error saving variant:", err);
+    Swal.fire("Error", "Failed to save variant. Check console.", "error");
+  }
+};
+
+
+ const handleEditVarient = (variant: VariantDTO) => {
+  // console.log("🟡 Editing variant:", variant);
+
+  setVariantForm({
+    variantName: variant.variantName || "",
+    price: Number(variant.price) || 0,
+    mrp: Number(variant.mrp) || 0,
+    stockQty: Number(variant.stockQty) || 0,
+    rating: Number(variant.rating) || 0,
+    images: variant.images || [],
+  });
+
+  // ✅ Reset the file input (so user can re-upload if needed)
+  if (fileInputRef.current) {
+    fileInputRef.current.value = "";
+  }
+
+  setEditingVariant(variant.id ?? null);
+  setIsVariantDialogOpen(true);
+};
+
 
   //Delete varient 
   const handleDeleteVarient = async (id: number) => {

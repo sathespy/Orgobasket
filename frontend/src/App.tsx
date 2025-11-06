@@ -5,7 +5,7 @@ import CategoryIcons from "@/components/category-icons";
 import Footer from "@/components/footer";
 import AdminDashboard from "@/components/admin/AdminDashboard";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
-import { CartProvider } from "@/context/CartContext"; // ✅ import this
+import { CartProvider } from "@/context/CartContext"; 
 import ProductView from "./components/ProductView";
 import Login from "@/components/Login";
 import Register from "./components/Register";
@@ -16,6 +16,9 @@ import AllCategoriesProducts from "./components/AllCategoriesProducts";
 import CategorySection from "./components/CategorySection";
 import ChatBot from "./components/ChatBot";
 import FloatingCartButton from "@/components/FloatingCartButton"; // ✅
+import AdminChatPanel from "./components/admin/AdminChatPanel";
+
+// import FloatingCartButton from "@/components/FloatingCartButton"; 
 
 function HomePage() {
   return (
@@ -27,11 +30,15 @@ function HomePage() {
         <CategorySection title="Categories" />
         <AllCategoriesProducts />
       </div>
-      <Footer />
       <ChatBot />
+      <Footer />
+      
+      <FloatingCartButton /> 
+      
     </>
   );
 }
+
 
 // ✅ Protected Route
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -52,6 +59,7 @@ export default function App() {
           <Route path="/categories/:id" element={<ProductList />} />
           <Route path="/product/:id" element={<ProductView />} />
           <Route path="/cart" element={<AddToCart />} />
+          <Route path="/admin/chat-support" element={<AdminChatPanel />} />
           <Route
             path="/account"
             element={
@@ -61,9 +69,6 @@ export default function App() {
             }
           />
         </Routes>
-
-        {/* ✅ Floating cart is now inside both providers */}
-        <FloatingCartButton />
       </CartProvider>
     </AuthProvider>
   );
