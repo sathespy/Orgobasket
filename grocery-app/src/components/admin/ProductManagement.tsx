@@ -190,30 +190,34 @@ const ProductManagement: React.FC = () => {
     loadCategories();
   }, []);
 
-  useEffect(() => {
-    setPage(0);
-  }, [categoryFilter]);
 
   // Filter data by category ID
   useEffect(() => {
+    let isCancelled = false;
+
+    const load = async () => {
+      try {
+        const res =
+          categoryFilter !== "all"
+            ? await getProductsByCategory(Number(categoryFilter), page, 10)
+            : await getAllProducts(page, 10);
+
+        if (!isCancelled) {
+          setProducts(res.products);
+          setTotalPages(res.totalPages);
+        }
+      } catch (err) {
+        if (!isCancelled) console.error(err);
+      }
+    };
+
     load();
+
+    return () => {
+      isCancelled = true; // ✅ cancel older async responses
+    };
   }, [categoryFilter, page]);
 
-  const load = async () => {
-    try {
-      if (categoryFilter !== "all") {
-        const res = await getProductsByCategory(Number(categoryFilter), page, 10);
-        setProducts(res.products);
-        setTotalPages(res.totalPages);
-      } else {
-        const res = await getAllProducts(page, 10);
-        setProducts(res.products);
-        setTotalPages(res.totalPages);
-      }
-    } catch (error) {
-      console.error("Failed to fetch products:", error);
-    }
-  };
 
   // Seach Product by name
   useEffect(() => {
@@ -299,7 +303,7 @@ const ProductManagement: React.FC = () => {
         }
       }
 
-      await load();
+      await loadProducts();
       resetForm();
     } catch (error: any) {
       console.error("❌ Failed to save product:", error.response?.data || error.message);
@@ -346,7 +350,7 @@ const ProductManagement: React.FC = () => {
         const success = await deleteProduct(id);
         if (success) {
           Swal.fire("Deleted!", "The product has been deleted.", "success");
-          load();
+          loadProducts();
         } else {
           Swal.fire("Error!", "Failed to delete product.", "error");
         }
@@ -412,7 +416,7 @@ const ProductManagement: React.FC = () => {
           showConfirmButton: false,
         });
 
-        await load();
+        await loadProducts();
         resetVariantForm();
       } else {
         Swal.fire("Error", "Failed to save variant.", "error");
@@ -441,6 +445,7 @@ const ProductManagement: React.FC = () => {
 
   //Delete varient 
   const handleDeleteVarient = async (id: number) => {
+    console.log("Varient id ", id);
     const result = await Swal.fire({
       title: "Are you sure?",
       text: "This action cannot be undone!",
@@ -456,14 +461,14 @@ const ProductManagement: React.FC = () => {
       try {
         const success = await deleteVariant(id);
         if (success) {
-          Swal.fire("Deleted!", "The variant has been deleted.", "success");
-          load();
+          Swal.fire("Deleted!", "The product has been deleted.", "success");
+          loadProducts();
         } else {
-          Swal.fire("Error!", "Failed to delete variant.", "error");
+          Swal.fire("Error!", "Failed to delete product.", "error");
         }
       } catch (error: any) {
-        console.error(`❌ Error deleting variant ${id}:`, error.response?.data || error.message);
-        Swal.fire("Error!", "Failed to delete variant. Check console for details.", "error");
+        console.error(`❌ Error deleting product ${id}:`, error.response?.data || error.message);
+        Swal.fire("Error!", "Failed to delete product. Check console for details.", "error");
       }
     }
   };
@@ -855,7 +860,10 @@ const ProductManagement: React.FC = () => {
 
             <Select
               value={categoryFilter}
-              onValueChange={setCategoryFilter}
+              onValueChange={(value) => {
+                setPage(1);
+                setTimeout(() => setCategoryFilter(value), 0);
+              }}
             >
               <SelectTrigger className="w-48">
                 <SelectValue placeholder="Filter by category" />
