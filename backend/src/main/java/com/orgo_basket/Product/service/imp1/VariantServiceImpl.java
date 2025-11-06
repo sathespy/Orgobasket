@@ -62,15 +62,20 @@ public class VariantServiceImpl implements VariantService {
     public VariantDto createVariant(Long productId, VariantDto dto, List<MultipartFile> files) {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new RuntimeException("Product not found"));
-
         List<String> fileNames = null;
         if (files != null && !files.isEmpty()) {
-            fileNames = files.stream()
-                    .filter(file -> !file.isEmpty())
-                    .map(fileStorageService::saveFile)
-                    .collect(Collectors.toList());
+            try {
+                fileNames = files.stream()
+                        .filter(file -> !file.isEmpty())
+                        .map(file -> {
+                            String savedFile = fileStorageService.saveFile(file);
+                            return "/uploads/" + savedFile; // consistent path for frontend
+                        })
+                        .collect(Collectors.toList());
+            } catch (Exception e) {
+                throw new RuntimeException("Failed to upload variant images: " + e.getMessage());
+            }
         }
-
         Variant v = Variant.builder()
                 .variantName(dto.getVariantName())
                 .price(dto.getPrice())
@@ -80,14 +85,22 @@ public class VariantServiceImpl implements VariantService {
                 .images(fileNames)
                 .product(product)
                 .build();
-
         v = variantRepository.save(v);
-
         dto.setId(v.getId());
         dto.setProductId(productId);
         dto.setImages(v.getImages());
         return dto;
     }
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -124,37 +137,40 @@ public class VariantServiceImpl implements VariantService {
 //	}
 
 	
-	 @Override
-	    public VariantDto updateVariant(Long id, VariantDto dto, List<MultipartFile> files) {
-	        Variant v = variantRepository.findById(id)
-	                .orElseThrow(() -> new RuntimeException("Variant not found"));
-
-	        v.setVariantName(dto.getVariantName());
-	        v.setPrice(dto.getPrice());
-	        v.setMrp(dto.getMrp());
-	        v.setStockQty(dto.getStockQty());
-	        v.setRating(dto.getRating());
-
-	        if (files != null && !files.isEmpty()) {
-	            // delete old files if needed
-	            if (v.getImages() != null) {
-	                v.getImages().forEach(fileStorageService::deleteFile);
-	            }
-
+	@Override
+	public VariantDto updateVariant(Long id, VariantDto dto, List<MultipartFile> files) {
+	    Variant v = variantRepository.findById(id)
+	            .orElseThrow(() -> new RuntimeException("Variant not found"));
+	    v.setVariantName(dto.getVariantName());
+	    v.setPrice(dto.getPrice());
+	    v.setMrp(dto.getMrp());
+	    v.setStockQty(dto.getStockQty());
+	    v.setRating(dto.getRating());
+	    if (files != null && !files.isEmpty()) {
+	        // Delete old files if needed
+	        if (v.getImages() != null) {
+	            v.getImages().forEach(fileStorageService::deleteFile);
+	        }
+	        try {
+	            // Save new files and prepend /uploads/ to each filename
 	            List<String> newFiles = files.stream()
 	                    .filter(file -> !file.isEmpty())
-	                    .map(fileStorageService::saveFile)
+	                    .map(file -> {
+	                        String savedFile = fileStorageService.saveFile(file);
+	                        return "/uploads/" + savedFile; // consistent path for frontend
+	                    })
 	                    .collect(Collectors.toList());
 	            v.setImages(newFiles);
+	        } catch (Exception e) {
+	            throw new RuntimeException("Failed to upload variant images: " + e.getMessage());
 	        }
-
-	        v = variantRepository.save(v);
-
-	        dto.setId(v.getId());
-	        dto.setProductId(v.getProduct() != null ? v.getProduct().getId() : null);
-	        dto.setImages(v.getImages());
-	        return dto;
 	    }
+	    v = variantRepository.save(v);
+	    dto.setId(v.getId());
+	    dto.setProductId(v.getProduct() != null ? v.getProduct().getId() : null);
+	    dto.setImages(v.getImages());
+	    return dto;
+	}
 
 	@Override
 	public void deleteVariant(Long id) {
