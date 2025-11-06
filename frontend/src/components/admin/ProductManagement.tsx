@@ -532,7 +532,7 @@ const handleVariantSubmit = async (e: React.FormEvent) => {
     // Remove leading "/uploads/" if present
     const fileName = image.replace(/^\/?uploads\//, "").trim();
 
-    const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
+    const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:50013/backend";
 
     return `${baseUrl}/file/download/${fileName}`;
   };

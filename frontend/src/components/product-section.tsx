@@ -12,7 +12,7 @@ const getProductImageUrl = (image?: string) => {
   if (image.startsWith("http") || image.startsWith("data:")) return image;
 
   const BASE_URL =
-    import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
+    import.meta.env.VITE_API_BASE_URL ?? "http://localhost:50013/backend";
   return `${BASE_URL}/file/download/${image.replace(/^\/?uploads\//, "")}`;
 };
 
