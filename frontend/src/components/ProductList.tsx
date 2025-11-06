@@ -51,7 +51,7 @@ const ProductList: React.FC = () => {
 
   // ✅ Always prepend backend base URL
   const baseUrl =
-    import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
+    import.meta.env.VITE_API_BASE_URL ;
 
   return `${baseUrl}/file/download/${cleanName}`;
 };

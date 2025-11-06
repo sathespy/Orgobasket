@@ -144,19 +144,19 @@ export default function ProductSection({
                       {product.badge}
                     </div>
                   )}
-                  <button
+                  {/* <button
                     onClick={(e) => toggleWishlist(e, product.id!)}
                     className="absolute top-2 left-2 bg-white/90 hover:bg-white p-2 rounded-full transition"
                   >
-                    <Heart
+                    {/* <Heart
                       size={20}
                       className={
                         wishlist.includes(product.id!)
                           ? "fill-red-500 text-red-500"
                           : "text-gray-600"
                       }
-                    />
-                  </button>
+                    /> */}
+                  {/* </button> */} 
                 </div>
 
                 {/* Info */}
@@ -249,7 +249,7 @@ export default function ProductSection({
                     onClick={(e) => handleAddToCart(e, product)}
                     whileTap={{ scale: 0.95 }}
                     className={`w-full py-2 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all duration-300 ${
-                      isAdded ? "bg-green-600 text-white" : "bg-blue-600 text-white hover:bg-blue-700"
+                      isAdded ? "bg-green-600 text-white" : "bg-green-600 text-white hover:bg-green-700"
                     }`}
                   >
                     <AnimatePresence mode="wait" initial={false}>

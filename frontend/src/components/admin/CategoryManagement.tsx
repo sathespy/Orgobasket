@@ -160,7 +160,7 @@ const getViewUrl = (image: string) => {
   // Remove leading "/uploads/" if exists
   const fileName = image.replace(/^\/?uploads\//, "").trim();
 
-  const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
+  const baseUrl = import.meta.env.VITE_API_BASE_URL ;
 
   const fullUrl = `${baseUrl}/file/download/${fileName}`;
 
