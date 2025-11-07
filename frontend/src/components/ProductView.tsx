@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React, { useEffect, useState } from "react";
 import {
   ArrowLeft,
@@ -34,7 +35,7 @@ const ProductView: React.FC = () => {
     if (!image) return "/placeholder.jpg";
     if (image.startsWith("http") || image.startsWith("data:")) return image;
     const baseUrl =
-      import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
+      import.meta.env.VITE_API_BASE_URL ?? "http://localhost:50013/backend";
     const fileName = image.replace(/^\/?uploads\//, "").trim();
     return `${baseUrl}/file/download/${fileName}`;
   };

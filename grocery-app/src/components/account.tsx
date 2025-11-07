@@ -526,7 +526,17 @@ export default function AccountPage() {
                               >
                                 <Eye className="w-4 h-4" /> View
                               </Button>
-                              
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  window.dispatchEvent(new Event("open-chat")); // ✅ triggers chat open
+                                }}
+                                className="flex items-center gap-1 border-green-300 text-green-700 hover:bg-green-100 hover:text-green-800 transition-all"
+                              >
+                                💬 Chat Support
+                              </Button>
+
                             </div>
                           </div>
 
