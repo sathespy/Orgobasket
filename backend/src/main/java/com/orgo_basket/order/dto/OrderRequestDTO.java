@@ -20,6 +20,7 @@ public class OrderRequestDTO {
     private LocalDate date;
     private Long userId; 
     private String orderStatus;
+    private double orgoCoin;
 
     // Payment info
     private String paymentId;
@@ -40,13 +41,13 @@ public class OrderRequestDTO {
         }
     }
 
+
     @Data
     public static class ItemDTO {
-        private Long id;
-        private String name;
-        private String category;
-        private Double price;
-        private Double originalPrice;
-        private Integer stockQuantity;
+        private Long id;          // productId
+        private String name;      
+        private Long variantId;   
+        private Double price;     
+        private Integer quantity; 
     }
 }

@@ -25,7 +25,7 @@ function haversineDistance(lat1, lng1, lat2, lng2) {
 
 export default function Header() {
   const navigate = useNavigate();
-  const { user, cart } = useAuth();
+  const { user} = useAuth();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [location, setLocation] = useState(() => {
@@ -63,9 +63,8 @@ export default function Header() {
       const res = await getUserCart(userId);
       setCartCount(res.length);
     };
-
     fetchCartCount();
-  }, []);
+  });
   // 🧠 Close modal on Escape
   useEffect(() => {
     const handleKey = (e) =>

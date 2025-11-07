@@ -21,6 +21,7 @@ import Swal from "sweetalert2";
 import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
 import axiosInstance from "@/Service/axiosInstance";
 import { motion } from "framer-motion";
+import { getUserCart, updateCartItem, removeCartItem, clearCart as clearCartAPI } from "@/api/addToCartAPI";
 
 type CustomerDetails = {
   name: string;
@@ -77,10 +78,10 @@ function haversineDistance(lat1: number, lng1: number, lat2: number, lng2: numbe
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
   const dLng = ((lng2 - lng1) * Math.PI) / 180;
   const a =
-    Math.sin(dLat / 2) ** 2 
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLng / 2) ** 2;
+    Math.sin(dLat / 2) ** 2
+  Math.cos((lat1 * Math.PI) / 180) *
+    Math.cos((lat2 * Math.PI) / 180) *
+    Math.sin(dLng / 2) ** 2;
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return R * c;
 }
@@ -93,16 +94,21 @@ const getViewUrl = (image?: string) => {
 };
 
 function CartItemCard({ item, onDecrease, onIncrease, onRemove }: any) {
+  const isMaxQuantity = item.quantity >= item.stockQty; // check stock limit
+
   return (
     <Card className="p-4 sm:p-6 hover:shadow-lg transition-shadow">
       <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
+        {/* Product Image */}
         <div className="flex-shrink-0">
           <img
-            src={getViewUrl(item.image || item.imageUrl)}
+            src={item.img || "/placeholder.png"} // fallback if no image
             alt={item.name || item.productName}
             className="w-full sm:w-24 h-40 sm:h-24 object-cover rounded-lg bg-slate-200"
           />
         </div>
+
+        {/* Product Info & Controls */}
         <div className="flex-grow flex flex-col justify-between">
           <div className="flex justify-between items-start mb-2 sm:mb-3">
             <div>
@@ -111,6 +117,8 @@ function CartItemCard({ item, onDecrease, onIncrease, onRemove }: any) {
               </h3>
               <p className="text-xs sm:text-sm text-slate-500 capitalize">{item.category}</p>
             </div>
+
+            {/* Remove Button */}
             <button
               onClick={() => onRemove(item.id)}
               className="text-slate-400 hover:text-red-600 transition-colors ml-2 flex-shrink-0"
@@ -120,18 +128,40 @@ function CartItemCard({ item, onDecrease, onIncrease, onRemove }: any) {
             </button>
           </div>
 
+          {/* Quantity Controls & Price */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mt-3 sm:mt-4">
-            <p className="text-lg sm:text-xl font-bold text-slate-900">₹{item.price.toLocaleString()}</p>
+            {/* Unit Price */}
+            <p className="text-lg sm:text-xl font-bold text-slate-900">
+              ₹{item.price.toLocaleString()}
+            </p>
+
+            {/* Quantity Control */}
             <div className="flex items-center gap-2 bg-slate-100 rounded-lg p-1">
-              <button onClick={() => onDecrease(item.id)} className="p-1 hover:bg-slate-200 rounded transition-colors">
+              <button
+                onClick={() => onDecrease(item.id)}
+                disabled={item.quantity <= 1}
+                className="p-1 hover:bg-slate-200 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
                 <Minus className="w-4 h-4 text-slate-600" />
               </button>
-              <span className="w-8 text-center font-semibold text-slate-900 text-sm">{item.quantity}</span>
-              <button onClick={() => onIncrease(item.id)} className="p-1 hover:bg-slate-200 rounded transition-colors">
+
+              <span className="w-8 text-center font-semibold text-slate-900 text-sm">
+                {item.quantity}
+              </span>
+
+              <button
+                onClick={() => onIncrease(item.id)}
+                disabled={isMaxQuantity}
+                className="p-1 hover:bg-slate-200 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
                 <Plus className="w-4 h-4 text-slate-600" />
               </button>
             </div>
-            <p className="text-base sm:text-lg font-semibold text-slate-900 sm:min-w-24 sm:text-right">₹{(item.price * item.quantity).toLocaleString()}</p>
+
+            {/* Total Price */}
+            <p className="text-base sm:text-lg font-semibold text-slate-900 sm:min-w-24 sm:text-right">
+              ₹{(item.price * item.quantity).toLocaleString()}
+            </p>
           </div>
         </div>
       </div>
@@ -139,8 +169,10 @@ function CartItemCard({ item, onDecrease, onIncrease, onRemove }: any) {
   );
 }
 
+
+
 export default function AddToCart() {
-  const { cart, removeFromCart, clearCart, increaseQuantity, decreaseQuantity, user } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState<CustomerDetails>({
@@ -174,61 +206,39 @@ export default function AddToCart() {
   const [userId, setUserId] = useState<any>(null);
 
   useEffect(() => {
-    // Try to fill form name/email from localStorage -> fallback to context user
-    const raw = localStorage.getItem("user");
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw);
-        const uid = (parsed && (parsed.userId ?? parsed.id ?? (parsed.id?.userId ?? null))) ?? null;
-        setUserId(uid ?? parsed?.userId ?? parsed?.id ?? null);
+    try {
+      const storedUser = localStorage.getItem("user");
+      if (!storedUser) return;
+
+      const user = JSON.parse(storedUser);
+      const userId = user?.id?.userId;
+      const raw = user?.id;
+
+      if (raw) {
         setFormData((prev) => ({
           ...prev,
-          name: parsed?.name ?? prev.name,
-          email: parsed?.email ?? prev.email,
-          phone: parsed?.phone ?? prev.phone,
+          name: raw.name || "",
+          email: raw.email || "",
+          phone: raw.phone || "",
         }));
-      } catch {
-        if (user?.id) {
-          setUserId(user.id);
-          setFormData((prev) => ({ ...prev, name: user.name ?? prev.name, email: user.email ?? prev.email, phone: user.phone ?? prev.phone }));
-        }
+        setUserId(userId);
       }
-    } else if (user?.id) {
-      setUserId(user.id);
-      setFormData((prev) => ({ ...prev, name: user.name ?? prev.name, email: user.email ?? prev.email, phone: user.phone ?? prev.phone }));
+    } catch (error) {
+      console.error("Error parsing user data:", error);
     }
-  }, [user]);
+  }, []);
+
 
   // ADDRESSES
   const [addresses, setAddresses] = useState<any[]>([]);
   const [selectedAddress, setSelectedAddress] = useState<string>("");
 
-  const getUserId = () => {
-    // robust extraction: userId from state, local user object, or nested shapes
-    try {
-      const raw = localStorage.getItem("user");
-      const r = raw ? JSON.parse(raw) : user;
-      if (!r) return null;
-      if (typeof r === "number" || typeof r === "string") return r;
-      if (typeof r === "object") {
-        if (r.userId && (typeof r.userId === "number" || typeof r.userId === "string")) return r.userId;
-        if (r.id && (typeof r.id === "number" || typeof r.id === "string")) return r.id;
-        // case where id is embedded object like { id: { userId: 1 } }
-        if (r.id && typeof r.id === "object" && (r.id.userId || r.id.id)) return r.id.userId ?? r.id.id;
-      }
-      return null;
-    } catch {
-      return user?.id ?? null;
-    }
-  };
-
   const fetchAddresses = async () => {
-    const uid = getUserId();
-    if (!uid) {
+    if (!userId) {
       return;
     }
     try {
-      const res = await axiosInstance.get(`/api/user/${uid}/addresses`);
+      const res = await axiosInstance.get(`/api/user/${userId}/addresses`);
       const data = res?.data ?? [];
       // Accept either array or { addresses: [...] } wrapper
       setAddresses(Array.isArray(data) ? data : data?.addresses ?? []);
@@ -239,7 +249,6 @@ export default function AddToCart() {
 
   useEffect(() => {
     fetchAddresses();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
   useEffect(() => {
@@ -265,15 +274,15 @@ export default function AddToCart() {
       return;
     }
 
-    const uid = getUserId();
-    if (!uid) {
+    // const uid = getUserId();
+    if (!userId) {
       Swal.fire({ icon: "error", title: "User not identified. Please login." });
       return;
     }
 
     try {
       setLoading(true);
-      await axiosInstance.post(`/api/user/${uid}/addresses`, newAddress);
+      await axiosInstance.post(`/api/user/${userId}/addresses`, newAddress);
       Swal.fire({ icon: "success", title: "Address added successfully!", confirmButtonColor: "#0f766e" });
       setShowAddModal(false);
       setNewAddress({ fullName: "", street: "", city: "", state: "", pincode: "" });
@@ -286,9 +295,63 @@ export default function AddToCart() {
     }
   };
 
-  // TOTALS
-  const totalItems = useMemo(() => cart.reduce((s: number, i: any) => s + i.quantity, 0), [cart]);
-  const subtotal = useMemo(() => cart.reduce((s: number, i: any) => s + i.price * i.quantity, 0), [cart]);
+  // Backend cart state
+  const [backendCart, setBackendCart] = useState<any[]>([]);
+
+  const refreshCart = async () => {
+    // const uid = getUserId();
+    if (!userId) return;
+    try {
+      const data = await getUserCart(Number(userId));
+      // Ensure array shape
+      const items = Array.isArray(data) ? data : [];
+      setBackendCart(items);
+    } catch (err) {
+      console.error("Failed to load cart:", err);
+    }
+  };
+
+  useEffect(() => {
+    if (userId) {
+      refreshCart();
+    }
+  }, [userId]);
+
+  const handleDecreaseQty = async (id: number) => {
+    const item = backendCart.find((i) => i.id === id);
+    if (!item) return;
+    const nextQty = Math.max(1, Number(item.quantity) - 1);
+    try {
+      await updateCartItem(id, nextQty);
+      await refreshCart();
+    } catch (e) {
+      console.error("update qty failed", e);
+    }
+  };
+
+  const handleIncreaseQty = async (id: number) => {
+    const item = backendCart.find((i) => i.id === id);
+    if (!item) return;
+    const nextQty = Number(item.quantity) + 1;
+    try {
+      await updateCartItem(id, nextQty);
+      await refreshCart();
+    } catch (e) {
+      console.error("update qty failed", e);
+    }
+  };
+
+  const handleRemoveItem = async (id: number) => {
+    try {
+      await removeCartItem(id);
+      await refreshCart();
+    } catch (e) {
+      console.error("remove item failed", e);
+    }
+  };
+
+  // TOTALS (from backend cart)
+  const subtotal = useMemo(() => backendCart.reduce((s: number, i: any) => s + Number(i.unitPrice || 0) * Number(i.quantity || 0), 0), [backendCart]);
   const discount = subtotal > 5000 ? Math.round(subtotal * 0.1) : 0;
   const coins = Math.floor(subtotal / 100);
   const total = subtotal - discount;
@@ -299,36 +362,35 @@ export default function AddToCart() {
   const [offerItem, setOfferItem] = useState<CartItem | null>(null);
 
   useEffect(() => {
-  let mounted = true;
-  (async () => {
-    try {
-      const res = await axiosInstance.get(`/api/special-offers/active/light`);
-      const data = res?.data ?? [];
-      if (!mounted) return;
+    let mounted = true;
+    (async () => {
+      try {
+        const res = await axiosInstance.get(`/api/special-offers/active/light`);
+        const data = res?.data ?? [];
+        if (!mounted) return;
 
-      const normalized = (data || [])
-        .filter((d: any) => d && d.active)
-        .map((d: any) => ({
-          id: d.id,
-          offerName: d.productName
-            ? `${d.productName} — ${d.variantName || "Special Offer"}`
-            : `Special Offer #${d.id}`,
-          minCartValue: Number(d.minCartValue ?? 0),
-          offerProductName: d.productName ?? "Offer Product",
-          offerPrice: Number(d.offerPrice ?? d.actualPrice ?? 0),
-          offerImage: d.imageUrl ?? undefined,
-        }));
+        const normalized = (data || [])
+          .filter((d: any) => d && d.active)
+          .map((d: any) => ({
+            id: d.id,
+            offerName: d.productName
+              ? `${d.productName} — ${d.variantName || "Special Offer"}`
+              : `Special Offer #${d.id}`,
+            minCartValue: Number(d.minCartValue ?? 0),
+            offerProductName: d.productName ?? "Offer Product",
+            offerPrice: Number(d.offerPrice ?? d.actualPrice ?? 0),
+            offerImage: d.imageUrl ?? undefined,
+          }));
 
-      setOffers(normalized);
-    } catch (err) {
-      console.error("fetch offers failed", err);
-    }
-  })();
-
-  return () => {
-    mounted = false;
-  };
-}, []);
+        setOffers(normalized);
+      } catch (err) {
+        console.error("fetch offers failed", err);
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const handleApplyOfferById = (offerId: number | string) => {
     const sel = offers.find((o) => o.id === Number(offerId));
@@ -344,6 +406,7 @@ export default function AddToCart() {
       };
       setSelectedOffer(sel);
       setOfferItem(cartOfferItem);
+      console.log("Cart Offer ", cartOfferItem);
       Swal.fire({
         icon: "success",
         title: "Offer Applied!",
@@ -437,8 +500,7 @@ export default function AddToCart() {
       Swal.fire({ icon: "warning", title: "Incomplete Details", text: "Please fill all required delivery details.", confirmButtonColor: "#2563eb" });
       return;
     }
-    const uid = getUserId();
-    if (!uid) {
+    if (!userId) {
       Swal.fire({ icon: "error", title: "User Not Logged In", text: "Please log in to place an order.", confirmButtonColor: "#2563eb" });
       return;
     }
@@ -457,7 +519,15 @@ export default function AddToCart() {
         description: "Order Payment",
         order_id: order.id,
         handler: async function (response: any) {
-          const itemsToSend: any[] = [...cart.map((c: any) => ({ ...c }))];
+          const itemsToSend: any[] = backendCart.map((c: any) => ({
+            id: c.id,
+            name: c.productName,
+            price: Number(c.unitPrice || 0),
+            quantity: Number(c.quantity || 0),
+            variantName: c.variant?.variantName,
+            productId: c.productId,
+            variantId: c.variant?.id,
+          }));
           if (offerItem) {
             itemsToSend.push({ id: offerItem.id, name: offerItem.name, price: offerItem.price, quantity: offerItem.quantity, category: offerItem.category, image: offerItem.image });
           }
@@ -472,19 +542,34 @@ export default function AddToCart() {
             location: formData.location,
             items: itemsToSend,
             total: amount,
+            orderStatus: "PENDING",
             paymentId: response.razorpay_payment_id,
             orderIdRazorpay: response.razorpay_order_id,
             paymentStatus: "PAID",
             paymentMethod: "Razorpay",
             amountPaid: finalTotal,
-            userId: uid,
+            userId: userId,
             appliedOffer: selectedOffer ? { offerId: selectedOffer.id, offerName: selectedOffer.offerName, offerProductName: selectedOffer.offerProductName, offerPrice: selectedOffer.offerPrice } : null,
           };
 
-          await axiosInstance.post("/api/orders/create", finalOrder);
-          Swal.fire({ icon: "success", title: "Payment Successful", text: "Your order has been placed successfully!", confirmButtonColor: "#0f766e" });
+          console.log("ORDER SAVE DATA ", finalOrder);
+          const res = await axiosInstance.post("/api/orders/create", finalOrder);
+          console.log("RESPONSE ", res.data);
+          Swal.fire({
+            icon: "success",
+            title: "Order Successful",
+            html: `
+    <p>${res.data.message}</p>
+    <p><strong>Order ID:</strong> ${res.data.orderId}</p>
+    <p><strong>OrgoCoins Earned:</strong> ${res.data.orgoCoin}</p>
+  `,
+            confirmButtonColor: "#0f766e"
+          });
           setFormData({ name: "", email: "", phone: "", address: "", city: "", zipCode: "", location: { label: "", coords: { lat: null, lng: null } } });
-          clearCart();
+          try {
+            await clearCartAPI(Number(userId));
+          } catch { }
+          await refreshCart();
           setSelectedOffer(null);
           setOfferItem(null);
           navigate("/");
@@ -515,7 +600,7 @@ export default function AddToCart() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  if ((cart.length === 0 || cart.length === undefined) && !offerItem) {
+  if (((backendCart.length === 0 || backendCart.length === undefined)) && !offerItem) {
     return (
       <div className="relative min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-4">
         <button onClick={() => navigate("/")} className="absolute top-6 left-6 inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-semibold transition-colors">
@@ -541,7 +626,7 @@ export default function AddToCart() {
               <span className="text-sm sm:text-base">Back</span>
             </button>
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-1 sm:mb-2">Shopping & Checkout</h1>
-            <p className="text-sm sm:text-base text-slate-600">{totalItems + (offerItem ? offerItem.quantity : 0)} items in your cart</p>
+            <p className="text-sm sm:text-base text-slate-600">{backendCart.length} items in your cart</p>
           </div>
 
           <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6 mb-8">
@@ -551,41 +636,26 @@ export default function AddToCart() {
             </h2>
 
             <div className="space-y-3 sm:space-y-4 pb-6">
-              {cart.map((item: any) => (
-                <CartItemCard key={item.id} item={item} onDecrease={decreaseQuantity} onIncrease={increaseQuantity} onRemove={removeFromCart} />
+              {backendCart.map((item: any) => (
+                <CartItemCard
+                  key={item.id}
+                  item={{
+                    id: item.id,
+                    productName: `${item.productName}${item.variant?.variantName ? ` (${item.variant.variantName})` : ""}`,
+                    price: Number(item.unitPrice || 0),
+                    quantity: Number(item.quantity || 0),
+                    stockQty: Number(item.variant?.stockQty || 0),
+                    img: item.variant?.images?.[0]
+                      ? getViewUrl(item.variant.images[0]) // first image if exists
+                      : "/placeholder.png",               // fallback if no image
+                  }}
+                  onDecrease={handleDecreaseQty}
+                  onIncrease={handleIncreaseQty}
+                  onRemove={handleRemoveItem}
+                />
               ))}
-
-              {offerItem && (
-                <Card key={offerItem.id} className="p-4 sm:p-6 hover:shadow-lg transition-shadow border-dashed border-2 border-green-100">
-                  <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
-                    <div className="flex-shrink-0">
-                      <img src={getViewUrl(offerItem.image || offerItem.imageUrl)} alt={offerItem.name || offerItem.productName} className="w-full sm:w-24 h-40 sm:h-24 object-cover rounded-lg bg-slate-200" />
-                    </div>
-                    <div className="flex-grow flex flex-col justify-between">
-                      <div className="flex justify-between items-start mb-2 sm:mb-3">
-                        <div>
-                          <h3 className="text-base sm:text-lg font-semibold text-slate-900">{offerItem.name || offerItem.productName}</h3>
-                          <p className="text-xs sm:text-sm text-green-600">Offer item</p>
-                        </div>
-                        <button onClick={handleRemoveOffer} className="text-slate-400 hover:text-red-600 transition-colors ml-2 flex-shrink-0" aria-label="Remove offer item">
-                          <Trash2 className="w-4 h-4 sm:w-5 sm:h-5" />
-                        </button>
-                      </div>
-
-                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mt-3 sm:mt-4">
-                        <p className="text-lg sm:text-xl font-bold text-slate-900">₹{offerItem.price.toLocaleString()}</p>
-
-                        <div className="flex items-center gap-2 bg-slate-100 rounded-lg p-1">
-                          <span className="w-8 text-center font-semibold text-slate-900 text-sm">{offerItem.quantity}</span>
-                        </div>
-
-                        <p className="text-base sm:text-lg font-semibold text-slate-900 sm:min-w-24 sm:text-right">₹{(offerItem.price * offerItem.quantity).toLocaleString()}</p>
-                      </div>
-                    </div>
-                  </div>
-                </Card>
-              )}
             </div>
+
           </div> {/* End of Your Items section */}
 
           {/* Delivery & Addresses */}
@@ -760,48 +830,48 @@ export default function AddToCart() {
                 <div className="mb-4">
                   <label className="block text-sm sm:text-base font-semibold text-slate-700 mb-2">🎉 Apply Special Offer</label>
                   {offers.length > 0 && (
-  <div className="mt-3">
-    <label className="block text-sm font-medium text-gray-700 mb-1">
-      🎁 Choose an Offer
-    </label>
-    <select
-      onChange={(e) => handleApplyOfferById(e.target.value)}
-      className="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-emerald-500"
-      defaultValue=""
-    >
-      <option value="" disabled>
-        Select an active offer
-      </option>
-      {offers.map((offer) => (
-        <option key={offer.id} value={offer.id}>
-          {offer.offerName} — ₹{offer.offerPrice}
-        </option>
-      ))}
-    </select>
-  </div>
-)}
+                    <div className="mt-3">
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        🎁 Choose an Offer
+                      </label>
+                      <select
+                        onChange={(e) => handleApplyOfferById(e.target.value)}
+                        className="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-emerald-500"
+                        defaultValue=""
+                      >
+                        <option value="" disabled>
+                          Select an active offer
+                        </option>
+                        {offers.map((offer) => (
+                          <option key={offer.id} value={offer.id}>
+                            {offer.offerName} — ₹{offer.offerPrice}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
 
-{selectedOffer && offerItem && (
-  <div className="mt-3 text-sm bg-green-50 border border-green-200 p-2 rounded-lg text-green-700 flex items-center justify-between">
-    <div>
-      🎁 Offer Applied: <strong>{selectedOffer.offerName}</strong>
-      <br />
-      Get <strong>{selectedOffer.offerProductName}</strong> for ₹{selectedOffer.offerPrice}
-    </div>
-    <button
-      onClick={handleRemoveOffer}
-      className="ml-4 px-3 py-1 rounded bg-red-50 text-red-600 text-xs hover:bg-red-100 transition"
-    >
-      Remove
-    </button>
-  </div>
-)}
+                  {selectedOffer && offerItem && (
+                    <div className="mt-3 text-sm bg-green-50 border border-green-200 p-2 rounded-lg text-green-700 flex items-center justify-between">
+                      <div>
+                        🎁 Offer Applied: <strong>{selectedOffer.offerName}</strong>
+                        <br />
+                        Get <strong>{selectedOffer.offerProductName}</strong> for ₹{selectedOffer.offerPrice}
+                      </div>
+                      <button
+                        onClick={handleRemoveOffer}
+                        className="ml-4 px-3 py-1 rounded bg-red-50 text-red-600 text-xs hover:bg-red-100 transition"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-2 sm:space-y-3">
                   <Button onClick={() => { if (!formData.name || !formData.email || !formData.phone || !formData.address) { Swal.fire({ icon: "warning", title: "Incomplete Details", text: "Please fill in all required delivery details before proceeding to payment.", confirmButtonColor: "#2563eb" }); return; } handleSubmit(); }} className="w-full bg-blue-600 hover:bg-blue-800 text-white font-semibold py-2 sm:py-3 rounded-lg transition-colors text-sm sm:text-base">Proceed to Payment</Button>
 
-                  <Button onClick={() => { clearCart(); setOfferItem(null); setSelectedOffer(null); }} variant="outline" className="w-full border-slate-300 text-slate-700 hover:bg-red-500 font-semibold py-2 sm:py-3 rounded-lg transition-colors bg-transparent text-sm sm:text-base">Clear Cart</Button>
+                  <Button onClick={async () => { if (!userId) return; try { await clearCartAPI(Number(userId)); await refreshCart(); } catch (e) { console.error(e); } setOfferItem(null); setSelectedOffer(null); }} variant="outline" className="w-full border-slate-300 text-slate-700 hover:bg-red-500 font-semibold py-2 sm:py-3 rounded-lg transition-colors bg-transparent text-sm sm:text-base">Clear Cart</Button>
 
                   {discount > 0 && (
                     <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg"><p className="text-xs sm:text-sm text-green-700">✓ You saved ₹{discount.toLocaleString()} with our discount!</p></div>
@@ -815,3 +885,4 @@ export default function AddToCart() {
     </div>
   );
 }
+
