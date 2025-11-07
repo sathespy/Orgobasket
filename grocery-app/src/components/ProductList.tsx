@@ -9,6 +9,7 @@ import { getProductsByCategory, ProductDTO, VariantDTO } from "@/api/products";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, ShoppingCart } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import AddToCart from "./AddToCart";
 
 // import { useNavigate, useParams } from "react-router-dom"; // ✅ only once
 // other imports...
@@ -86,7 +87,7 @@ const ProductList: React.FC = () => {
         pageNum,
         20
       );
-      console.log("Product list ",products)
+      console.log("Product list ", products)
       const mapped = apiProducts.map(mapProduct);
       setProducts(mapped);
       setTotalPages(totalPages);
@@ -105,6 +106,8 @@ const ProductList: React.FC = () => {
 
   useEffect(() => {
     if (categoryId) fetchProducts(0);
+    const userId = Number(localStorage.getItem("userId"));
+    console.log("USER ID   ",userId);
   }, [categoryId]);
 
   // ✅ Handle variant change
@@ -122,40 +125,56 @@ const ProductList: React.FC = () => {
     );
   };
 
-  // ✅ Add to cart (connect later)
   // const handleAddToCart = (product: Product) => {
+  //   const imageUrl = getViewUrl(product.selectedVariant.images?.[0]);
+
   //   addToCart?.({
-  //     ...product,
-  //     variantId: product.selectedVariant.id,
-  //     quantity: 1,
+  //     id: product.id,
+  //     name: product.name,
   //     price: product.selectedVariant.price,
+  //     quantity: 1,
+  //     category: product.category,
+  //     image: imageUrl, // ✅ include full image URL
+  //     variantId: product.selectedVariant.id,
   //   });
+
   //   setAddedProductId(product.id);
   //   setTimeout(() => setAddedProductId(null), 1500);
   // };
-
-  const handleAddToCart = (product: Product) => {
-  const imageUrl = getViewUrl(product.selectedVariant.images?.[0]);
-
-  addToCart?.({
-    id: product.id,
-    name: product.name,
-    price: product.selectedVariant.price,
-    quantity: 1,
-    category: product.category,
-    image: imageUrl, // ✅ include full image URL
-    variantId: product.selectedVariant.id,
-  });
-
-  setAddedProductId(product.id);
-  setTimeout(() => setAddedProductId(null), 1500);
-};
-
 
   // ✅ Page change
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
     fetchProducts(newPage);
+  };
+
+  //Add To Cart
+  const handleAddToCart = async (product: Product) => {
+    try {
+      const userId = Number(localStorage.getItem("userId"));
+      if (!userId) {
+        alert("Please login to continue");
+        return;
+      }
+
+      const payload = {
+        userId,
+        productId: product.id,
+        variantId: product.selectedVariant.id,
+        quantity: 1,
+        unitPrice: product.selectedVariant.price,
+        totalPrice: product.selectedVariant.price * 1,
+      };
+
+      // const res = await AddToCart(payload);
+      console.log("Added to cart:",payload);
+
+      setAddedProductId(product.id);
+      setTimeout(() => setAddedProductId(null), 1500);
+    } catch (err) {
+      console.error("Failed to add to cart:", err);
+      alert("Error adding item to cart. Please try again.");
+    }
   };
 
   return (
