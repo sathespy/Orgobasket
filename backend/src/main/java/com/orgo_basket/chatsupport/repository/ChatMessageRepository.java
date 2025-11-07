@@ -7,6 +7,6 @@ import java.util.List;
 
 @Repository
 public interface ChatMessageRepository extends JpaRepository<ChatMessage, Long> {
-    List<ChatMessage> findByUserIdAndOrderIdOrderByTimestamp(Long userId, Long orderId);
+    List<ChatMessage> findByUserIdAndOrderIdOrderByTimestamp(Long userId, String orderId);
     List<ChatMessage> findByUserIdOrderByTimestampDesc(Long userId);
 }

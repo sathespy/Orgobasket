@@ -18,7 +18,7 @@ public class ChatMessage {
     private Long id;
 
     private Long userId;
-    private Long orderId;
+    private String orderId;
 
     private String sender;  // "user" or "admin"
     private String message;

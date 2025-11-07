@@ -267,12 +267,12 @@ const BannerManagement = () => {
 
 
 
-  // Helper function (place this above return)
+
   const getViewUrl = (image?: string) => {
-    if (!image) return "/placeholder.jpg"; // default placeholder
+    if (!image) return "/placeholder.jpg";
     if (image.startsWith("http") || image.startsWith("data:")) return image;
     const fileName = image.replace(/^\/?uploads\//, "").trim();
-    const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:50013/backend";
+    const baseUrl = axiosInstance.defaults.baseURL;
     return `${baseUrl}/file/download/${fileName}`;
   };
 

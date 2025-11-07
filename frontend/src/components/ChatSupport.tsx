@@ -14,14 +14,15 @@ const ChatSupport: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [userId, setUserId] = useState<number | null>(null);
-  const [orderId, setOrderId] = useState<number | null>(null);
+  const [orderId, setOrderId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   // Listen for open-chat event
   useEffect(() => {
     const handleOpenChat = () => {
       const storedUserId = Number(localStorage.getItem("userId"));
-      const storedOrderId = Number(localStorage.getItem("orderId"));
+      const storedOrderId =  localStorage.getItem("orderId");
+      console.log("++++++++++++++++++",storedOrderId)
       setUserId(storedUserId);
       setOrderId(storedOrderId);
       setIsOpen(true);
@@ -68,7 +69,9 @@ const ChatSupport: React.FC = () => {
   }, [messages]);
 
   // Send message
+  
   const sendMessage = async () => {
+    console.log("______________________",orderId)
     if (!input.trim() || !userId || !orderId) return;
     const currentTime = new Date().toLocaleTimeString([], {
       hour: "2-digit",

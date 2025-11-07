@@ -26,7 +26,7 @@ public class ChatSupportController {
     @GetMapping("/messages")
     public List<ChatMessage> getMessages(
             @RequestParam Long userId,
-            @RequestParam Long orderId
+            @RequestParam String orderId
     ) {
         return chatService.getMessages(userId, orderId);
     }

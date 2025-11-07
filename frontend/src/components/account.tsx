@@ -107,6 +107,7 @@ export default function AccountPage() {
       setInvoices(invoiceRes.data || []);
       setAddresses(addressRes.data || []);
       setOrders(orderRes.data || []);
+      console.log("3333333333333333333333",orderRes.data)
     } catch (err) {
       console.error("Error fetching user data", err);
     }
@@ -532,7 +533,7 @@ export default function AccountPage() {
                                 size="sm"
                                 onClick={() => {
                                   localStorage.setItem("userId", order.user?.id);
-                                  localStorage.setItem("orderId", order.id);
+                                  localStorage.setItem("orderId", order.orderId);
                                   window.dispatchEvent(new Event("open-chat"));
                                 }}
                                 className="flex items-center gap-1 border-green-300 text-green-700 hover:bg-green-100 hover:text-green-800 transition-all"

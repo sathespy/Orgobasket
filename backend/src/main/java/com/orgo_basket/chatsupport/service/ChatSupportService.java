@@ -20,7 +20,7 @@ public class ChatSupportService {
         return chatRepo.save(msg);
     }
 
-    public List<ChatMessage> getMessages(Long userId, Long orderId) {
+    public List<ChatMessage> getMessages(Long userId, String orderId) {
         return chatRepo.findByUserIdAndOrderIdOrderByTimestamp(userId, orderId);
     }
     
