@@ -10,7 +10,7 @@ import com.orgo_basket.order.entity.AddToCart;
 
 public interface AddToCartRepository extends JpaRepository<AddToCart, Long> {
 
-    List<AddToCart> findByUser(User user);
+	List<AddToCart> findByUserOrderByIdAsc(User user);
 
     Optional<AddToCart> findByUserIdAndVariantId(Long userId, Long variantId);
 }

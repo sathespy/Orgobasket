@@ -96,7 +96,7 @@ export default function Header() {
       }
     };
     fetchCartCount();
-  }, []);
+  });
 
   // 🧠 Close modal on Escape
   useEffect(() => {

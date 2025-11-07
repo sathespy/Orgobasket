@@ -91,9 +91,8 @@ public class OrderEntity {
     public static class OrderItem {
         private Long productId;
         private String name;
-        private String category;
+        private Long variantId;
         private Double price;
-        private Double originalPrice;
-        private Integer stockQuantity;
+        private Integer quantity;
     }
 }

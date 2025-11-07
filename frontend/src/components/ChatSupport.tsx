@@ -6,6 +6,7 @@ import axiosInstance from "@/Service/axiosInstance";
 interface Message {
   sender: "user" | "support";
   text: string;
+  time: string;
 }
 
 const ChatSupport: React.FC = () => {
@@ -41,6 +42,15 @@ const ChatSupport: React.FC = () => {
           res.data.map((msg: any) => ({
             sender: msg.sender === "admin" ? "support" : "user",
             text: msg.message,
+            time: msg.timestamp
+              ? new Date(msg.timestamp).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })
+              : new Date().toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                }),
           }))
         );
       } catch (err) {
@@ -60,7 +70,11 @@ const ChatSupport: React.FC = () => {
   // Send message
   const sendMessage = async () => {
     if (!input.trim() || !userId || !orderId) return;
-    const newMsg: Message = { sender: "user", text: input };
+    const currentTime = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    const newMsg: Message = { sender: "user", text: input, time: currentTime };
     setMessages((prev) => [...prev, newMsg]);
     setInput("");
 
@@ -138,6 +152,9 @@ const ChatSupport: React.FC = () => {
                       }`}
                     >
                       {msg.text}
+                      <div className="text-[10px] text-gray-500 mt-1 text-right">
+                        {msg.time}
+                      </div>
                     </div>
                   </div>
                 ))

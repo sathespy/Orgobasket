@@ -81,7 +81,7 @@ export default function PromoBanners() {
     const timer = setInterval(() => {
       setCurrentBanner((prev) => (prev + 1) % banners.length)
     }, 5000)
-    console.log("Fetched banners:", banners);
+    // console.log("Fetched banners:", banners);
     return () => clearInterval(timer)
   }, [banners])
 
@@ -98,7 +98,7 @@ export default function PromoBanners() {
   }
   const navigate = useNavigate();
   const handleShopNow = (categoryId:any) => {
-    console.log("category",categoryId)
+    // console.log("category",categoryId)
     if (!categoryId) {
       console.error("No category ID found for this banner");
       return;
