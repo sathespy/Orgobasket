@@ -12,6 +12,7 @@ import { Check, ShoppingCart } from "lucide-react";
 import AddToCart from "./AddToCart";
 import { addToCart } from "@/api/addToCartAPI";
 import Swal from "sweetalert2";
+import axiosInstance from "@/Service/axiosInstance";
 
 
 // ✅ Product Interface
@@ -49,10 +50,7 @@ const ProductList: React.FC = () => {
     .replace(/^file\/download\//, "") // remove "file/download/"
     .trim();
 
-  // ✅ Always prepend backend base URL
-  const baseUrl =
-    import.meta.env.VITE_API_BASE_URL ;
-
+  const baseUrl = axiosInstance.defaults.baseURL ;
   return `${baseUrl}/file/download/${cleanName}`;
 };
 
