@@ -27,7 +27,8 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Plus, Edit, Trash2, Search, Upload, X } from "lucide-react";
 import { fetchCategories, createCategory, updateCategory, deleteCategory, Category } from "@/api/categories";
-import.meta.env.VITE_API_BASE_URL
+import axiosInstance from "@/Service/axiosInstance";
+
 
 const CategoryManagement = () => {
   const [categoriesList, setCategoriesList] = useState<Category[]>([]);
@@ -146,28 +147,21 @@ const CategoryManagement = () => {
 
  
 const getViewUrl = (image: string) => {
-  if (!image) {
-    console.log("Image is empty, using placeholder");
-    return "/placeholder.jpg";
-  }
+  if (!image) return "/placeholder.jpg";
 
-  // If already a full URL or base64
-  if (image.startsWith("http") || image.startsWith("data:")) {
-    console.log("Image is full URL or base64:", image);
-    return image;
-  }
+  // If full URL or base64 data, return as is
+  if (image.startsWith("http") || image.startsWith("data:")) return image;
 
-  // Remove leading "/uploads/" if exists
+  // Normalize file name (strip /uploads/ if present)
   const fileName = image.replace(/^\/?uploads\//, "").trim();
 
-  const baseUrl = import.meta.env.VITE_API_BASE_URL ;
+  // ✅ Use axiosInstance base URL (same as used for API calls)
+  const baseUrl = axiosInstance.defaults.baseURL;
 
-  const fullUrl = `${baseUrl}/file/download/${fileName}`;
-
-  console.log("Generated image URL:", fullUrl);  // <-- Log the actual URL here
-
-  return fullUrl;
+  // Construct the full image URL
+  return `${baseUrl}/file/download/${fileName}`;
 };
+
 
 
 

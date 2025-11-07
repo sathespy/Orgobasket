@@ -20,18 +20,21 @@ export default function CreateOffer() {
   const [loading, setLoading] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
 
-// utils/imageUtils.ts
-const getViewUrl = (image?: string): string => {
-  if (!image) return "/placeholder.jpg";
-  if (image.startsWith("http") || image.startsWith("data:")) return image;
+  // utils/imageUtils.ts
+  const getViewUrl = (image?: string): string => {
+    if (!image) return "/placeholder.jpg"; // default placeholder
 
-  const baseUrl =
-    import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
+    // If it's already a valid URL or base64 data
+    if (image.startsWith("http") || image.startsWith("data:")) return image;
 
-  const fileName = image.replace(/^\/?uploads\//, "").trim();
+    // Remove leading /uploads/ if present
+    const fileName = image.replace(/^\/?uploads\//, "").trim();
 
-  return `${baseUrl}/file/download/${fileName}`;
-};
+    // Use axios base URL (defined in axiosInstance)
+    const baseUrl = axiosInstance.defaults.baseURL ;
+
+    return `${baseUrl}/file/download/${fileName}`;
+  };
 
   // ✅ Fetch offers
   const fetchOffers = async () => {
@@ -146,15 +149,15 @@ const getViewUrl = (image?: string): string => {
               >
                 {/* 🖼️ Offer Image */}
                 {offer.imageUrl && offer.imageUrl.trim() !== "" ? (
-  <img
-    src={offer.imageUrl}
-    alt={offer.productName}
-    className="w-full h-44 object-cover rounded-t-2xl transition-transform duration-300 hover:scale-105"
-    onError={(e) => {
-      e.currentTarget.src = "/fallback-image.png";
-    }}
-  />
-) : (
+                  <img
+                    src={getViewUrl(offer.imageUrl)}
+                    alt={offer.productName}
+                    className="w-full h-44 object-cover rounded-t-2xl transition-transform duration-300 hover:scale-105"
+                    onError={(e) => {
+                      e.currentTarget.src = "/fallback-image.png";
+                    }}
+                  />
+                ) : (
                   <div className="w-full h-44 bg-gray-100 flex items-center justify-center text-gray-400 text-sm">
                     No Image Available
                   </div>
@@ -181,9 +184,8 @@ const getViewUrl = (image?: string): string => {
 
                   {/* 🟢 Status */}
                   <p
-                    className={`text-sm font-semibold mt-2 ${
-                      offer.active ? "text-green-600" : "text-red-500"
-                    }`}
+                    className={`text-sm font-semibold mt-2 ${offer.active ? "text-green-600" : "text-red-500"
+                      }`}
                   >
                     {offer.active ? "🟢 Active" : "🔴 Inactive"}
                   </p>
@@ -192,11 +194,10 @@ const getViewUrl = (image?: string): string => {
                   <div className="flex flex-col gap-2 mt-3">
                     <Button
                       onClick={() => handleToggle(offer.id, !offer.active)}
-                      className={`w-full ${
-                        offer.active
+                      className={`w-full ${offer.active
                           ? "bg-yellow-500 hover:bg-yellow-600"
                           : "bg-green-600 hover:bg-green-700"
-                      } text-white`}
+                        } text-white`}
                     >
                       {offer.active ? "Deactivate" : "Activate"}
                     </Button>

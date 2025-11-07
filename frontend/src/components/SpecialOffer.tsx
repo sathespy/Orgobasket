@@ -22,7 +22,7 @@ type CartItem = {
 };
 
 export default function SpecialOffer() {
-  const BASE_URL = "http://localhost:8181/backend";
+  // const BASE_URL = "http://localhost:8181/backend";
   const [offers, setOffers] = useState<Offer[]>([]);
   const [cart, setCart] = useState<CartItem[]>([
     { id: 1, name: "Organic Rice", price: 80, quantity: 1 },
@@ -72,21 +72,19 @@ export default function SpecialOffer() {
     alert(`🎉 ${offer.productName} added to cart for ₹${offer.offerPrice}`);
   };
 
-  const getViewUrl = (image?: string) => {
-    if (!image) {
-      console.log("🖼️ No image provided, using placeholder");
-      return "/placeholder.jpg";
-    }
+ const getViewUrl = (image?: string) => {
+  if (!image) {
+    console.log("🖼️ No image provided");
+    return "/placeholder.jpg";
+  }
 
-    if (image.startsWith("http") || image.startsWith("data:")) {
-      return image;
-    }
+  const baseUrl = axiosInstance.defaults.baseURL;
+  const cleaned = image.replace(/^\/?uploads\//, "").trim();
+  const finalUrl = `${baseUrl}/file/download/${cleaned}`;
+  console.log("🖼️ Final Image URL:", finalUrl);
+  return finalUrl;
+};
 
-    const fileName = image.replace(/^\/?uploads\//, "").trim();
-    const finalUrl = `${BASE_URL}/file/download/${fileName}`;
-    console.log("🖼️ Resolved image URL:", finalUrl);
-    return finalUrl;
-  };
 
   console.log("🧾 Current Offers:", offers);
   console.log("🛍️ Current Cart:", cart);

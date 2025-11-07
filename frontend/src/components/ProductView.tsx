@@ -8,7 +8,6 @@ import {
   ChevronUp,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-// import { useParams } from "react-router-dom";
 import {
   getProductById,
   getProductsByCategory,
@@ -17,7 +16,7 @@ import {
 } from "@/api/products";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
-import { useCart } from "@/context/AuthContext";
+import axiosInstance from "@/Service/axiosInstance";
 
 const ProductView: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -29,55 +28,96 @@ const ProductView: React.FC = () => {
   const [saved, setSaved] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const navigate = useNavigate();
- const { addToCart } = useAuth();
+  const { addToCart } = useAuth();
 
+  // Robust URL builder for images
   const getViewUrl = (image?: string) => {
     if (!image) return "/placeholder.jpg";
+
+    // If it's already a full URL or a data URI, return as-is
     if (image.startsWith("http") || image.startsWith("data:")) return image;
-    const baseUrl =
-      import.meta.env.VITE_API_BASE_URL ?? "http://localhost:50013/backend";
-    const fileName = image.replace(/^\/?uploads\//, "").trim();
-    return `${baseUrl}/file/download/${fileName}`;
+
+    // If image already contains 'file/download', treat it as a path and join with base if needed
+    if (image.includes("file/download")) {
+      // If starts with '/', attach to baseURL without duplicating slashes
+      if (image.startsWith("/")) {
+        return `${(axiosInstance.defaults.baseURL || "").replace(/\/$/, "")}${image}`;
+      }
+      // else maybe it's already a relative path including 'file/download'
+      return `${(axiosInstance.defaults.baseURL || "").replace(/\/$/, "")}/${image}`;
+    }
+
+    // Otherwise strip any leading /uploads/ or / and take last segment as filename
+    const fileName = image.replace(/^\/?uploads\//, "").replace(/^\/+/, "").trim();
+
+    // encode filename to be safe
+    const encoded = encodeURIComponent(fileName);
+
+    const base = (axiosInstance.defaults.baseURL || "").replace(/\/$/, "");
+    return `${base}/file/download/${encoded}`;
   };
 
-  // ✅ Fetch product + related products
+  // Fetch product + related products
   useEffect(() => {
     const fetchData = async () => {
       if (!id) return;
       const data = await getProductById(Number(id));
       if (data) {
         setProduct(data);
-        if (data.variants?.length) setSelectedVariant(data.variants[0]);
+        if (data.variants?.length) {
+          setSelectedVariant(data.variants[0]);
+          setSelectedImage(0);
+        } else {
+          setSelectedVariant(null);
+          setSelectedImage(0);
+        }
 
         if (data.categoryId) {
           const res = await getProductsByCategory(data.categoryId);
-          setRelatedProducts(res.products.filter((p) => p.id !== data.id));
+          if (res && res.products) {
+            setRelatedProducts(res.products.filter((p) => p.id !== data.id));
+          }
         }
       }
     };
     fetchData();
   }, [id]);
 
-  const handleAddToCart = () => {
-  if (product && selectedVariant) {
-   addToCart({
-  id: selectedVariant?.id || product.id,
-  name: product.name,
-  price: selectedVariant?.price ?? 0,
-  image: selectedVariant?.images?.[0] || "/placeholder.jpg",
-  category: product.categoryName,
-  originalPrice: selectedVariant?.mrp ?? 0,
-  badge: selectedVariant?.variantName,
-  quantity: 1,
-});
+  // If selectedVariant changes, guard selectedImage to valid index
+  useEffect(() => {
+    if (!selectedVariant) {
+      setSelectedImage(0);
+      return;
+    }
+    const imgs = selectedVariant.images || [];
+    if (imgs.length === 0) {
+      setSelectedImage(0);
+    } else if (selectedImage >= imgs.length) {
+      setSelectedImage(0);
+    }
+  }, [selectedVariant]);
 
-    setAdded(true);
-    setTimeout(() => setAdded(false), 1500);
-  }
-};
+  const handleAddToCart = () => {
+    if (product && selectedVariant) {
+      addToCart({
+        id: selectedVariant?.id || product.id,
+        name: product.name,
+        price: selectedVariant?.price ?? 0,
+        image: selectedVariant?.images?.[0] || "/placeholder.jpg",
+        category: product.categoryName,
+        originalPrice: selectedVariant?.mrp ?? 0,
+        badge: selectedVariant?.variantName,
+        quantity: 1,
+      });
+
+      setAdded(true);
+      setTimeout(() => setAdded(false), 1500);
+    }
+  };
 
   const handleSelectVariant = (variant: VariantDTO) => {
     setSelectedVariant(variant);
+    setSelectedImage(0);
     setIsDropdownOpen(false);
   };
 
@@ -89,7 +129,7 @@ const ProductView: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto p-6">
-      {/* 🔙 Back Button */}
+      {/* Back Button */}
       <button
         onClick={() => window.history.back()}
         className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6"
@@ -97,7 +137,7 @@ const ProductView: React.FC = () => {
         <ArrowLeft size={20} /> Back
       </button>
 
-      {/* 🫖 Product Section */}
+      {/* Product Section */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10 mb-12">
         {/* LEFT IMAGES */}
         <div className="flex flex-col md:flex-row gap-6">
@@ -108,20 +148,33 @@ const ProductView: React.FC = () => {
                 src={getViewUrl(img)}
                 alt={`thumb-${index}`}
                 className={`w-20 h-20 object-cover border rounded-md cursor-pointer transition-all duration-300 ${index === selectedImage
-                    ? "border-green-600 scale-105 shadow-lg"
-                    : "border-gray-200 hover:border-gray-300"
+                  ? "border-green-600 scale-105 shadow-lg"
+                  : "border-gray-200 hover:border-gray-300"
                   }`}
                 onClick={() => setSelectedImage(index)}
               />
             ))}
+
+            {/* If no thumbnails available, show placeholder thumb */}
+            {(!selectedVariant?.images || selectedVariant.images.length === 0) && (
+              <img
+                src="/placeholder.jpg"
+                alt="placeholder-thumb"
+                className="w-20 h-20 object-cover border rounded-md"
+              />
+            )}
           </div>
 
-          <div className="flex-1 flex justify-center items-center bg-gray-50 rounded-lg shadow-md relative overflow-hidden group">
-            
+          <div className="flex-1 flex justify-center items-center bg-gray-50 rounded-lg shadow-md relative overflow-hidden group p-6">
+            {/* Make main image fill width while preserving aspect ratio */}
             <img
               src={getViewUrl(selectedVariant?.images?.[selectedImage])}
               alt={product.name}
-              className="max-h-[480px] object-contain rounded-md transition-transform duration-500 group-hover:scale-105"
+              onError={(e) => {
+                // fallback to placeholder if remote fails
+                (e.target as HTMLImageElement).src = "/placeholder.jpg";
+              }}
+              className="max-h-[480px] w-full object-contain rounded-md transition-transform duration-500 group-hover:scale-105"
             />
           </div>
         </div>
@@ -133,100 +186,77 @@ const ProductView: React.FC = () => {
             {product.name}
           </h1>
 
-          {/* ✅ Price, Savings, and Discount */}
-<div className="flex flex-col mb-3">
-  <div className="flex items-center gap-2">
-    <span className="text-3xl font-bold text-gray-900">
-      ₹{selectedVariant?.price ?? 0}
-    </span>
-    {selectedVariant?.mrp && selectedVariant.mrp > selectedVariant.price && (
-      <>
-        <span className="text-gray-400 line-through text-lg">
-          ₹{selectedVariant.mrp}
-        </span>
-        <span className="text-green-600 font-semibold">
-          {Math.round(
-            ((selectedVariant.mrp - selectedVariant.price) /
-              selectedVariant.mrp) *
-              100
-          )}
-          % OFF
-        </span>
-      </>
-    )}
-  </div>
+          {/* Price */}
+          <div className="flex flex-col mb-3">
+            <div className="flex items-center gap-2">
+              <span className="text-3xl font-bold text-gray-900">
+                ₹{selectedVariant?.price ?? 0}
+              </span>
+              {selectedVariant?.mrp && selectedVariant.mrp > selectedVariant.price && (
+                <>
+                  <span className="text-gray-400 line-through text-lg">
+                    ₹{selectedVariant.mrp}
+                  </span>
+                  <span className="text-green-600 font-semibold">
+                    {Math.round(
+                      ((selectedVariant.mrp - selectedVariant.price) /
+                        selectedVariant.mrp) *
+                      100
+                    )}
+                    % OFF
+                  </span>
+                </>
+              )}
+            </div>
 
-  {/* ✅ You Save Section */}
-  {selectedVariant?.mrp && selectedVariant.mrp > selectedVariant.price && (
-    <p className="text-sm text-green-700 mt-1 font-medium">
-      You Save ₹{(selectedVariant.mrp - selectedVariant.price).toFixed(2)}!
-    </p>
-  )}
-</div>
-
+            {selectedVariant?.mrp && selectedVariant.mrp > selectedVariant.price && (
+              <p className="text-sm text-green-700 mt-1 font-medium">
+                You Save ₹{(selectedVariant.mrp - selectedVariant.price).toFixed(2)}!
+              </p>
+            )}
+          </div>
 
           <p className="text-sm text-gray-500 mb-4">(Inclusive of all taxes)</p>
 
-         {/* Buttons */}
-<div className="flex gap-3 mb-6">
-  <motion.button
-    whileTap={{ scale: 0.95 }}
-    onClick={handleAddToCart}
-    className={`flex items-center justify-center gap-2 px-8 py-3 rounded-lg font-semibold text-white transition-all duration-300 shadow-md 
-      ${added ? "bg-green-600" : "bg-green-600 hover:bg-green-700"}
-    `}
-  >
-    <AnimatePresence mode="wait" initial={false}>
-      {added ? (
-        <motion.div
-          key="added"
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0, opacity: 0 }}
-          transition={{ duration: 0.3 }}
-          className="flex items-center justify-center gap-2"
-        >
-          <Check size={20} /> Added
-        </motion.div>
-      ) : (
-        <motion.div
-          key="add"
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.8, opacity: 0 }}
-          transition={{ duration: 0.3 }}
-          className="flex items-center justify-center gap-2"
-        >
-          <img
-            src="https://cdn-icons-png.flaticon.com/512/1170/1170678.png"
-            alt="Cart Icon"
-            className="w-5 h-5"
-          />
-          Add to Cart
-        </motion.div>
-      )}
-    </AnimatePresence>
-  </motion.button>
-
-  {/* Optional Save button */}
-  {/* 
-  <button
-    onClick={() => setSaved(!saved)}
-    className={`px-6 py-3 rounded-lg border flex items-center gap-2 font-semibold transition ${
-      saved
-        ? "bg-green-100 text-green-700 border-green-300"
-        : "text-gray-600 border-gray-300 hover:bg-gray-50"
-    }`}
-  >
-    <Heart
-      size={20}
-      className={saved ? "fill-green-600 text-green-600" : ""}
-    />
-    {saved ? "Saved" : "Save"}
-  </button>
-  */}
-</div>
-
+          {/* Buttons */}
+          <div className="flex gap-3 mb-6">
+            <motion.button
+              whileTap={{ scale: 0.95 }}
+              onClick={handleAddToCart}
+              className={`flex items-center justify-center gap-2 px-8 py-3 rounded-lg font-semibold text-white transition-all duration-300 shadow-md bg-green-600 hover:bg-green-700`}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                {added ? (
+                  <motion.div
+                    key="added"
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0, opacity: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="flex items-center justify-center gap-2"
+                  >
+                    <Check size={20} /> Added
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="add"
+                    initial={{ scale: 0.8, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.8, opacity: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="flex items-center justify-center gap-2"
+                  >
+                    <img
+                      src="https://cdn-icons-png.flaticon.com/512/1170/1170678.png"
+                      alt="Cart Icon"
+                      className="w-5 h-5"
+                    />
+                    Add to Cart
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.button>
+          </div>
 
           {/* Variant Dropdown */}
           {product.variants && product.variants.length > 1 && (
@@ -260,8 +290,8 @@ const ProductView: React.FC = () => {
                         key={variant.id}
                         onClick={() => handleSelectVariant(variant)}
                         className={`w-full flex justify-between items-center text-left px-4 py-2 text-sm text-gray-700 hover:bg-green-50 ${selectedVariant?.id === variant.id
-                            ? "bg-green-100 font-semibold border-l-4 border-green-500"
-                            : ""
+                          ? "bg-green-100 font-semibold border-l-4 border-green-500"
+                          : ""
                           }`}
                       >
                         <span>{variant.variantName}</span>
@@ -284,7 +314,7 @@ const ProductView: React.FC = () => {
         </div>
       </div>
 
-      {/* ✅ Related Products Section */}
+      {/* Related Products */}
       {relatedProducts.length > 0 && (
         <div>
           <h2 className="text-2xl font-semibold text-gray-800 mb-4">
@@ -294,10 +324,9 @@ const ProductView: React.FC = () => {
             {relatedProducts.map((item) => (
               <div
                 key={item.id}
-                onClick={() => navigate(`/product/${item.id}`)} // 👈 navigate to product view
+                onClick={() => navigate(`/product/${item.id}`)}
                 className="bg-white p-4 rounded-xl shadow-md hover:shadow-lg transition-all cursor-pointer hover:scale-105"
               >
-
                 <img
                   src={getViewUrl(item.variants?.[0]?.images?.[0])}
                   alt={item.name}

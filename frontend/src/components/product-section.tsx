@@ -5,17 +5,17 @@ import { motion, AnimatePresence } from "framer-motion";
 import { getProductsByCategory, ProductDTO, VariantDTO } from "@/api/products";
 import { useAuth } from "@/context/AuthContext";
 import { useNavigate } from "react-router-dom";
+import axiosInstance from "@/Service/axiosInstance"; // ✅ Import axiosInstance globally
 
-// Convert backend image path to full URL
+
+/// ✅ Use axiosInstance's base URL dynamically
 const getProductImageUrl = (image?: string) => {
   if (!image) return "/placeholder.svg";
   if (image.startsWith("http") || image.startsWith("data:")) return image;
 
-  const BASE_URL =
-    import.meta.env.VITE_API_BASE_URL ?? "http://localhost:50013/backend";
-  return `${BASE_URL}/file/download/${image.replace(/^\/?uploads\//, "")}`;
+  const baseUrl = axiosInstance.defaults.baseURL;
+  return `${baseUrl}/file/download/${image.replace(/^\/?uploads\//, "")}`;
 };
-
 interface ProductSectionProps {
   title: string;
   categoryId: number;
@@ -157,7 +157,7 @@ export default function ProductSection({
                           : "text-gray-600"
                       }
                     /> */}
-                  {/* </button> */} 
+                  {/* </button> */}
                 </div>
 
                 {/* Info */}
@@ -165,24 +165,32 @@ export default function ProductSection({
                   <h3 className="font-semibold text-foreground mb-2 line-clamp-2">
                     {product.name}
                   </h3>
+                  {/* ✅ Delivery info */}
+                  {/* <p className="text-sm text-green-600 font-medium mb-2">
+                    Delivery within 5 mins 🚴‍♂️
+                  </p> */}
 
                   <div className="mb-3">
                     <div className="flex items-center gap-2">
                       <span className="text-lg font-bold text-primary">
                         ₹{variant?.price || product.price}
                       </span>
+
                       {variant?.mrp && variant.mrp > variant.price && (
-                        <>
-                          <span className="text-sm text-muted-foreground line-through">
-                            ₹{variant.mrp}
-                          </span>
-                          <span className="text-green-600 font-semibold">
-                            {Math.round(((variant.mrp - variant.price) / variant.mrp) * 100)}% OFF
-                          </span>
-                        </>
+                        <span className="text-sm text-gray-500 line-through">
+                          ₹{variant.mrp}
+                        </span>
                       )}
                     </div>
+
+                    {/* ✅ Show savings text */}
+                    {variant?.mrp && variant.mrp > variant.price && (
+                      <p className="text-sm text-green-700 mt-1 font-medium">
+                        You Save ₹{(variant.mrp - variant.price).toFixed(2)}!
+                      </p>
+                    )}
                   </div>
+
 
                   {/* Variant Dropdown */}
                   {product.variants && product.variants.length > 1 && (
@@ -229,11 +237,10 @@ export default function ProductSection({
                                   e.stopPropagation();
                                   handleSelectVariant(product.id!, v);
                                 }}
-                                className={`w-full flex justify-between items-center text-left px-3 py-2 text-sm hover:bg-blue-50 ${
-                                  variant?.id === v.id
-                                    ? "bg-blue-100 font-semibold border-l-4 border-blue-500"
-                                    : ""
-                                }`}
+                                className={`w-full flex justify-between items-center text-left px-3 py-2 text-sm hover:bg-blue-50 ${variant?.id === v.id
+                                  ? "bg-blue-100 font-semibold border-l-4 border-blue-500"
+                                  : ""
+                                  }`}
                               >
                                 <span>{v.variantName}</span>
                                 <span>₹{v.price}</span>
@@ -249,9 +256,8 @@ export default function ProductSection({
                   <motion.button
                     onClick={(e) => handleAddToCart(e, product)}
                     whileTap={{ scale: 0.95 }}
-                    className={`w-full py-2 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all duration-300 ${
-                      isAdded ? "bg-green-600 text-white" : "bg-green-600 text-white hover:bg-green-700"
-                    }`}
+                    className={`w-full py-2 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all duration-300 ${isAdded ? "bg-green-600 text-white" : "bg-green-600 text-white hover:bg-green-700"
+                      }`}
                   >
                     <AnimatePresence mode="wait" initial={false}>
                       {isAdded ? (
@@ -287,6 +293,6 @@ export default function ProductSection({
           })}
         </div>
       </div>
-    </div>
+    </div >
   );
 }

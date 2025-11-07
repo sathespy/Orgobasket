@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 import { fetchBanners, Banner } from "@/components/banners-data"
 import Marquee from "react-fast-marquee";
 import { useNavigate } from "react-router-dom";
-
+import axiosInstance from "@/Service/axiosInstance";
 import {
   Dialog,
   DialogContent,
@@ -25,7 +25,7 @@ type SpecialOffer = {
   minCartValue: number
 }
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend"
+// const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend"
 
 export default function PromoBanners() {
   const [banners, setBanners] = useState<Banner[]>([])
@@ -43,14 +43,17 @@ export default function PromoBanners() {
   }, [])
 
   // ✅ Load active offers
-  useEffect(() => {
+ useEffect(() => {
   const loadOffers = async () => {
     try {
-      const res = await fetch(`${BASE_URL}/api/special-offers/active/light`);
-      const data = await res.json();
+      // 🔹 Fetch using axiosInstance (baseURL already set)
+      const res = await axiosInstance.get("/api/special-offers/active/light");
+
+      // 🔹 Log raw data for debugging
+      console.log("✅ Offer API Response:", res.data);
 
       // 🧠 Map backend structure → frontend structure
-      const formattedOffers: SpecialOffer[] = data.map((item: any) => ({
+      const formattedOffers: SpecialOffer[] = res.data.map((item: any) => ({
         id: item.id,
         product: {
           name: `${item.productName}${item.variantName ? ` (${item.variantName})` : ""}`,
@@ -61,11 +64,13 @@ export default function PromoBanners() {
         minCartValue: item.minCartValue,
       }));
 
+      // 🔹 Set state
       setOffers(formattedOffers);
     } catch (err) {
-      console.error("Failed to fetch offers", err);
+      console.error("❌ Failed to fetch active offers:", err);
     }
   };
+
   loadOffers();
 }, []);
 
@@ -76,22 +81,24 @@ export default function PromoBanners() {
     const timer = setInterval(() => {
       setCurrentBanner((prev) => (prev + 1) % banners.length)
     }, 5000)
-    console.log("Fetched banners:", banners);
+    // console.log("Fetched banners:", banners);
     return () => clearInterval(timer)
   }, [banners])
 
   const nextBanner = () => setCurrentBanner((prev) => (prev + 1) % banners.length)
   const prevBanner = () => setCurrentBanner((prev) => (prev - 1 + banners.length) % banners.length)
 
-  const getViewUrl = (image: string) => {
-    if (!image) return "/placeholder.jpg"
+ const getViewUrl = (image?: string) => {
+    if (!image) return "/placeholder.jpg" // fallback
     if (image.startsWith("http") || image.startsWith("data:")) return image
+
     const fileName = image.replace(/^\/?uploads\//, "").trim()
-    return `${BASE_URL}/file/download/${fileName}`
+    const baseUrl = axiosInstance.defaults.baseURL // ✅ backend base URL
+    return `${baseUrl}/file/download/${fileName}`
   }
   const navigate = useNavigate();
   const handleShopNow = (categoryId:any) => {
-    console.log("category",categoryId)
+    // console.log("category",categoryId)
     if (!categoryId) {
       console.error("No category ID found for this banner");
       return;

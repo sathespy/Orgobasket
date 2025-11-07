@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
+import com.orgo_basket.Product.dto.VariantDto;
 import com.orgo_basket.Product.entity.Variant;
 import com.orgo_basket.Product.repository.ProductRepository;
 import com.orgo_basket.Product.repository.VariantRepository;
@@ -81,32 +82,47 @@ public class AddToCartServiceImpl implements AddToCartService {
 
     @Override
     public List<AddToCartDto> getCartItems(Long userId) {
-        return cartRepository.findByUser(userRepository.findById(userId)
-                        .orElseThrow(() -> new RuntimeException("User not found")))
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        return cartRepository.findByUserOrderByIdAsc(user)
                 .stream()
                 .map(this::toDto)
                 .collect(Collectors.toList());
     }
 
+
     @Override
     public void clearCart(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
-        cartRepository.findByUser(user).forEach(cartRepository::delete);
+        cartRepository.findByUserOrderByIdAsc(user).forEach(cartRepository::delete);
     }
 
     private AddToCartDto toDto(AddToCart cart) {
+        Variant variant = cart.getVariant();
+
+        VariantDto variantDto = VariantDto.builder()
+                .id(variant.getId())
+                .variantName(variant.getVariantName())
+                .price(variant.getPrice())
+                .mrp(variant.getMrp())
+                .stockQty(variant.getStockQty())
+                .rating(variant.getRating())
+                .images(variant.getImages()) // assuming your Variant entity has List<String> images
+                .productId(variant.getProduct().getId())
+                .build();
+
         return AddToCartDto.builder()
                 .id(cart.getId())
                 .userId(cart.getUser().getId())
                 .productId(cart.getProduct().getId())
-                .variantId(cart.getVariant().getId())
                 .productName(cart.getProduct().getName())
-                .variantName(cart.getVariant().getVariantName())
+                .variant(variantDto) // ✅ Full Variant object
                 .quantity(cart.getQuantity())
                 .unitPrice(cart.getUnitPrice())
                 .totalPrice(cart.getTotalPrice())
                 .build();
     }
+
 }
 
