@@ -421,7 +421,8 @@ const handleVariantSubmit = async (e: React.FormEvent) => {
         showConfirmButton: false,
       });
 
-      await loadProducts();
+      await load();
+
       resetVariantForm();
     } else {
       Swal.fire({
