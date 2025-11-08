@@ -51,8 +51,8 @@ pipeline {
                         scp -o StrictHostKeyChecking=no -r ${WORKSPACE_BACKEND}/target/*.jar ${REMOTE_USER}@${REMOTE_SERVER}:${REMOTE_BACKEND_DIR}
                         ssh -o StrictHostKeyChecking=no ${REMOTE_USER}@${REMOTE_SERVER} "
                             pm2 delete orgobasket.com-backend || true
-                            lsof -t -i:8156 | xargs -r kill -9
-                            pm2 start \\"java -Dserver.port=8156 -jar ${REMOTE_BACKEND_DIR}orgo-basket-0.0.1-SNAPSHOT.jar\\" --name orgobasket.com-backend
+                            lsof -t -i:50013 | xargs -r kill -9
+                            pm2 start \\"java -Dserver.port=50013 -jar ${REMOTE_BACKEND_DIR}orgo-basket-0.0.1-SNAPSHOT.jar\\" --name orgobasket.com-backend
                         "
                     '''
                 }
