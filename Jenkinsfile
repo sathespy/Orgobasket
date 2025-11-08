@@ -28,6 +28,16 @@ pipeline {
             }
         }
 
+        stage('Build  frontend') {
+            steps {
+                dir(WORKSPACE_FRONTEN) {
+                    // Run Maven clean and package
+                  sh 'npm install'
+                  sh 'npm run build'  
+                }
+            }
+        }
+
         stage('Build  Backend') {
             steps {
                 dir(WORKSPACE_BACKEND) {
@@ -58,20 +68,8 @@ pipeline {
             steps {
                 sshagent(['ashdip-new-deployment-55']) {
                     sh '''
-                        scp -o StrictHostKeyChecking=no -r ${WORKSPACE_FRONTEND}/* ${REMOTE_USER}@${REMOTE_SERVER}:${REMOTE_FRONTEND_DIR}
-                        ssh -o StrictHostKeyChecking=no ${REMOTE_USER}@${REMOTE_SERVER} '
-                            
-
-                            
-                            cd /home/orgobasket.com/public_html &&
-                            pm2 delete orgobasket.com-frontend || true &&
-                            rm -rf node_modules .next &&
-                            npm install &&
-                            npm run build &&
-                            
-                            pm2 start npm --name orgobasket.com-frontend -- start &&
-                            pm2 save
-                        '
+                        scp -o StrictHostKeyChecking=no -r ${WORKSPACE_FRONTEND}/dist/* ${REMOTE_USER}@${REMOTE_SERVER}:${REMOTE_FRONTEND_DIR}
+                        
                         # Set permissions on backend and frontend directories
                         ssh -o StrictHostKeyChecking=no ${REMOTE_USER}@${REMOTE_SERVER} "
                             chown -R orgobasket.com:orgobasket.com ${REMOTE_BACKEND_DIR} ${REMOTE_FRONTEND_DIR}
