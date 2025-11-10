@@ -4,6 +4,8 @@ import lombok.Data;
 import java.time.LocalDate;
 import java.util.List;
 
+import com.orgo_basket.Product.dto.SpecialOfferDTO;
+
 @Data
 public class OrderRequestDTO {
 
@@ -50,4 +52,6 @@ public class OrderRequestDTO {
         private Double price;     
         private Integer quantity; 
     }
+    private SpecialOfferDTO appliedOffer;
+
 }

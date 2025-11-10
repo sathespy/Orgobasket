@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useReducer } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -22,6 +22,121 @@ import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
 import axiosInstance from "@/Service/axiosInstance";
 import { motion } from "framer-motion";
 import { getUserCart, updateCartItem, removeCartItem, clearCart as clearCartAPI } from "@/api/addToCartAPI";
+import axios from "axios";
+
+// ✅ START: Reducer for State Management
+
+type State = {
+  formData: CustomerDetails;
+  modals: {
+    showLocation: boolean;
+    showMap: boolean;
+    showAddAddress: boolean;
+    showSweetMessage: boolean;
+  };
+  loading: {
+    geo: boolean;
+    addAddress: boolean;
+  };
+  marker: { lat: number; lng: number };
+  newAddress: {
+    fullName: string;
+    street: string;
+    city: string;
+    state: string;
+    pincode: string;
+  };
+  userId: number | null;
+  addresses: any[];
+  selectedAddressId: string;
+  cart: any[];
+  offers: Offer[];
+  selectedOffer: Offer | null;
+  appliedOfferItem: CartItem | null;
+};
+
+type Action =
+  | { type: 'SET_USER'; payload: { userId: number | null; name: string; email: string; phone: string } }
+  | { type: 'UPDATE_FORM_DATA'; payload: Partial<CustomerDetails> }
+  | { type: 'SET_MODAL_VISIBILITY'; payload: { modal: keyof State['modals']; visible: boolean } }
+  | { type: 'SET_LOADING'; payload: { type: keyof State['loading']; isLoading: boolean } }
+  | { type: 'SET_MARKER'; payload: { lat: number; lng: number } }
+  | { type: 'SET_NEW_ADDRESS'; payload: Partial<State['newAddress']> }
+  | { type: 'RESET_NEW_ADDRESS' }
+  | { type: 'SET_ADDRESSES'; payload: any[] }
+  | { type: 'SET_SELECTED_ADDRESS'; payload: string }
+  | { type: 'SET_CART'; payload: any[] }
+  | { type: 'SET_OFFERS'; payload: Offer[] }
+  | { type: 'APPLY_OFFER'; payload: { offer: Offer; item: CartItem } }
+  | { type: 'REMOVE_OFFER' }
+  | { type: 'RESET_CHECKOUT_STATE' };
+
+const initialState: State = {
+  formData: {
+    name: "",
+    email: "",
+    phone: "",
+    address: "",
+    city: "",
+    zipCode: "",
+    location: { label: "", coords: { lat: null, lng: null } },
+  },
+  modals: {
+    showLocation: false,
+    showMap: false,
+    showAddAddress: false,
+    showSweetMessage: false,
+  },
+  loading: {
+    geo: false,
+    addAddress: false,
+  },
+  marker: { lat: 18.968322, lng: 73.131884 }, // BASE_LOCATION
+  newAddress: { fullName: "", street: "", city: "", state: "", pincode: "" },
+  userId: null,
+  addresses: [],
+  selectedAddressId: "",
+  cart: [],
+  offers: [],
+  selectedOffer: null,
+  appliedOfferItem: null,
+};
+
+function cartReducer(state: State, action: Action): State {
+  switch (action.type) {
+    case 'SET_USER':
+      return { ...state, userId: action.payload.userId, formData: { ...state.formData, name: action.payload.name, email: action.payload.email, phone: action.payload.phone } };
+    case 'UPDATE_FORM_DATA':
+      return { ...state, formData: { ...state.formData, ...action.payload } };
+    case 'SET_MODAL_VISIBILITY':
+      return { ...state, modals: { ...state.modals, [action.payload.modal]: action.payload.visible } };
+    case 'SET_LOADING':
+      return { ...state, loading: { ...state.loading, [action.payload.type]: action.payload.isLoading } };
+    case 'SET_MARKER':
+      return { ...state, marker: action.payload };
+    case 'SET_NEW_ADDRESS':
+      return { ...state, newAddress: { ...state.newAddress, ...action.payload } };
+    case 'RESET_NEW_ADDRESS':
+      return { ...state, newAddress: initialState.newAddress };
+    case 'SET_ADDRESSES':
+      return { ...state, addresses: action.payload };
+    case 'SET_SELECTED_ADDRESS':
+      return { ...state, selectedAddressId: action.payload };
+    case 'SET_CART':
+      return { ...state, cart: action.payload };
+    case 'SET_OFFERS':
+      return { ...state, offers: action.payload };
+    case 'APPLY_OFFER':
+      return { ...state, selectedOffer: action.payload.offer, appliedOfferItem: action.payload.item };
+    case 'REMOVE_OFFER':
+      return { ...state, selectedOffer: null, appliedOfferItem: null };
+    case 'RESET_CHECKOUT_STATE':
+      return { ...state, formData: { ...initialState.formData, name: state.formData.name, email: state.formData.email, phone: state.formData.phone }, selectedOffer: null, appliedOfferItem: null };
+    default:
+      return state;
+  }
+}
+// ✅ END: Reducer for State Management
 
 type CustomerDetails = {
   name: string;
@@ -52,12 +167,17 @@ type BackendOfferRaw = {
 
 type Offer = {
   id: number;
-  offerName: string;
-  minCartValue: number;
-  offerProductName: string;
+  productId: number;
+  variantId: number;
+  productName: string;
+  variantName: string;
+  actualPrice: number;
   offerPrice: number;
-  offerImage?: string;
+  minCartValue: number;
+  imageUrl: string;
+  active: boolean;
 };
+
 
 type CartItem = {
   id: number | string;
@@ -68,6 +188,11 @@ type CartItem = {
   image?: string;
   imageUrl?: string;
   category?: string;
+  isSpecialOffer: boolean,
+  offerPrice,
+  productId?: number,
+  variantId?: number,
+  variantName?: string,
 };
 
 const BASE_LOCATION = { lat: 18.968322, lng: 73.131884 };
@@ -174,36 +299,24 @@ function CartItemCard({ item, onDecrease, onIncrease, onRemove }: any) {
 export default function AddToCart() {
   const { user } = useAuth();
   const navigate = useNavigate();
-
-  const [formData, setFormData] = useState<CustomerDetails>({
-    name: "",
-    email: "",
-    phone: "",
-    address: "",
-    city: "",
-    zipCode: "",
-    location: { label: "", coords: { lat: null, lng: null } },
-  });
-
-  const [showLocationModal, setShowLocationModal] = useState(false);
-  const [showMapModal, setShowMapModal] = useState(false);
-  const [geoLoading, setGeoLoading] = useState(false);
-  const [marker, setMarker] = useState<{ lat: number; lng: number }>(BASE_LOCATION);
-  const [showSweetMessage, setShowSweetMessage] = useState(false);
+  
+  const [state, dispatch] = useReducer(cartReducer, initialState);
+  const {
+    formData,
+    modals,
+    loading,
+    marker,
+    newAddress,
+    userId,
+    addresses,
+    selectedAddressId,
+    cart,
+    offers,
+    selectedOffer,
+    appliedOfferItem,
+  } = state;
 
   const { isLoaded } = useLoadScript({ googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY ?? "" });
-
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [newAddress, setNewAddress] = useState({
-    fullName: "",
-    street: "",
-    city: "",
-    state: "",
-    pincode: "",
-  });
-
-  const [userId, setUserId] = useState<any>(null);
 
   useEffect(() => {
     try {
@@ -215,13 +328,12 @@ export default function AddToCart() {
       const raw = user?.id;
 
       if (raw) {
-        setFormData((prev) => ({
-          ...prev,
+        dispatch({ type: 'SET_USER', payload: {
+          userId,
           name: raw.name || "",
           email: raw.email || "",
           phone: raw.phone || "",
-        }));
-        setUserId(userId);
+        }});
       }
     } catch (error) {
       console.error("Error parsing user data:", error);
@@ -229,20 +341,17 @@ export default function AddToCart() {
   }, []);
 
 
-  // ADDRESSES
-  const [addresses, setAddresses] = useState<any[]>([]);
-  const [selectedAddress, setSelectedAddress] = useState<string>("");
-
   const fetchAddresses = async () => {
     if (!userId) {
       return;
     }
     try {
       const res = await axiosInstance.get(`/api/user/${userId}/addresses`);
-      const data = res?.data ?? [];
-      // Accept either array or { addresses: [...] } wrapper
-      setAddresses(Array.isArray(data) ? data : data?.addresses ?? []);
-    } catch (err) {
+      const data = Array.isArray(res.data) ? res.data : res.data?.addresses ?? [];
+      dispatch({ type: 'SET_ADDRESSES', payload: data });
+    } catch (err
+
+    ) {
       console.error("Error fetching addresses:", err);
     }
   };
@@ -252,51 +361,19 @@ export default function AddToCart() {
   }, [userId]);
 
   useEffect(() => {
-    if (!selectedAddress) return;
-    const addr = addresses.find((a) => String(a.id) === String(selectedAddress));
+    if (!selectedAddressId) return;
+    const addr = addresses.find((a) => String(a.id) === String(selectedAddressId));
     if (addr) {
-      setFormData((prev) => ({
-        ...prev,
-        name: addr.fullName ?? prev.name,
+      dispatch({ type: 'UPDATE_FORM_DATA', payload: {
+        name: addr.fullName ?? formData.name,
         address: `${addr.street ?? ""}${addr.street && addr.city ? ", " : ""}${addr.city ?? ""}${addr.state ? ", " + addr.state : ""}`,
-        city: addr.city ?? prev.city,
-        zipCode: addr.pincode ?? prev.zipCode,
-        phone: addr.phone ?? prev.phone,
-      }));
+        city: addr.city ?? formData.city,
+        zipCode: addr.pincode ?? formData.zipCode,
+        phone: addr.phone ?? formData.phone,
+      }});
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedAddress]);
+  }, [selectedAddressId, addresses, formData.name, formData.city, formData.zipCode, formData.phone]);
 
-  // ADD ADDRESS
-  const handleAddAddress = async () => {
-    if (!newAddress.fullName || !newAddress.street) {
-      Swal.fire({ icon: "warning", title: "Please fill all required fields" });
-      return;
-    }
-
-    // const uid = getUserId();
-    if (!userId) {
-      Swal.fire({ icon: "error", title: "User not identified. Please login." });
-      return;
-    }
-
-    try {
-      setLoading(true);
-      await axiosInstance.post(`/api/user/${userId}/addresses`, newAddress);
-      Swal.fire({ icon: "success", title: "Address added successfully!", confirmButtonColor: "#0f766e" });
-      setShowAddModal(false);
-      setNewAddress({ fullName: "", street: "", city: "", state: "", pincode: "" });
-      await fetchAddresses();
-    } catch (err) {
-      console.error("Failed to add address:", err);
-      Swal.fire({ icon: "error", title: "Failed to add address" });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Backend cart state
-  const [backendCart, setBackendCart] = useState<any[]>([]);
 
   const refreshCart = async () => {
     // const uid = getUserId();
@@ -305,7 +382,7 @@ export default function AddToCart() {
       const data = await getUserCart(Number(userId));
       // Ensure array shape
       const items = Array.isArray(data) ? data : [];
-      setBackendCart(items);
+      dispatch({ type: 'SET_CART', payload: items });
     } catch (err) {
       console.error("Failed to load cart:", err);
     }
@@ -318,7 +395,7 @@ export default function AddToCart() {
   }, [userId]);
 
   const handleDecreaseQty = async (id: number) => {
-    const item = backendCart.find((i) => i.id === id);
+    const item = cart.find((i) => i.id === id);
     if (!item) return;
     const nextQty = Math.max(1, Number(item.quantity) - 1);
     try {
@@ -330,7 +407,7 @@ export default function AddToCart() {
   };
 
   const handleIncreaseQty = async (id: number) => {
-    const item = backendCart.find((i) => i.id === id);
+    const item = cart.find((i) => i.id === id);
     if (!item) return;
     const nextQty = Number(item.quantity) + 1;
     try {
@@ -351,89 +428,131 @@ export default function AddToCart() {
   };
 
   // TOTALS (from backend cart)
-  const subtotal = useMemo(() => backendCart.reduce((s: number, i: any) => s + Number(i.unitPrice || 0) * Number(i.quantity || 0), 0), [backendCart]);
+  const subtotal = useMemo(() => cart.reduce((s: number, i: any) => s + Number(i.unitPrice || 0) * Number(i.quantity || 0), 0), [cart]);
   const discount = subtotal > 5000 ? Math.round(subtotal * 0.1) : 0;
   const coins = Math.floor(subtotal / 100);
   const total = subtotal - discount;
 
-  // OFFERS
-  const [offers, setOffers] = useState<Offer[]>([]);
-  const [selectedOffer, setSelectedOffer] = useState<Offer | null>(null);
-  const [offerItem, setOfferItem] = useState<CartItem | null>(null);
+useEffect(() => {
+  const fetchOffers = async () => {
+    try {
+      console.log("📡 Fetching active special offers...");
+      const res = await axios.get(
+          "http://localhost:50013/backend/api/special-offers/active/light"
+        );
+      console.log("📦 Raw response from backend:", res);
+      console.log("✅ Total offers fetched:", Array.isArray(res.data) ? res.data.length : 0);
 
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        const res = await axiosInstance.get(`/api/special-offers/active/light`);
-        const data = res?.data ?? [];
-        if (!mounted) return;
+      if (Array.isArray(res.data)) {
+        const formattedOffers = res.data.map((offer, index) => {
+          console.log(`🔹 Offer [${index + 1}] Raw:`, offer);
 
-        const normalized = (data || [])
-          .filter((d: any) => d && d.active)
-          .map((d: any) => ({
-            id: d.id,
-            offerName: d.productName
-              ? `${d.productName} — ${d.variantName || "Special Offer"}`
-              : `Special Offer #${d.id}`,
-            minCartValue: Number(d.minCartValue ?? 0),
-            offerProductName: d.productName ?? "Offer Product",
-            offerPrice: Number(d.offerPrice ?? d.actualPrice ?? 0),
-            offerImage: d.imageUrl ?? undefined,
-          }));
+          const formatted = {
+            id: offer.id ?? null,
+            productId: offer.productId ?? null,
+            variantId: offer.variantId ?? null,
+            productName: offer.productName ?? "",
+            variantName: offer.variantName ?? "",
+            actualPrice: offer.actualPrice ?? 0,
+            offerPrice: offer.offerPrice ?? 0,
+            minCartValue: offer.minCartValue ?? 0,
+            imageUrl: offer.imageUrl ?? null,
+            active: offer.active ?? true,
+          };
 
-        setOffers(normalized);
-      } catch (err) {
-        console.error("fetch offers failed", err);
+          console.log(`🧩 Offer [${index + 1}] Formatted:`, formatted);
+          return formatted;
+        });
+
+        console.log("🚀 Offers dispatched to context/store:", formattedOffers);
+        dispatch({ type: "SET_OFFERS", payload: formattedOffers });
+      } else {
+        console.error("❌ Unexpected API format:", res.data);
       }
-    })();
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const handleApplyOfferById = (offerId: number | string) => {
-    const sel = offers.find((o) => o.id === Number(offerId));
-    if (!sel) return;
-    if (subtotal >= sel.minCartValue) {
-      const cartOfferItem: CartItem = {
-        id: `offer-${sel.id}`,
-        name: sel.offerProductName,
-        price: sel.offerPrice,
-        quantity: 1,
-        image: sel.offerImage ? getViewUrl(sel.offerImage) : undefined,
-        category: "Offer",
-      };
-      setSelectedOffer(sel);
-      setOfferItem(cartOfferItem);
-      console.log("Cart Offer ", cartOfferItem);
-      Swal.fire({
-        icon: "success",
-        title: "Offer Applied!",
-        text: `You got ${sel.offerProductName} for ₹${sel.offerPrice}.`,
-        confirmButtonColor: "#0f766e",
-      });
-    } else {
-      Swal.fire({
-        icon: "warning",
-        title: "Cart Value Too Low",
-        text: `Add items worth ₹${sel.minCartValue - subtotal} more to avail this offer.`,
-        confirmButtonColor: "#2563eb",
-      });
+    } catch (error) {
+      console.error("❌ Error fetching offers:", error);
     }
   };
 
+  fetchOffers();
+}, []);
+
+
+const handleApplyOfferById = (offerId: number | string) => {
+  const selected = offers.find((o) => Number(o.id) === Number(offerId));
+
+  if (!selected) {
+    console.error("❌ Offer not found for ID:", offerId);
+    return;
+  }
+
+  console.log("✅ Offer found:", selected);
+
+  // safely extract names
+  const productName = selected.productName ?? "Unknown Product";
+  const variantName = selected.variantName ?? "";
+  const fullName = variantName ? `${productName} (${variantName})` : productName;
+
+  if (subtotal >= selected.minCartValue) {
+    const cartOfferItem: CartItem = {
+      id: `offer-${selected.id}`,
+      productId: selected.productId, // ✅ Use direct value
+      variantId: selected.variantId, // ✅ Use direct value
+      productName: selected.productName,
+      variantName: selected.variantName,
+      name: fullName,
+      price: selected.offerPrice,
+      offerPrice: selected.offerPrice,
+      quantity: 1,
+      image: selected.imageUrl ? getViewUrl(selected.imageUrl) : undefined,
+      imageUrl: selected.imageUrl ? getViewUrl(selected.imageUrl) : undefined,
+      category: "Special Offer",
+      isSpecialOffer: true,
+    };
+
+    const offerToApply = {
+      ...selected,
+      productId: selected.productId, // ✅ Use direct value
+      variantId: selected.variantId, // ✅ Use direct value
+      offerName: fullName,
+      offerProductName: productName,
+    };
+
+    dispatch({ type: 'APPLY_OFFER', payload: { offer: offerToApply, item: cartOfferItem } });
+
+    console.log("✅ Offer Applied:", {
+      offerId: selected.id,
+      offerName: fullName,
+      offerProductName: productName,
+      offerPrice: selected.offerPrice,
+    });
+
+    Swal.fire({
+      icon: "success",
+      title: "Offer Applied!",
+      text: `You got ${fullName} for ₹${selected.offerPrice}.`,
+      confirmButtonColor: "#0f766e",
+    });
+  } else {
+    Swal.fire({
+      icon: "warning",
+      title: "Cart Value Too Low",
+      text: `Add items worth ₹${selected.minCartValue - subtotal} more to avail this offer.`,
+      confirmButtonColor: "#2563eb",
+    });
+  }
+};
+
   const handleRemoveOffer = () => {
-    setSelectedOffer(null);
-    setOfferItem(null);
+    dispatch({ type: 'REMOVE_OFFER' });
     Swal.fire({ icon: "info", title: "Offer Removed", confirmButtonColor: "#2563eb" });
   };
 
   // LOCATION helpers
   const saveLocation = (loc: any) => {
-    setFormData((prev) => ({ ...prev, location: loc, address: prev.address || loc.label }));
-    setShowLocationModal(false);
-    setShowMapModal(false);
+    dispatch({ type: 'UPDATE_FORM_DATA', payload: { location: loc, address: formData.address || loc.label } });
+    dispatch({ type: 'SET_MODAL_VISIBILITY', payload: { modal: 'showLocation', visible: false } });
+    dispatch({ type: 'SET_MODAL_VISIBILITY', payload: { modal: 'showMap', visible: false } });
   };
 
   const handleUseCurrentLocation = async () => {
@@ -441,15 +560,15 @@ export default function AddToCart() {
       Swal.fire({ icon: "error", title: "Geolocation not supported" });
       return;
     }
-    setGeoLoading(true);
+    dispatch({ type: 'SET_LOADING', payload: { type: 'geo', isLoading: true } });
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         const { latitude, longitude } = position.coords;
         const distance = haversineDistance(BASE_LOCATION.lat, BASE_LOCATION.lng, latitude, longitude);
         if (distance > 10) {
-          setGeoLoading(false);
-          setShowSweetMessage(true);
-          setTimeout(() => setShowSweetMessage(false), 5000);
+          dispatch({ type: 'SET_LOADING', payload: { type: 'geo', isLoading: false } });
+          dispatch({ type: 'SET_MODAL_VISIBILITY', payload: { modal: 'showSweetMessage', visible: true } });
+          setTimeout(() => dispatch({ type: 'SET_MODAL_VISIBILITY', payload: { modal: 'showSweetMessage', visible: false } }), 5000);
           return;
         }
         try {
@@ -460,10 +579,10 @@ export default function AddToCart() {
         } catch (e) {
           Swal.fire({ icon: "error", title: "Unable to fetch address" });
         } finally {
-          setGeoLoading(false);
+          dispatch({ type: 'SET_LOADING', payload: { type: 'geo', isLoading: false } });
         }
       },
-      () => setGeoLoading(false),
+      () => dispatch({ type: 'SET_LOADING', payload: { type: 'geo', isLoading: false } }),
       { enableHighAccuracy: true, timeout: 10000 }
     );
   };
@@ -471,14 +590,14 @@ export default function AddToCart() {
   const handleMapClick = (e: any) => {
     const lat = e.latLng.lat();
     const lng = e.latLng.lng();
-    setMarker({ lat, lng });
+    dispatch({ type: 'SET_MARKER', payload: { lat, lng } });
   };
 
   const handleConfirmMapSelection = async () => {
     const distance = haversineDistance(BASE_LOCATION.lat, BASE_LOCATION.lng, marker.lat, marker.lng);
     if (distance > 10) {
-      setShowSweetMessage(true);
-      setTimeout(() => setShowSweetMessage(false), 5000);
+      dispatch({ type: 'SET_MODAL_VISIBILITY', payload: { modal: 'showSweetMessage', visible: true } });
+      setTimeout(() => dispatch({ type: 'SET_MODAL_VISIBILITY', payload: { modal: 'showSweetMessage', visible: false } }), 5000);
       return;
     }
     try {
@@ -492,115 +611,150 @@ export default function AddToCart() {
   };
 
   // PAYMENT & ORDER
-  const offerTotal = offerItem ? offerItem.price * offerItem.quantity : 0;
+  const offerTotal = appliedOfferItem ? appliedOfferItem.price * appliedOfferItem.quantity : 0;
   const finalTotal = total + offerTotal;
 
-  const handleSubmit = async () => {
-    if (!formData.name || !formData.email || !formData.phone || !formData.address) {
-      Swal.fire({ icon: "warning", title: "Incomplete Details", text: "Please fill all required delivery details.", confirmButtonColor: "#2563eb" });
-      return;
-    }
-    if (!userId) {
-      Swal.fire({ icon: "error", title: "User Not Logged In", text: "Please log in to place an order.", confirmButtonColor: "#2563eb" });
-      return;
-    }
+const handleSubmit = async () => {
+  if (!formData.name || !formData.email || !formData.phone || !formData.address) {
+    Swal.fire({
+      icon: "warning",
+      title: "Incomplete Details",
+      text: "Please fill all required delivery details.",
+      confirmButtonColor: "#2563eb",
+    });
+    return;
+  }
+  if (!userId) {
+    Swal.fire({
+      icon: "error",
+      title: "User Not Logged In",
+      text: "Please log in to place an order.",
+      confirmButtonColor: "#2563eb",
+    });
+    return;
+  }
 
-    try {
-      const amount = finalTotal;
-      // create razorpay order on backend
-      const razorpayOrder = await axiosInstance.post(`/api/orders/razorpay-order?amount=${amount}`);
-      const order = razorpayOrder.data;
+  try {
+    const amount = finalTotal;
+    const razorpayOrder = await axiosInstance.post(`/api/orders/razorpay-order?amount=${amount}`);
+    const order = razorpayOrder.data;
 
-      const options = {
-        key: import.meta.env.VITE_RAZORPAY_KEY_ID || "rzp_test_RDVjVVK8kGrJzO",
-        amount: order.amount,
-        currency: order.currency,
-        name: "Orgo Basket",
-        description: "Order Payment",
-        order_id: order.id,
-        handler: async function (response: any) {
-          const itemsToSend: any[] = backendCart.map((c: any) => ({
-            id: c.id,
-            name: c.productName,
-            price: Number(c.unitPrice || 0),
-            quantity: Number(c.quantity || 0),
-            variantName: c.variant?.variantName,
-            productId: c.productId,
-            variantId: c.variant?.id,
-          }));
-          if (offerItem) {
-            itemsToSend.push({ id: offerItem.id, name: offerItem.name, price: offerItem.price, quantity: offerItem.quantity, category: offerItem.category, image: offerItem.image });
-          }
-
-          const finalOrder = {
-            name: formData.name,
-            email: formData.email,
-            phone: formData.phone,
-            address: formData.address,
-            city: formData.city,
-            zipCode: formData.zipCode,
-            location: formData.location,
-            items: itemsToSend,
-            total: amount,
-            orderStatus: "PENDING",
-            paymentId: response.razorpay_payment_id,
-            orderIdRazorpay: response.razorpay_order_id,
-            paymentStatus: "PAID",
-            paymentMethod: "Razorpay",
-            amountPaid: finalTotal,
-            userId: userId,
-            appliedOffer: selectedOffer ? { offerId: selectedOffer.id, offerName: selectedOffer.offerName, offerProductName: selectedOffer.offerProductName, offerPrice: selectedOffer.offerPrice } : null,
-          };
-
-          console.log("ORDER SAVE DATA ", finalOrder);
-          const res = await axiosInstance.post("/api/orders/create", finalOrder);
-          console.log("RESPONSE ", res.data);
-          Swal.fire({
-            icon: "success",
-            title: "Order Successful",
-            html: `
-    <p>${res.data.message}</p>
-    <p><strong>Order ID:</strong> ${res.data.orderId}</p>
-    <p><strong>OrgoCoins Earned:</strong> ${res.data.orgoCoin}</p>
-  `,
-            confirmButtonColor: "#0f766e"
+    const options = {
+      key: import.meta.env.VITE_RAZORPAY_KEY_ID || "rzp_test_RDVjVVK8kGrJzO",
+      amount: order.amount,
+      currency: order.currency,
+      name: "Orgo Basket",
+      description: "Order Payment",
+      order_id: order.id,
+      handler: async function (response: any) {
+        const itemsToSend: any[] = cart.map((c: any) => ({
+          id: c.productId, // ✅ match backend DTO
+          name: c.productName,
+          price: Number(c.unitPrice || 0),
+          quantity: Number(c.quantity || 0),
+          variantId: c.variant?.id,
+        }));
+        if (appliedOfferItem) {
+          itemsToSend.push({
+            id: appliedOfferItem.productId, // ✅ Use productId for the item ID
+            name: appliedOfferItem.name,
+            price: appliedOfferItem.price,
+            quantity: appliedOfferItem.quantity,
+            variantId: appliedOfferItem.variantId, // ✅ Pass variantId
           });
-          setFormData({ name: "", email: "", phone: "", address: "", city: "", zipCode: "", location: { label: "", coords: { lat: null, lng: null } } });
-          try {
-            await clearCartAPI(Number(userId));
-          } catch { }
-          await refreshCart();
-          setSelectedOffer(null);
-          setOfferItem(null);
-          navigate("/");
-        },
-        prefill: { name: formData.name, email: formData.email, contact: formData.phone },
-        theme: { color: "#0f766e" },
-      };
+        }
 
-      const rzp = new (window as any).Razorpay(options);
-      rzp.open();
 
-      rzp.on("payment.failed", function (response: any) {
+const fixedOffer =
+  selectedOffer && Object.keys(selectedOffer).length > 0
+    ? {
+        id: selectedOffer.id, // Offer ID (27)
+        productId: selectedOffer.productId, // ✅ now defined
+        offerName: `${selectedOffer.productName} — ${selectedOffer.variantName}`,
+        variantId: selectedOffer.variantId,
+        offerProductName: selectedOffer.productName,
+        offerImage: selectedOffer.imageUrl || null,
+        offerPrice: selectedOffer.offerPrice,
+        minCartValue: selectedOffer.minCartValue,
+      }
+    : null;
+
+        const finalOrder = {
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          address: formData.address,
+          city: formData.city,
+          zipCode: formData.zipCode,
+          location: formData.location,
+          items: itemsToSend,
+          total: amount,
+          orderStatus: "PENDING",
+          paymentId: response.razorpay_payment_id,
+          orderIdRazorpay: response.razorpay_order_id,
+          paymentStatus: "PAID",
+          paymentMethod: "Razorpay",
+          amountPaid: finalTotal,
+          userId: userId,
+          appliedOffer: fixedOffer, // ✅ fixed structure
+        };
+console.log("🟢 selectedOffer", selectedOffer);
+console.log("🟢 appliedOfferItem", appliedOfferItem);
+console.log("🟢 fixedOffer", fixedOffer);
+        console.log("✅ ORDER SAVE DATA ", finalOrder);
+
+        const res = await axiosInstance.post("/api/orders/create", finalOrder);
+
         Swal.fire({
-          icon: "error",
-          title: "Payment Failed",
-          text: response.error?.description ?? "Payment failed",
-          confirmButtonColor: "#ef4444",
+          icon: "success",
+          title: "Order Successful",
+          html: `
+            <p>${res.data.message}</p>
+            <p><strong>Order ID:</strong> ${res.data.orderId}</p>
+            <p><strong>OrgoCoins Earned:</strong> ${res.data.orgoCoin}</p>
+          `,
+          confirmButtonColor: "#0f766e",
         });
+
+        dispatch({ type: 'RESET_CHECKOUT_STATE' });
+        try {
+          await clearCartAPI(Number(userId));
+        } catch {}
+        await refreshCart();
+        navigate("/");
+      },
+      prefill: { name: formData.name, email: formData.email, contact: formData.phone },
+      theme: { color: "#0f766e" },
+    };
+
+    const rzp = new (window as any).Razorpay(options);
+    rzp.open();
+
+    rzp.on("payment.failed", function (response: any) {
+      Swal.fire({
+        icon: "error",
+        title: "Payment Failed",
+        text: response.error?.description ?? "Payment failed",
+        confirmButtonColor: "#ef4444",
       });
-    } catch (error) {
-      console.error("Payment Error:", error);
-      Swal.fire({ icon: "error", title: "Something Went Wrong", text: "Unable to process payment at the moment.", confirmButtonColor: "#ef4444" });
-    }
-  };
+    });
+  } catch (error) {
+    console.error("Payment Error:", error);
+    Swal.fire({
+      icon: "error",
+      title: "Something Went Wrong",
+      text: "Unable to process payment at the moment.",
+      confirmButtonColor: "#ef4444",
+    });
+  }
+};
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    dispatch({ type: 'UPDATE_FORM_DATA', payload: { [name]: value } });
   };
 
-  if (((backendCart.length === 0 || backendCart.length === undefined)) && !offerItem) {
+  if (((cart.length === 0 || cart.length === undefined)) && !appliedOfferItem) {
     return (
       <div className="relative min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-4">
         <button onClick={() => navigate("/")} className="absolute top-6 left-6 inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-semibold transition-colors">
@@ -617,7 +771,7 @@ export default function AddToCart() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 py-6 sm:py-8 px-4 sm:px-6">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 py-6 sm:py-8 px-4 sm:px-6 ">
       <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-6 sm:gap-8 h-[calc(100vh-60px)]">
         <div className="flex-1 overflow-y-auto pr-2 hide-scrollbar">
           <div className="mb-6 sm:mb-8 sticky top-0 bg-gradient-to-br from-slate-50 to-slate-100 z-10 pb-2">
@@ -626,128 +780,185 @@ export default function AddToCart() {
               <span className="text-sm sm:text-base">Back</span>
             </button>
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-1 sm:mb-2">Shopping & Checkout</h1>
-            <p className="text-sm sm:text-base text-slate-600">{backendCart.length} items in your cart</p>
+            <p className="text-sm sm:text-base text-slate-600">{cart.length} items in your cart</p>
           </div>
-
           <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6 mb-8">
             <h2 className="flex items-center gap-2 text-lg sm:text-2xl font-bold text-slate-900 mb-3 sm:mb-4 bg-white z-10 pb-2 border-b border-slate-200">
               <ShoppingCart className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
               <span>Your Items</span>
             </h2>
 
-            <div className="space-y-3 sm:space-y-4 pb-6">
-              {backendCart.map((item: any) => (
-                <CartItemCard
-                  key={item.id}
-                  item={{
-                    id: item.id,
-                    productName: `${item.productName}${item.variant?.variantName ? ` (${item.variant.variantName})` : ""}`,
-                    price: Number(item.unitPrice || 0),
-                    quantity: Number(item.quantity || 0),
-                    stockQty: Number(item.variant?.stockQty || 0),
-                    img: item.variant?.images?.[0]
-                      ? getViewUrl(item.variant.images[0]) // first image if exists
-                      : "/placeholder.png",               // fallback if no image
-                  }}
-                  onDecrease={handleDecreaseQty}
-                  onIncrease={handleIncreaseQty}
-                  onRemove={handleRemoveItem}
-                />
-              ))}
-            </div>
+            {cart.map((item: any) => (
+              <CartItemCard
+                key={item.id}
+                item={{
+                  id: item.id,
+                  productName: `${item.productName}${item.variant?.variantName ? ` (${item.variant.variantName})` : ""}`,
+                  price: Number(item.unitPrice || 0),
+                  quantity: Number(item.quantity || 0),
+                  stockQty: Number(item.variant?.stockQty || 0),
+                  img: item.variant?.images?.[0]
+                    ? getViewUrl(item.variant.images[0])
+                    : "/placeholder.png",
+                }}
+                onDecrease={handleDecreaseQty}
+                onIncrease={handleIncreaseQty}
+                onRemove={handleRemoveItem}
+              />
+            ))}
 
-          </div> {/* End of Your Items section */}
+            {/* ✅ Show special offer as a real cart item */}
+            {appliedOfferItem && (
+              <Card className="p-4 sm:p-6 border border-green-300 bg-green-50/60 rounded-xl hover:shadow-md mt-4">
+                <div className="flex flex-col sm:flex-row items-center gap-4">
+                  <img
+                    src={appliedOfferItem.image || "/placeholder.png"}
+                    alt={appliedOfferItem.name}
+                    className="w-20 h-20 object-cover rounded-lg"
+                  />
+                  <div className="flex-1">
+                    <h3 className="text-lg font-semibold text-green-800">
+                      🎁 {appliedOfferItem.name}
+                    </h3>
+                    <p className="text-sm text-green-700">
+                      ₹{appliedOfferItem.offerPrice.toLocaleString()} — Special Offer
+                    </p>
+                  </div>
+                  <Button
+                    onClick={handleRemoveOffer}
+                    className="bg-red-500 hover:bg-red-600 text-white"
+                  >
+                    Remove Offer
+                  </Button>
+                </div>
+              </Card>
+            )}
+          </div>
+          {/* End of Your Items section */}
 
           {/* Delivery & Addresses */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
-            <Card className="p-6 sm:p-8 bg-white shadow-md rounded-2xl">
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-6 flex items-center gap-2"><MapPin className="w-5 h-5 text-blue-600" /> <span>Delivery Details</span></h2>
+  <Card className="p-6 sm:p-8 bg-white shadow-lg rounded-2xl border border-gray-100">
+    <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+      <MapPin className="w-6 h-6 text-blue-600" /> Delivery Details
+    </h2>
 
-              <form className="space-y-4 sm:space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-                  <div>
-                    <label className="text-sm font-semibold text-slate-700 flex items-center gap-2 mb-1"><User className="w-4 h-4 text-blue-500" /> Full Name *</label>
-                    <input type="text" name="name" value={formData.name} onChange={handleInputChange} placeholder="John Doe" required className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-                  </div>
+    <form className="space-y-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+        
+        {/* Full Name */}
+        <div>
+          <label className="text-sm font-semibold text-slate-700 flex items-center gap-2 mb-1">
+            <User className="w-5 h-5 text-blue-500" /> Full Name *
+          </label>
+          <input
+            type="text"
+            name="name"
+            value={formData.name}
+            onChange={handleInputChange}
+            placeholder="John Doe"
+            required
+            className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:outline-none transition shadow-sm hover:shadow-md"
+          />
+        </div>
 
-                  <div>
-                    <label className="text-sm font-semibold text-slate-700 flex items-center gap-2 mb-1"><Mail className="w-4 h-4 text-blue-500" /> Email *</label>
-                    <input type="email" name="email" value={formData.email} onChange={handleInputChange} placeholder="john@example.com" required className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-                  </div>
+        {/* Email */}
+        <div>
+          <label className="text-sm font-semibold text-slate-700 flex items-center gap-2 mb-1">
+            <Mail className="w-5 h-5 text-blue-500" /> Email *
+          </label>
+          <input
+            type="email"
+            name="email"
+            value={formData.email}
+            onChange={handleInputChange}
+            placeholder="john@example.com"
+            required
+            className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:outline-none transition shadow-sm hover:shadow-md"
+          />
+        </div>
 
-                  <div>
-                    <label className="text-sm font-semibold text-slate-700 flex items-center gap-2 mb-1"><Phone className="w-4 h-4 text-blue-500" /> Phone *</label>
-                    <input type="tel" name="phone" value={formData.phone} onChange={handleInputChange} placeholder="+91 98765 43210" required className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-                  </div>
+        {/* Phone */}
+        <div>
+          <label className="text-sm font-semibold text-slate-700 flex items-center gap-2 mb-1">
+            <Phone className="w-5 h-5 text-blue-500" /> Phone *
+          </label>
+          <input
+            type="tel"
+            name="phone"
+            value={formData.phone}
+            onChange={handleInputChange}
+            placeholder="+91 98765 43210"
+            required
+            className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:outline-none transition shadow-sm hover:shadow-md"
+          />
+        </div>
 
-                  <Card className="p-4 mb-6 shadow-sm">
-                    <h2 className="text-lg font-semibold flex items-center gap-2 mb-4">
-                      <MapPin size={18} /> Delivery Address
-                    </h2>
+        {/* Delivery Address Card */}
+        <Card className="p-5 shadow-md border border-gray-100 rounded-2xl bg-gray-50 col-span-1 sm:col-span-2">
+          <h2 className="text-lg font-semibold flex items-center gap-2 mb-4">
+            <MapPin size={20} /> Delivery Address
+          </h2>
 
-                    {addresses.length > 0 ? (
-                      <select
-                        value={selectedAddress}
-                        onChange={(e) => setSelectedAddress(e.target.value)}
-                        className="w-full p-3 border rounded-lg text-gray-700 focus:ring-2 focus:ring-green-500 focus:border-green-500 transition"
-                      >
-                        <option value="">Select Delivery Address</option>
-                        {addresses.map((addr: any, index: number) => (
-                          <option key={index} value={addr.id}>
-                            {addr.fullName}, {addr.street}, {addr.city}, {addr.state} - {addr.pincode}
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      <p className="text-gray-500 italic">No saved addresses found for this user.</p>
-                    )}
+          {addresses.length > 0 ? (
+            <select
+              value={selectedAddressId}
+              onChange={(e) => dispatch({ type: 'SET_SELECTED_ADDRESS', payload: e.target.value })}
+              className="w-full p-3 border border-gray-300 rounded-xl text-gray-700 focus:ring-2 focus:ring-green-500 focus:border-green-500 transition shadow-sm hover:shadow-md"
+            >
+              <option value="">Select Delivery Address</option>
+              {addresses.map((addr: any, index: number) => (
+                <option key={index} value={addr.id}>
+                  {addr.fullName}, {addr.street}, {addr.city}, {addr.state} - {addr.pincode}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <p className="text-gray-500 italic">No saved addresses found for this user.</p>
+          )}
+        </Card>
 
-                    <div className="mt-4 flex justify-end">
-                      <Button onClick={() => setShowAddModal(true)} className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white">
-                        <Plus size={16} /> Add New Address
-                      </Button>
-                    </div>
+        {/* City */}
+        <div>
+          <label className="text-sm font-semibold text-slate-700 mb-1">City</label>
+          <input
+            type="text"
+            name="city"
+            value={formData.city}
+            onChange={handleInputChange}
+            placeholder="Pune"
+            className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:outline-none transition shadow-sm hover:shadow-md"
+          />
+        </div>
 
-                    {showAddModal && (
-                      <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50">
-                        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="bg-white p-6 rounded-xl shadow-xl w-full max-w-md relative">
-                          <button onClick={() => setShowAddModal(false)} className="absolute top-3 right-3 text-gray-500 hover:text-black">
-                            <X size={20} />
-                          </button>
+        {/* Address */}
+        <div className="sm:col-span-2">
+          <label className="text-sm font-semibold text-slate-700 mb-1 flex items-center gap-2">
+            <MapPin className="w-5 h-5 text-blue-500" /> Address *
+          </label>
+          <textarea
+            name="address"
+            value={formData.address}
+            onChange={handleInputChange}
+            placeholder="123 Main Street, Apartment 4B"
+            rows={3}
+            required
+            className="w-full border border-gray-300 rounded-xl px-4 py-3 resize-none focus:ring-2 focus:ring-blue-500 focus:outline-none transition shadow-sm hover:shadow-md"
+          />
+        </div>
 
-                          <h3 className="text-lg font-semibold mb-4">Add New Address</h3>
-
-                          <div className="space-y-3">
-                            <input type="text" placeholder="Full Name" value={newAddress.fullName} onChange={(e) => setNewAddress({ ...newAddress, fullName: e.target.value })} className="w-full border rounded-lg p-2 focus:ring-green-500 focus:border-green-500" />
-                            <input type="text" placeholder="Street" value={newAddress.street} onChange={(e) => setNewAddress({ ...newAddress, street: e.target.value })} className="w-full border rounded-lg p-2" />
-                            <input type="text" placeholder="City" value={newAddress.city} onChange={(e) => setNewAddress({ ...newAddress, city: e.target.value })} className="w-full border rounded-lg p-2" />
-                            <input type="text" placeholder="State" value={newAddress.state} onChange={(e) => setNewAddress({ ...newAddress, state: e.target.value })} className="w-full border rounded-lg p-2" />
-                            <input type="text" placeholder="Pincode" value={newAddress.pincode} onChange={(e) => setNewAddress({ ...newAddress, pincode: e.target.value })} className="w-full border rounded-lg p-2" />
-                          </div>
-
-                          <div className="flex justify-end gap-3 mt-5">
-                            <Button onClick={() => setShowAddModal(false)} variant="outline" className="border-gray-300">Cancel</Button>
-                            <Button onClick={handleAddAddress} disabled={loading} className="bg-green-600 hover:bg-green-700 text-white">{loading ? "Saving..." : "Save Address"}</Button>
-                          </div>
-                        </motion.div>
-                      </div>
-                    )}
-                  </Card>
-
-                  <div>
-                    <label className="text-sm font-semibold text-slate-700 mb-1">City</label>
-                    <input type="text" name="city" value={formData.city} onChange={handleInputChange} placeholder="Pune" className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="text-sm font-semibold text-slate-700 mb-1 flex items-center gap-2"><MapPin className="w-4 h-4 text-blue-500" /> Address *</label>
-                    <textarea name="address" value={formData.address} onChange={handleInputChange} placeholder="123 Main Street, Apartment 4B" rows={3} required className="w-full border border-slate-300 rounded-lg px-4 py-2 resize-none focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-                  </div>
-
-                  <div>
-                    <label className="text-sm font-semibold text-slate-700 mb-1">Zip Code</label>
-                    <input type="text" name="zipCode" value={formData.zipCode} onChange={handleInputChange} placeholder="411001" className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-                  </div>
+        {/* Zip Code */}
+        <div>
+          <label className="text-sm font-semibold text-slate-700 mb-1">Zip Code</label>
+          <input
+            type="text"
+            name="zipCode"
+            value={formData.zipCode}
+            onChange={handleInputChange}
+            placeholder="411001"
+            className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:outline-none transition shadow-sm hover:shadow-md"
+          />
+        </div>
 
                   <div className="sm:col-span-2">
                     <label className="text-sm font-semibold text-slate-700 mb-1 flex items-center gap-2"><MapPin className="w-4 h-4 text-blue-500" /> Delivery Location</label>
@@ -756,38 +967,38 @@ export default function AddToCart() {
                       <div className="p-3 rounded-lg bg-gray-50 border border-gray-200 mb-2">
                         <p className="text-sm font-medium text-gray-800">{formData.location.label}</p>
                         <p className="text-xs text-gray-500">Lat: {formData.location.coords.lat !== null ? formData.location.coords.lat.toFixed(4) : "—"} | Lng: {formData.location.coords.lng !== null ? formData.location.coords.lng.toFixed(4) : "—"}</p>
-                        <button onClick={() => setShowLocationModal(true)} className="mt-2 text-xs text-blue-600 underline hover:text-blue-800">Change Location</button>
+                        <button onClick={() => dispatch({ type: 'SET_MODAL_VISIBILITY', payload: { modal: 'showLocation', visible: true } })} className="mt-2 text-xs text-blue-600 underline hover:text-blue-800">Change Location</button>
                       </div>
                     ) : (
-                      <button onClick={() => setShowLocationModal(true)} type="button" className="w-full py-2.5 rounded-lg bg-blue-100 text-blue-700 border border-blue-200 hover:bg-blue-200 transition">📍 Select Location</button>
+                      <button onClick={() => dispatch({ type: 'SET_MODAL_VISIBILITY', payload: { modal: 'showLocation', visible: true } })} type="button" className="w-full py-2.5 rounded-lg bg-blue-100 text-blue-700 border border-blue-200 hover:bg-blue-200 transition">📍 Select Location</button>
                     )}
                   </div>
 
-                  {showLocationModal && (
+                  {modals.showLocation && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center">
                       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
                       <div className="relative bg-white rounded-xl shadow-xl p-6 z-10 w-full max-w-md">
                         <h3 className="text-lg font-semibold flex items-center gap-2 mb-4"><MapPin className="text-accent" /> Choose your delivery location</h3>
-                        <button onClick={handleUseCurrentLocation} disabled={geoLoading} className="w-full py-2.5 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium shadow hover:opacity-90 transition mb-3">{geoLoading ? "Fetching location..." : "📍 Use Current Location"}</button>
-                        <button onClick={() => { setShowLocationModal(false); setShowMapModal(true); }} className="w-full py-2.5 rounded-full bg-gray-100 text-gray-800 font-medium border border-gray-200 hover:bg-gray-200 transition">🗺 Select on Map</button>
-                        <button onClick={() => setShowLocationModal(false)} className="mt-4 text-sm text-gray-500 underline w-full">Cancel</button>
+                        <button onClick={handleUseCurrentLocation} disabled={loading.geo} className="w-full py-2.5 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium shadow hover:opacity-90 transition mb-3">{loading.geo ? "Fetching location..." : "📍 Use Current Location"}</button>
+                        <button onClick={() => { dispatch({ type: 'SET_MODAL_VISIBILITY', payload: { modal: 'showLocation', visible: false } }); dispatch({ type: 'SET_MODAL_VISIBILITY', payload: { modal: 'showMap', visible: true } }); }} className="w-full py-2.5 rounded-full bg-gray-100 text-gray-800 font-medium border border-gray-200 hover:bg-gray-200 transition">🗺 Select on Map</button>
+                        <button onClick={() => dispatch({ type: 'SET_MODAL_VISIBILITY', payload: { modal: 'showLocation', visible: false } })} className="mt-4 text-sm text-gray-500 underline w-full">Cancel</button>
                       </div>
                     </div>
                   )}
 
-                  {showMapModal && isLoaded && (
+                  {modals.showMap && isLoaded && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-                      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowMapModal(false)} />
+                      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => dispatch({ type: 'SET_MODAL_VISIBILITY', payload: { modal: 'showMap', visible: false } })} />
                       <div className="relative bg-white rounded-xl shadow-xl w-full max-w-3xl h-[70vh] z-10 overflow-hidden">
                         <div className="flex items-center justify-between p-3 border-b">
                           <h3 className="text-lg font-semibold flex items-center gap-2"><MapPin size={20} /> Select on Map</h3>
-                          <button onClick={() => setShowMapModal(false)} className="p-1.5 rounded-full hover:bg-gray-100 transition"><X size={18} /></button>
+                          <button onClick={() => dispatch({ type: 'SET_MODAL_VISIBILITY', payload: { modal: 'showMap', visible: false } })} className="p-1.5 rounded-full hover:bg-gray-100 transition"><X size={18} /></button>
                         </div>
                         <GoogleMap mapContainerStyle={{ width: "100%", height: "100%" }} center={marker} zoom={13} onClick={handleMapClick}>
                           <Marker position={marker} draggable onDragEnd={(e: google.maps.MapMouseEvent) => {
                             const newLat = e.latLng?.lat();
                             const newLng = e.latLng?.lng();
-                            if (newLat !== undefined && newLng !== undefined) setMarker({ lat: newLat, lng: newLng });
+                            if (newLat !== undefined && newLng !== undefined) dispatch({ type: 'SET_MARKER', payload: { lat: newLat, lng: newLng } });
                           }} />
                         </GoogleMap>
                         <div className="absolute bottom-4 left-0 right-0 flex justify-center">
@@ -797,13 +1008,13 @@ export default function AddToCart() {
                     </div>
                   )}
 
-                  {showSweetMessage && (
+                  {modals.showSweetMessage && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
                       <div className="absolute inset-0 bg-black/40" />
                       <div className="relative bg-white rounded-xl shadow-xl p-6 max-w-sm text-center z-10">
                         <h2 className="text-lg font-semibold mb-2">We’re not available in your area 😔</h2>
                         <p className="text-sm text-gray-600">But don’t worry — we’re working hard to reach your neighborhood soon!</p>
-                        <button onClick={() => setShowSweetMessage(false)} className="mt-4 px-4 py-2 bg-accent text-white rounded-full hover:opacity-90 transition">Got it</button>
+                        <button onClick={() => dispatch({ type: 'SET_MODAL_VISIBILITY', payload: { modal: 'showSweetMessage', visible: false } })} className="mt-4 px-4 py-2 bg-accent text-white rounded-full hover:opacity-90 transition">Got it</button>
                       </div>
                     </div>
                   )}
@@ -820,8 +1031,8 @@ export default function AddToCart() {
                   <div className="flex justify-between text-sm sm:text-base text-green-600"><span>Shipping</span><span className="font-semibold">Free</span></div>
                   <div className="flex justify-between text-sm sm:text-base text-blue-600"><span>Reward Coins</span><span className="font-semibold">{coins} 🪙</span></div>
 
-                  {selectedOffer && offerItem && (
-                    <div className="flex justify-between text-sm sm:text-base text-green-700"><span>Offer: {selectedOffer.offerName}</span><span className="font-semibold">₹{offerItem.price.toLocaleString()}</span></div>
+                  {selectedOffer && appliedOfferItem && (
+                    <div className="flex justify-between text-sm sm:text-base text-green-700"><span>Offer: {selectedOffer.productName}</span><span className="font-semibold">₹{appliedOfferItem.price.toLocaleString()}</span></div>
                   )}
 
                   <div className="border-t border-slate-200 pt-3 sm:pt-4 flex justify-between"><span className="text-base sm:text-lg font-bold text-slate-900">Total</span><span className="text-xl sm:text-2xl font-bold text-slate-900">₹{finalTotal.toLocaleString()}</span></div>
@@ -840,23 +1051,23 @@ export default function AddToCart() {
                         defaultValue=""
                       >
                         <option value="" disabled>
-                          Select an active offer
+                          Select an offer
                         </option>
                         {offers.map((offer) => (
                           <option key={offer.id} value={offer.id}>
-                            {offer.offerName} — ₹{offer.offerPrice}
+                            {offer.productName} — ₹{offer.offerPrice}
                           </option>
                         ))}
                       </select>
                     </div>
                   )}
 
-                  {selectedOffer && offerItem && (
+                  {selectedOffer && appliedOfferItem && (
                     <div className="mt-3 text-sm bg-green-50 border border-green-200 p-2 rounded-lg text-green-700 flex items-center justify-between">
                       <div>
-                        🎁 Offer Applied: <strong>{selectedOffer.offerName}</strong>
+                        🎁 Offer Applied: <strong>{selectedOffer.productName}</strong>
                         <br />
-                        Get <strong>{selectedOffer.offerProductName}</strong> for ₹{selectedOffer.offerPrice}
+                        Get <strong>{selectedOffer.productName}</strong> for ₹{selectedOffer.offerPrice}
                       </div>
                       <button
                         onClick={handleRemoveOffer}
@@ -871,7 +1082,7 @@ export default function AddToCart() {
                 <div className="space-y-2 sm:space-y-3">
                   <Button onClick={() => { if (!formData.name || !formData.email || !formData.phone || !formData.address) { Swal.fire({ icon: "warning", title: "Incomplete Details", text: "Please fill in all required delivery details before proceeding to payment.", confirmButtonColor: "#2563eb" }); return; } handleSubmit(); }} className="w-full bg-blue-600 hover:bg-blue-800 text-white font-semibold py-2 sm:py-3 rounded-lg transition-colors text-sm sm:text-base">Proceed to Payment</Button>
 
-                  <Button onClick={async () => { if (!userId) return; try { await clearCartAPI(Number(userId)); await refreshCart(); } catch (e) { console.error(e); } setOfferItem(null); setSelectedOffer(null); }} variant="outline" className="w-full border-slate-300 text-slate-700 hover:bg-red-500 font-semibold py-2 sm:py-3 rounded-lg transition-colors bg-transparent text-sm sm:text-base">Clear Cart</Button>
+                  <Button onClick={async () => { if (!userId) return; try { await clearCartAPI(Number(userId)); await refreshCart(); } catch (e) { console.error(e); } dispatch({ type: 'REMOVE_OFFER' }); }} variant="outline" className="w-full border-slate-300 text-slate-700 hover:bg-red-500 font-semibold py-2 sm:py-3 rounded-lg transition-colors bg-transparent text-sm sm:text-base">Clear Cart</Button>
 
                   {discount > 0 && (
                     <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg"><p className="text-xs sm:text-sm text-green-700">✓ You saved ₹{discount.toLocaleString()} with our discount!</p></div>
@@ -885,4 +1096,3 @@ export default function AddToCart() {
     </div>
   );
 }
-

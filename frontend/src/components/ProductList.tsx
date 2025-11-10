@@ -13,6 +13,7 @@ import AddToCart from "./AddToCart";
 import { addToCart } from "@/api/addToCartAPI";
 import Swal from "sweetalert2";
 import axiosInstance from "@/Service/axiosInstance";
+import FloatingCartButton from "./FloatingCartButton";
 
 
 // ✅ Product Interface
@@ -174,7 +175,7 @@ const ProductList: React.FC = () => {
     <>
       <Header />
       <CategoryIcons />
-
+        <FloatingCartButton/>
       <div className="container mx-auto px-4 py-8">
         {loading ? (
           <p className="text-gray-600 text-center py-8">
@@ -407,6 +408,7 @@ const ProductList: React.FC = () => {
 
                   );
                 })}
+
               </div>
             ) : (
               <p className="text-gray-600">
