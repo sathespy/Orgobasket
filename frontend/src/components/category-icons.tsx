@@ -80,13 +80,21 @@ export default function CategoryIcons() {
     const selectedName = e.target.value;
     setSelectedCategory(selectedName);
 
-    const selectedCat = categories.find((cat) => cat.name === selectedName);
+    if (selectedName === "all") {
+      // ✅ Go to homepage or all products route
+      navigate("/");
+      return;
+    }
+
+    const selectedCat = categories.find(
+      (cat) => cat.name.toLowerCase() === selectedName.toLowerCase()
+    );
+
     if (selectedCat) {
       navigate(`/categories/${selectedCat.id}?name=${encodeURIComponent(selectedCat.name)}`);
-    } else if (selectedName === "all") {
-      navigate("/categories/all");
     }
   };
+
 
   return (
     <div className="py-2 px-6 rounded-lg relative ">
@@ -104,7 +112,7 @@ export default function CategoryIcons() {
 
           <select
             id="category-select"
-            value={selectedCategory}
+            value={selectedCategory || "all"}
             onChange={handleSelectChange}
             className="border border-gray-300 rounded-lg px-3 py-2 bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-primary w-full"
           >
@@ -115,6 +123,7 @@ export default function CategoryIcons() {
               </option>
             ))}
           </select>
+
         </div>
 
         {/* Right section: Scrollable category list */}
@@ -138,11 +147,10 @@ export default function CategoryIcons() {
                 <button
                   key={category.id}
                   onClick={() => handleCategoryClick(category)}
-                  className={`whitespace-nowrap px-5 py-2 rounded-lg text-sm font-semibold transition-all ${
-                    isSelected
+                  className={`whitespace-nowrap px-5 py-2 rounded-lg text-sm font-semibold transition-all ${isSelected
                       ? "bg-primary text-primary-foreground shadow-md scale-105"
                       : "bg-card hover:bg-muted border border-border text-foreground"
-                  }`}
+                    }`}
                 >
                   {category.name}
                 </button>

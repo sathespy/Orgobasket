@@ -133,4 +133,51 @@ public class ProductServiceImpl implements ProductService {
 
 		return b.build();
 	}
+	
+	@Override
+	public List<ProductDto> searchProducts(String query) {
+	    List<Product> products = productRepository
+	            .findByNameContainingIgnoreCaseOrCategory_NameContainingIgnoreCase(query, query);
+	    return products.stream()
+	            .map(this::convertToDto)
+	            .collect(Collectors.toList());
+	}
+	private ProductDto convertToDto(Product product) {
+	    ProductDto.ProductDtoBuilder builder = ProductDto.builder()
+	            .id(product.getId())
+	            .name(product.getName())
+	            .description(product.getDescription())
+	            .section(product.getSection())
+	            .isActive(product.getIsActive())
+	            .createdAt(product.getCreatedAt())
+	            .updatedAt(product.getUpdatedAt());
+
+	    // Category माहिती
+	    if (product.getCategory() != null) {
+	        builder.categoryId(product.getCategory().getId());
+	        builder.categoryName(product.getCategory().getName());
+	    }
+
+	    // Variants convert करा
+	    if (product.getVariants() != null && !product.getVariants().isEmpty()) {
+	        List<VariantDto> variantDtos = product.getVariants().stream().map(variant -> VariantDto.builder()
+	                .id(variant.getId())
+	                .variantName(variant.getVariantName())
+	                .price(variant.getPrice())
+	                .mrp(variant.getMrp())
+	                .stockQty(variant.getStockQty())
+	                .rating(variant.getRating())
+	                .build()
+	        ).toList();
+
+	        builder.variants(variantDtos);
+
+	        // default variant — पहिला variant ठेवू
+	        builder.defaultVariant(variantDtos.get(0));
+	    }
+
+	    return builder.build();
+	}
+
+	
 }
