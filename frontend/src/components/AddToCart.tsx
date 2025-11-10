@@ -196,7 +196,7 @@ type CartItem = {
 };
 
 const BASE_LOCATION = { lat: 18.968322, lng: 73.131884 };
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8181/backend";
+
 
 function haversineDistance(lat1: number, lng1: number, lat2: number, lng2: number) {
   const R = 6371; // km
@@ -215,7 +215,8 @@ const getViewUrl = (image?: string) => {
   if (!image) return "/placeholder.jpg";
   if (image.startsWith("http") || image.startsWith("data:")) return image;
   const fileName = image.replace(/^\/?uploads\//, "").trim();
-  return `${BASE_URL}/file/download/${fileName}`;
+  const baseUrl = axiosInstance.defaults.baseURL;
+  return `${baseUrl}/file/download/${fileName}`;
 };
 
 function CartItemCard({ item, onDecrease, onIncrease, onRemove }: any) {

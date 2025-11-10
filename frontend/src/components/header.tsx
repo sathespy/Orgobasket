@@ -18,6 +18,7 @@ import { useAuth } from "../context/AuthContext";
 import { useLoadScript } from "@react-google-maps/api";
 import logo from "../assets/images/logo.png";
 import { getUserCart } from "@/api/addToCartAPI";
+import { searchProducts } from "@/api/products";
 
 // 🏠 Base store location (Panvel)
 const BASE_LOCATION = { lat: 18.968322, lng: 73.131884 };
@@ -35,8 +36,8 @@ function haversineDistance(
   const a =
     Math.sin(dLat / 2) ** 2 +
     Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLng / 2) ** 2;
+    Math.cos((lat2 * Math.PI) / 180) *
+    Math.sin(dLng / 2) ** 2;
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return R * c;
 }
@@ -69,6 +70,8 @@ export default function Header() {
   const [geoLoading, setGeoLoading] = useState<boolean>(false);
   const [showSweetMessage, setShowSweetMessage] = useState<boolean>(false);
   const [markerPosition, setMarkerPosition] = useState<{ lat: number; lng: number }>(BASE_LOCATION);
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [isSearching, setIsSearching] = useState<boolean>(false);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
@@ -97,6 +100,26 @@ export default function Header() {
     };
     fetchCartCount();
   });
+  useEffect(() => {
+    const delayDebounce = setTimeout(async () => {
+      if (searchQuery.trim().length > 1) {
+        try {
+          setIsSearching(true);
+          const results = await searchProducts(searchQuery);
+          setSearchResults(results);
+        } catch (error) {
+          console.error("Error searching products:", error);
+        } finally {
+          setIsSearching(false);
+        }
+      } else {
+        setSearchResults([]);
+      }
+    }, 400);
+
+    return () => clearTimeout(delayDebounce);
+  }, [searchQuery]);
+
 
   // 🧠 Close modal on Escape
   useEffect(() => {
@@ -307,7 +330,7 @@ export default function Header() {
           </div>
 
           {/* Search */}
-          <div className="flex-1 max-w-2xl">
+          <div className="flex-1 max-w-2xl relative">  {/* 👈 Added relative here */}
             <div className="relative">
               <input
                 type="text"
@@ -318,7 +341,51 @@ export default function Header() {
               />
               <Search className="absolute left-3 top-2.5 text-muted-foreground" size={20} />
             </div>
+
+            {/* Dropdown */}
+            {searchResults.length > 0 && (
+              <div
+                className="absolute left-0 right-0 top-full mt-2 bg-white border border-gray-200 rounded-xl shadow-lg max-h-80 overflow-y-auto z-50"
+              >
+                {searchResults.map((product) => (
+                  <div
+                    key={product.id}
+                    onClick={() => {
+                      navigate(`/product/${product.id}`);
+                      setSearchQuery("");
+                      setSearchResults([]);
+                    }}
+                    className="flex items-center gap-3 p-3 hover:bg-gray-100 cursor-pointer transition"
+                  >
+                    {/* {product?.defaultVariant?.images?.[0] ? (
+                      <img
+                        src={product.defaultVariant.images[0]}
+                        alt={product.name}
+                        className="w-10 h-10 rounded-md object-cover"
+                      />
+                    ) : (
+                      <div className="w-10 h-10 bg-gray-200 rounded-md" />
+                    )} */}
+
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium text-gray-800">{product.name}</span>
+                      <span className="text-xs text-gray-500">
+                        {product.categoryName || "Uncategorized"}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Searching... */}
+            {isSearching && (
+              <div className="absolute left-0 right-0 top-full mt-2 bg-white border border-gray-200 rounded-xl shadow-lg p-3 text-center text-sm text-gray-500">
+                Searching...
+              </div>
+            )}
           </div>
+
 
           {/* Actions */}
           <div className="flex items-center gap-6">

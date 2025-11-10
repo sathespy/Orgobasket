@@ -16,5 +16,6 @@ public interface ProductService {
     Page<ProductDto> getAllProducts(int page, int size);
     
     List<ProductDto> getAllProducts();
+	List<ProductDto> searchProducts(String query);
 
 }

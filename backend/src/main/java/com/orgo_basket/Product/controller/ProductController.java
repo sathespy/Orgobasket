@@ -162,5 +162,12 @@ public class ProductController {
         variantService.reduceStock(variantId, quantity);
         return ResponseEntity.noContent().build();
     }
+    
+    @GetMapping("/search")
+    public ResponseEntity<List<ProductDto>> searchProducts(@RequestParam String query) {
+        List<ProductDto> results = productService.searchProducts(query);
+        return ResponseEntity.ok(results);
+    }
+
 
 }

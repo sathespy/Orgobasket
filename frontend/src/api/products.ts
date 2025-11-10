@@ -226,3 +226,11 @@ export const getVariantsByProduct = async (productId: number): Promise<VariantDT
     return [];
   }
 };
+
+export const searchProducts = async (query: string) => {
+  if (!query.trim()) return [];
+  const res = await axiosInstance.get(`/api/products/search`, {
+    params: { query },
+  });
+  return res.data;
+};

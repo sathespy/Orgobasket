@@ -17,6 +17,7 @@ import {
 import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import axiosInstance from "@/Service/axiosInstance";
+import Swal from "sweetalert2";
 
 const ProductView: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -97,23 +98,71 @@ const ProductView: React.FC = () => {
     }
   }, [selectedVariant]);
 
-  const handleAddToCart = () => {
-    if (product && selectedVariant) {
-      addToCart({
-        id: selectedVariant?.id || product.id,
-        name: product.name,
-        price: selectedVariant?.price ?? 0,
-        image: selectedVariant?.images?.[0] || "/placeholder.jpg",
-        category: product.categoryName,
-        originalPrice: selectedVariant?.mrp ?? 0,
-        badge: selectedVariant?.variantName,
-        quantity: 1,
-      });
+  const handleAddToCart = async () => {
+  if (!product || !selectedVariant) return;
 
-      setAdded(true);
-      setTimeout(() => setAdded(false), 1500);
+  try {
+    // ✅ Retrieve logged-in user details
+    const userData = localStorage.getItem("user");
+    if (!userData) {
+      Swal.fire({
+        title: "Login Required",
+        text: "Please login to continue shopping.",
+        icon: "warning",
+        confirmButtonText: "OK",
+        confirmButtonColor: "#3085d6",
+      });
+      return;
     }
-  };
+
+    // ✅ Fix userId parsing (depends on your Auth structure)
+    const user = JSON.parse(userData);
+    const userId = user?.userId || user?.id?.userId;
+
+
+    if (!userId) {
+      throw new Error("User ID not found in localStorage.");
+    }
+
+    // ✅ Construct payload
+    const payload = {
+      userId,
+      productId: product.id,
+      variantId: selectedVariant.id,
+      quantity: 1,
+    };
+
+    console.log("🟢 Add to Cart Payload:", payload);
+
+    // ✅ Match your backend endpoint
+    // (If your backend uses `/api/cart` POST for add, use that)
+    const res = await axiosInstance.post("/api/cart", payload);
+
+    console.log("✅ Added to cart:", res.data);
+
+    Swal.fire({
+      title: "Added to Cart!",
+      text: `${product.name} added successfully.`,
+      icon: "success",
+      timer: 1500,
+      showConfirmButton: false,
+    });
+
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1500);
+  } catch (err) {
+    console.error("❌ Add to cart failed:", err);
+
+    Swal.fire({
+      title: "Add to cart failed!",
+      text:
+        err.response?.data?.message ||
+        err.message ||
+        "Something went wrong. Try again later.",
+      icon: "error",
+    });
+  }
+};
 
   const handleSelectVariant = (variant: VariantDTO) => {
     setSelectedVariant(variant);
