@@ -103,17 +103,18 @@ export default function AccountPage() {
   // ✅ Fetch wishlist, invoices, addresses, orders
   const fetchExtraData = async () => {
     try {
-      const [wishlistRes, invoiceRes, addressRes, orderRes] = await Promise.all([
+      const [wishlistRes, addressRes, orderRes] = await Promise.all([
         axiosInstance.get(`/api/user/${userId}/wishlist`),
-        axiosInstance.get(`/api/user/${userId}/invoices`),
         axiosInstance.get(`/api/user/${userId}/addresses`),
         axiosInstance.get(`/api/user/${userId}/orders`),
       ]);
       setWishlist(wishlistRes.data || []);
-      setInvoices(invoiceRes.data || []);
       setAddresses(addressRes.data || []);
-      setOrders(orderRes.data || []);
-      console.log("3333333333333333333333",orderRes.data)
+      const allOrders = orderRes.data || [];
+      setOrders(allOrders);
+      // ✅ Filter orders with "PAID" status to create invoices
+      const paidInvoices = allOrders.filter((order: any) => order.paymentStatus === "PAID");
+      setInvoices(paidInvoices);
     } catch (err) {
       console.error("Error fetching user data", err);
     }
@@ -443,10 +444,10 @@ const handleAddWallet = async () => {
                   <div className="grid md:grid-cols-2 gap-4">
                     {invoices.map((inv, idx) => (
                       <div key={idx} className="p-4 border rounded-lg bg-white shadow-sm">
-                        <p className="font-semibold text-green-700">Invoice #{inv.id}</p>
+                        <p className="font-semibold text-green-700">Invoice #{inv.orderId || inv.id}</p>
                         <p>Total: ₹{inv.totalAmount}</p>
                         <p className="text-sm text-gray-600">
-                          Date: {new Date(inv.createdAt).toLocaleDateString()}
+                          Date: {new Date(inv.orderDate).toLocaleDateString()}
                         </p>
                       </div>
                     ))}
