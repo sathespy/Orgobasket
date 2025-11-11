@@ -52,6 +52,7 @@ type State = {
   cart: any[];
   offers: Offer[];
   selectedOffer: Offer | null;
+  walletBalance: number;
   appliedOfferItem: CartItem | null;
 };
 
@@ -68,6 +69,7 @@ type Action =
   | { type: 'SET_CART'; payload: any[] }
   | { type: 'SET_OFFERS'; payload: Offer[] }
   | { type: 'APPLY_OFFER'; payload: { offer: Offer; item: CartItem } }
+  | { type: 'SET_WALLET_BALANCE'; payload: number }
   | { type: 'REMOVE_OFFER' }
   | { type: 'RESET_CHECKOUT_STATE' };
 
@@ -99,6 +101,7 @@ const initialState: State = {
   cart: [],
   offers: [],
   selectedOffer: null,
+  walletBalance: 0,
   appliedOfferItem: null,
 };
 
@@ -128,6 +131,8 @@ function cartReducer(state: State, action: Action): State {
       return { ...state, offers: action.payload };
     case 'APPLY_OFFER':
       return { ...state, selectedOffer: action.payload.offer, appliedOfferItem: action.payload.item };
+    case 'SET_WALLET_BALANCE':
+      return { ...state, walletBalance: action.payload };
     case 'REMOVE_OFFER':
       return { ...state, selectedOffer: null, appliedOfferItem: null };
     case 'RESET_CHECKOUT_STATE':
@@ -314,6 +319,7 @@ export default function AddToCart() {
     cart,
     offers,
     selectedOffer,
+    walletBalance,
     appliedOfferItem,
   } = state;
 
@@ -336,6 +342,22 @@ export default function AddToCart() {
           phone: raw.phone || "",
         }});
       }
+
+      // Fetch wallet balance
+      if (userId) {
+  const fetchWalletBalance = async () => {
+    try {
+      const res = await axiosInstance.get(`/api/user/${userId}/getAll`);
+      const balance = res.data.walletBalance || 0;
+      dispatch({ type: 'SET_WALLET_BALANCE', payload: balance });
+    } catch (err) {
+      console.error("Could not fetch wallet balance", err);
+    }
+  };
+
+  fetchWalletBalance();
+}
+
     } catch (error) {
       console.error("Error parsing user data:", error);
     }
@@ -615,7 +637,7 @@ const handleApplyOfferById = (offerId: number | string) => {
   const offerTotal = appliedOfferItem ? appliedOfferItem.price * appliedOfferItem.quantity : 0;
   const finalTotal = total + offerTotal;
 
-const handleSubmit = async () => {
+const handleRazorpayPayment = async () => {
   if (!formData.name || !formData.email || !formData.phone || !formData.address) {
     Swal.fire({
       icon: "warning",
@@ -748,6 +770,98 @@ console.log("🟢 fixedOffer", fixedOffer);
       confirmButtonColor: "#ef4444",
     });
   }
+};
+
+const handleWalletPayment = async () => {
+  if (walletBalance < finalTotal) {
+    Swal.fire({
+      icon: "error",
+      title: "Insufficient Wallet Balance",
+      text: `You need ₹${finalTotal.toFixed(2)} but your wallet only has ₹${walletBalance.toFixed(2)}.`,
+      confirmButtonColor: "#ef4444",
+    });
+    return;
+  }
+
+  const itemsToSend: any[] = cart.map((c: any) => ({
+    id: c.productId,
+    name: c.productName,
+    price: Number(c.unitPrice || 0),
+    quantity: Number(c.quantity || 0),
+    variantId: c.variant?.id,
+  }));
+
+  if (appliedOfferItem) {
+    itemsToSend.push({
+      id: appliedOfferItem.productId,
+      name: appliedOfferItem.name,
+      price: appliedOfferItem.price,
+      quantity: appliedOfferItem.quantity,
+      variantId: appliedOfferItem.variantId,
+    });
+  }
+
+  const finalOrder = {
+    name: formData.name,
+    email: formData.email,
+    phone: formData.phone,
+    address: formData.address,
+    city: formData.city,
+    zipCode: formData.zipCode,
+    items: itemsToSend,
+    amountPaid: finalTotal,
+    userId: userId,
+  };
+
+  try {
+    const res = await axiosInstance.post(`http://localhost:50013/backend/api/user/${userId}/wallet/pay`, finalOrder);
+
+    if (res.data.success) {
+      Swal.fire({
+        icon: "success",
+        title: "Payment Successful!",
+        text: `Order placed successfully. Your new wallet balance is ₹${res.data.walletBalance.toFixed(2)}.`,
+        confirmButtonColor: "#0f766e",
+      });
+      dispatch({ type: 'RESET_CHECKOUT_STATE' });
+      await clearCartAPI(Number(userId));
+      await refreshCart();
+      navigate("/");
+    } else {
+      Swal.fire({
+        icon: "error",
+        title: "Payment Failed",
+        text: res.data.message || "Could not process wallet payment.",
+        confirmButtonColor: "#ef4444",
+      });
+    }
+  } catch (error) {
+    console.error("Wallet Payment Error:", error);
+    Swal.fire({
+      icon: "error",
+      title: "Something Went Wrong",
+      text: "Unable to process wallet payment at the moment.",
+      confirmButtonColor: "#ef4444",
+    });
+  }
+};
+
+const handleCheckout = () => {
+  Swal.fire({
+    title: 'Choose Payment Method',
+    html: `Your wallet balance is: <b>₹${walletBalance.toFixed(2)}</b>`,
+    showCancelButton: true,
+    confirmButtonText: 'Pay with Wallet',
+    cancelButtonText: 'Pay with Razorpay',
+    confirmButtonColor: '#22c55e',
+    cancelButtonColor: '#3b82f6',
+  }).then((result) => {
+    if (result.isConfirmed) {
+      handleWalletPayment();
+    } else if (result.dismiss === Swal.DismissReason.cancel) {
+      handleRazorpayPayment();
+    }
+  });
 };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -1081,7 +1195,7 @@ console.log("🟢 fixedOffer", fixedOffer);
                 </div>
 
                 <div className="space-y-2 sm:space-y-3">
-                  <Button onClick={() => { if (!formData.name || !formData.email || !formData.phone || !formData.address) { Swal.fire({ icon: "warning", title: "Incomplete Details", text: "Please fill in all required delivery details before proceeding to payment.", confirmButtonColor: "#2563eb" }); return; } handleSubmit(); }} className="w-full bg-blue-600 hover:bg-blue-800 text-white font-semibold py-2 sm:py-3 rounded-lg transition-colors text-sm sm:text-base">Proceed to Payment</Button>
+                  <Button onClick={() => { if (!formData.name || !formData.email || !formData.phone || !formData.address) { Swal.fire({ icon: "warning", title: "Incomplete Details", text: "Please fill in all required delivery details before proceeding to payment.", confirmButtonColor: "#2563eb" }); return; } handleCheckout(); }} className="w-full bg-blue-600 hover:bg-blue-800 text-white font-semibold py-2 sm:py-3 rounded-lg transition-colors text-sm sm:text-base">Proceed to Payment</Button>
 
                   <Button onClick={async () => { if (!userId) return; try { await clearCartAPI(Number(userId)); await refreshCart(); } catch (e) { console.error(e); } dispatch({ type: 'REMOVE_OFFER' }); }} variant="outline" className="w-full border-slate-300 text-slate-700 hover:bg-red-500 font-semibold py-2 sm:py-3 rounded-lg transition-colors bg-transparent text-sm sm:text-base">Clear Cart</Button>
 

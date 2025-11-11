@@ -40,6 +40,12 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 
+declare global {
+  interface Window {
+    Razorpay: any;
+  }
+}
+
 interface Address {
   id?: number;
   addressLine: string;
@@ -162,24 +168,110 @@ export default function AccountPage() {
       }
     });
   };
+// ✅ Add Money to Wallet using Razorpay
+const handleAddWallet = async () => {
+  const { value: amount } = await Swal.fire({
+    title: "Add Money to Wallet",
+    input: "number",
+    inputPlaceholder: "Enter amount in ₹",
+    inputAttributes: {
+      min: "1",
+      step: "1",
+    },
+    showCancelButton: true,
+    confirmButtonText: "Proceed to Pay",
+    confirmButtonColor: "#16a34a",
+  });
 
-  // ✅ Update wallet balance
-  const handleAddWallet = async () => {
-    const { value: amount } = await Swal.fire({
-      title: "Add Money to Wallet",
-      input: "number",
-      inputPlaceholder: "Enter amount",
-      showCancelButton: true,
+  if (!amount || Number(amount) <= 0) return;
+
+  try {
+    // ✅ Step 1: Create Razorpay order from backend
+    const { data: razorpayOrder } = await axiosInstance.post(
+      `http://localhost:50013/backend/api/payment/razorpay-order?amount=${amount}`
+    );
+
+    const options = {
+      key: import.meta.env.VITE_RAZORPAY_KEY_ID || "rzp_test_RDVjVVK8kGrJzO",
+      amount: razorpayOrder.amount, // in paise
+      currency: razorpayOrder.currency,
+      name: "Orgo Basket Wallet",
+      description: `Add ₹${amount} to your wallet`,
+      order_id: razorpayOrder.id,
+
+      handler: async function (response) {
+        // ✅ Step 2: Verify payment & update wallet on backend
+        try {
+          const verificationPayload = {
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+            amount: Number(amount),
+            userId: userId,
+          };
+
+          const verificationResponse = await axiosInstance.post(
+            `http://localhost:50013/backend/api/payment/wallet/add`,
+            verificationPayload
+          );
+
+          if (verificationResponse.data.success) {
+            Swal.fire({
+              icon: "success",
+              title: "Wallet Updated!",
+              text: `₹${amount} added successfully to your wallet.`,
+              confirmButtonColor: "#16a34a",
+            });
+            setWalletBalance(verificationResponse.data.newBalance);
+          } else {
+            Swal.fire({
+              icon: "error",
+              title: "Payment Verification Failed",
+              text: verificationResponse.data.message || "Could not verify payment.",
+              confirmButtonColor: "#ef4444",
+            });
+          }
+        } catch (verifyError) {
+          console.error("Wallet update error:", verifyError);
+          Swal.fire({
+            icon: "error",
+            title: "Error",
+            text: "Failed to update wallet after payment.",
+            confirmButtonColor: "#ef4444",
+          });
+        }
+      },
+
+      prefill: {
+        name: user?.name || "",
+        email: user?.email || "",
+        contact: user?.phone || "",
+      },
+      theme: { color: "#16a34a" },
+    };
+
+    const razorpay = new window.Razorpay(options);
+    razorpay.open();
+
+    // ✅ Optional: Handle user manually closing Razorpay popup
+    razorpay.on("payment.failed", function (response) {
+      Swal.fire({
+        icon: "error",
+        title: "Payment Failed",
+        text: response.error?.description || "Your payment was not completed.",
+        confirmButtonColor: "#ef4444",
+      });
     });
-    if (!amount) return;
-    try {
-      const res = await axiosInstance.put(`/api/auth/wallet/${userId}/add?amount=${amount}`);
-      Swal.fire("Success!", "Wallet updated successfully!", "success");
-      setWalletBalance(res.data.walletBalance || walletBalance + parseFloat(amount));
-    } catch {
-      Swal.fire("Error!", "Failed to update wallet", "error");
-    }
-  };
+  } catch (error) {
+    console.error("Razorpay Error:", error);
+    Swal.fire({
+      icon: "error",
+      title: "Payment Error",
+      text: "Could not initiate payment. Please try again.",
+      confirmButtonColor: "#ef4444",
+    });
+  }
+};
 
   // ✅ Update user profile (name, phone, etc.)
   const handleUpdateProfile = async () => {
