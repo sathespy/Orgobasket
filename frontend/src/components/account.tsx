@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useReactToPrint } from "react-to-print";
 import axiosInstance from "@/Service/axiosInstance";
 import ChatSupport from "../components/ChatSupport";
 import {
@@ -36,6 +37,7 @@ import {
   Save,
   X,
   Lock,
+  Download,
   Package,
 } from "lucide-react";
 import Swal from "sweetalert2";
@@ -66,6 +68,8 @@ export default function AccountPage() {
   const [loading, setLoading] = useState(true);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [editedUser, setEditedUser] = useState<any>({});
+  const printRef = useRef(null);
+  const [selectedInvoice, setSelectedInvoice] = useState<any | null>(null);
 
   const navigate = useNavigate();
   const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
@@ -315,6 +319,12 @@ const handleAddWallet = async () => {
     }
   };
 
+  const handlePrint = useReactToPrint({
+    // @ts-ignore
+    content: () => printRef.current,
+    documentTitle: `Order-Invoice-${selectedOrder?.orderId || selectedOrder?.id}`,
+  });
+
   if (loading)
     return (
       <div className="flex justify-center items-center h-screen text-green-600">
@@ -417,248 +427,295 @@ const handleAddWallet = async () => {
           )}
         </CardContent>
       </Card>
+{/* ============================ Dashboard Tabs Section ============================ */}
+<div className="max-w-6xl mx-auto">
+  <Tabs defaultValue="invoices">
+    {/* ---------------- Tabs Header ---------------- */}
+    <TabsList className="grid grid-cols-3 bg-green-100 p-2 rounded-lg mb-6">
+      <TabsTrigger value="invoices">
+        <FileText className="w-4 h-4 mr-2" /> Invoices
+      </TabsTrigger>
+      <TabsTrigger value="address">
+        <MapPin className="w-4 h-4 mr-2" /> Addresses
+      </TabsTrigger>
+      <TabsTrigger value="orders">
+        <ShoppingBag className="w-4 h-4 mr-2" /> Orders
+      </TabsTrigger>
+    </TabsList>
 
-      {/* Tabs Section */}
-      <div className="max-w-6xl mx-auto">
-        <Tabs defaultValue="invoices">
-          <TabsList className="grid grid-cols-4 bg-green-100 p-2 rounded-lg mb-6">
-            <TabsTrigger value="invoices">
-              <FileText className="w-4 h-4 mr-2" /> Invoices
-            </TabsTrigger>
-            <TabsTrigger value="address">
-              <MapPin className="w-4 h-4 mr-2" /> Addresses
-            </TabsTrigger>
-            <TabsTrigger value="orders">
-              <ShoppingBag className="w-4 h-4 mr-2" /> Orders
-            </TabsTrigger>
-          </TabsList>
+    {/* ============================ Invoices Tab ============================ */}
+    <TabsContent value="invoices">
+      <Card className="border-green-200 shadow-sm">
+        <CardHeader>
+          <CardTitle className="text-green-800 font-semibold">Your Invoices</CardTitle>
+        </CardHeader>
 
-          {/* Invoices Tab */}
-          <TabsContent value="invoices">
-            <Card className="border-green-200">
-              <CardHeader><CardTitle>Your Invoices</CardTitle></CardHeader>
-              <CardContent>
-                {invoices.length === 0 ? (
-                  <p>No invoices yet.</p>
-                ) : (
-                  <div className="grid md:grid-cols-2 gap-4">
-                    {invoices.map((inv, idx) => (
-                      <div key={idx} className="p-4 border rounded-lg bg-white shadow-sm">
-                        <p className="font-semibold text-green-700">Invoice #{inv.orderId || inv.id}</p>
-                        <p>Total: ₹{inv.totalAmount}</p>
-                        <p className="text-sm text-gray-600">
-                          Date: {new Date(inv.orderDate).toLocaleDateString()}
-                        </p>
-                      </div>
-                    ))}
+        <CardContent>
+          {invoices.length === 0 ? (
+            <p className="text-gray-500 text-sm">No invoices yet.</p>
+          ) : (
+            <div className="grid md:grid-cols-2 gap-4">
+              {invoices.map((inv, idx) => (
+                <div
+                  key={idx}
+                  className="p-4 border rounded-lg bg-white shadow-sm flex justify-between items-center hover:shadow-md transition-all"
+                >
+                  <div>
+                    <p className="font-semibold text-green-700">
+                      Invoice #{inv.orderId || inv.id}
+                    </p>
+                    <p>Total: ₹{inv.totalAmount}</p>
+                    <p className="text-sm text-gray-600">
+                      Date: {new Date(inv.orderDate).toLocaleDateString()}
+                    </p>
                   </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
 
-          {/* Address Tab */}
-          <TabsContent value="address">
-            <Card className="border-green-200">
-              <CardHeader className="flex justify-between items-center">
-                <CardTitle>Your Addresses</CardTitle>
-                {!addingAddress && (
                   <Button
-                    className="bg-green-500 hover:bg-green-600 text-white"
-                    onClick={() => {
-                      setAddingAddress(true);
-                      setEditingAddress({ addressLine: "", city: "", state: "", pincode: "" });
-                    }}
+                    variant="outline"
+                    size="sm"
+                     onClick={() => setSelectedInvoice(inv)} 
+                    className="flex items-center gap-1 border-green-300 text-green-700 hover:bg-green-100 hover:text-green-800 transition-all"
                   >
-                    <Plus className="w-4 h-4 mr-1" /> Add
+                    <Eye className="w-4 h-4" /> View
                   </Button>
-                )}
-              </CardHeader>
-              <CardContent>
-                {(addingAddress || editingAddress) && (
-                  <div className="p-4 border rounded-lg bg-green-50 mb-4">
-                    <input
-                      className="border p-2 w-full rounded mb-2"
-                      placeholder="Address Line"
-                      value={editingAddress?.addressLine || ""}
-                      onChange={(e) =>
-                        setEditingAddress({ ...editingAddress!, addressLine: e.target.value })
-                      }
-                    />
-                    <div className="grid grid-cols-3 gap-2">
-                      <input
-                        className="border p-2 rounded"
-                        placeholder="City"
-                        value={editingAddress?.city || ""}
-                        onChange={(e) =>
-                          setEditingAddress({ ...editingAddress!, city: e.target.value })
-                        }
-                      />
-                      <input
-                        className="border p-2 rounded"
-                        placeholder="State"
-                        value={editingAddress?.state || ""}
-                        onChange={(e) =>
-                          setEditingAddress({ ...editingAddress!, state: e.target.value })
-                        }
-                      />
-                      <input
-                        className="border p-2 rounded"
-                        placeholder="Pincode"
-                        value={editingAddress?.pincode || ""}
-                        onChange={(e) =>
-                          setEditingAddress({ ...editingAddress!, pincode: e.target.value })
-                        }
-                      />
-                    </div>
-                    <div className="flex gap-2 mt-3">
-                      <Button className="bg-green-500 text-white" onClick={handleSaveAddress}>
-                        <Save className="w-4 h-4 mr-1" /> Save
-                      </Button>
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          setEditingAddress(null);
-                          setAddingAddress(false);
-                        }}
-                      >
-                        <X className="w-4 h-4 mr-1" /> Cancel
-                      </Button>
-                    </div>
-                  </div>
-                )}
+                </div>
+              ))}
+            </div>
+          )}
 
-                {addresses.map((addr, idx) => (
+        </CardContent>
+        {selectedInvoice && (
+  <Dialog open={!!selectedInvoice} onOpenChange={() => setSelectedInvoice(null)}>
+    <DialogContent className="max-w-lg max-h-[85vh] overflow-hidden rounded-2xl bg-gradient-to-b from-white to-green-50 border border-green-100 shadow-2xl">
+      <DialogHeader>
+        <DialogTitle className="text-green-700 text-xl font-bold flex items-center gap-2">
+          <FileText className="w-5 h-5 text-green-600" /> Invoice Details
+        </DialogTitle>
+        <DialogDescription className="text-gray-600">
+          Summary of your invoice.
+        </DialogDescription>
+      </DialogHeader>
+
+      <div ref={printRef} className="mt-4 pr-2 overflow-y-auto max-h-[60vh] p-4 space-y-4 text-sm text-gray-700">
+        <p><strong>Invoice ID:</strong> {selectedInvoice.orderId || selectedInvoice.id}</p>
+        <p><strong>Date:</strong> {new Date(selectedInvoice.orderDate).toLocaleString()}</p>
+        <p><strong>Total:</strong> ₹{selectedInvoice.totalAmount}</p>
+        <p><strong>Status:</strong> {selectedInvoice.paymentStatus}</p>
+      </div>
+    </DialogContent>
+  </Dialog>
+)}
+
+      </Card>
+    </TabsContent>
+
+    {/* ============================ Address Tab ============================ */}
+    <TabsContent value="address">
+      <Card className="border-green-200 shadow-sm">
+        <CardHeader className="flex justify-between items-center">
+          <CardTitle className="text-green-800 font-semibold">Your Addresses</CardTitle>
+
+          {!addingAddress && (
+            <Button
+              className="bg-green-500 hover:bg-green-600 text-white"
+              onClick={() => {
+                setAddingAddress(true);
+                setEditingAddress({ addressLine: "", city: "", state: "", pincode: "" });
+              }}
+            >
+              <Plus className="w-4 h-4 mr-1" /> Add
+            </Button>
+          )}
+        </CardHeader>
+
+        <CardContent>
+          {(addingAddress || editingAddress) && (
+            <div className="p-4 border rounded-lg bg-green-50 mb-4">
+              {/* Address Form */}
+              <input
+                className="border p-2 w-full rounded mb-2"
+                placeholder="Address Line"
+                value={editingAddress?.addressLine || ""}
+                onChange={(e) =>
+                  setEditingAddress({ ...editingAddress!, addressLine: e.target.value })
+                }
+              />
+
+              <div className="grid grid-cols-3 gap-2">
+                <input
+                  className="border p-2 rounded"
+                  placeholder="City"
+                  value={editingAddress?.city || ""}
+                  onChange={(e) =>
+                    setEditingAddress({ ...editingAddress!, city: e.target.value })
+                  }
+                />
+                <input
+                  className="border p-2 rounded"
+                  placeholder="State"
+                  value={editingAddress?.state || ""}
+                  onChange={(e) =>
+                    setEditingAddress({ ...editingAddress!, state: e.target.value })
+                  }
+                />
+                <input
+                  className="border p-2 rounded"
+                  placeholder="Pincode"
+                  value={editingAddress?.pincode || ""}
+                  onChange={(e) =>
+                    setEditingAddress({ ...editingAddress!, pincode: e.target.value })
+                  }
+                />
+              </div>
+
+              <div className="flex gap-2 mt-3">
+                <Button className="bg-green-500 text-white" onClick={handleSaveAddress}>
+                  <Save className="w-4 h-4 mr-1" /> Save
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setEditingAddress(null);
+                    setAddingAddress(false);
+                  }}
+                >
+                  <X className="w-4 h-4 mr-1" /> Cancel
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Saved Addresses */}
+          {addresses.map((addr, idx) => (
+            <div
+              key={idx}
+              className="p-4 mb-2 border rounded-lg bg-gray-50 flex justify-between items-start hover:bg-gray-100 transition-all"
+            >
+              <div>
+                <p className="font-medium text-gray-800">{addr.addressLine}</p>
+                <p className="text-gray-600 text-sm">
+                  {addr.city}, {addr.state} - {addr.pincode}
+                </p>
+              </div>
+
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  onClick={() => setEditingAddress(addr)}
+                  className="bg-blue-500 hover:bg-blue-600 text-white"
+                >
+                  <Edit3 className="w-4 h-4" />
+                </Button>
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  onClick={() => handleDeleteAddress(addr.id!)}
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </TabsContent>
+
+    {/* ============================ Orders Tab ============================ */}
+    <TabsContent value="orders">
+      <Card className="border border-green-200 shadow-lg rounded-2xl bg-gradient-to-br from-green-50 via-white to-green-50">
+        <CardHeader className="border-b border-green-100 pb-3">
+          <CardTitle className="text-2xl font-bold text-green-800 flex items-center gap-2">
+            <Package className="w-6 h-6 text-green-600" />
+            Your Orders
+          </CardTitle>
+        </CardHeader>
+
+        <CardContent className="pt-4">
+          {orders.length === 0 ? (
+            <div className="flex flex-col items-center justify-center text-gray-500 py-16">
+              <Package className="w-12 h-12 mb-4 text-gray-400" />
+              <p className="text-base font-medium">You haven’t placed any orders yet.</p>
+              <p className="text-sm text-gray-400 mt-1">Start shopping to see them here!</p>
+            </div>
+          ) : (
+            <div className="space-y-5">
+              {orders.map((order, idx) => {
+                const statusStyles =
+                  order.paymentStatus === "PAID"
+                    ? "bg-green-100 text-green-700 border-green-200"
+                    : order.paymentStatus === "FAILED"
+                    ? "bg-red-100 text-red-700 border-red-200"
+                    : "bg-yellow-100 text-yellow-700 border-yellow-200";
+
+                return (
                   <div
                     key={idx}
-                    className="p-4 mb-2 border rounded-lg bg-gray-50 flex justify-between items-start"
+                    className="relative border border-green-100 rounded-xl bg-white shadow-sm hover:shadow-md transition-all duration-200 p-5 group overflow-hidden"
                   >
-                    <div>
-                      <p>{addr.addressLine}</p>
+                    {/* Accent Bar */}
+                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-green-500 to-green-400 rounded-l-xl" />
+
+                    <div className="flex justify-between items-center mb-3">
+                      <div>
+                        <h3 className="text-lg font-semibold text-gray-800">
+                          Order #{order.orderId || order.id}
+                        </h3>
+                        <p className="text-xs text-gray-500 mt-1">
+                          {new Date(order.orderDate).toLocaleDateString()}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`text-xs px-3 py-1 rounded-full border font-medium ${statusStyles}`}
+                        >
+                          {order.paymentStatus || "Pending"}
+                        </span>
+
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSelectedOrder(order)}
+                          className="flex items-center gap-1 border-green-300 text-green-700 hover:bg-green-100 hover:text-green-800 transition-all"
+                        >
+                          <Eye className="w-4 h-4" /> View
+                        </Button>
+
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            localStorage.setItem("userId", order.user?.id);
+                            localStorage.setItem("orderId", order.orderId);
+                            window.dispatchEvent(new Event("open-chat"));
+                          }}
+                          className="flex items-center gap-1 border-green-300 text-green-700 hover:bg-green-100 hover:text-green-800 transition-all"
+                        >
+                          💬 Chat Support
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="text-sm text-gray-700 space-y-1">
                       <p>
-                        {addr.city}, {addr.state} - {addr.pincode}
+                        <span className="font-medium text-gray-800">Total Amount:</span>{" "}
+                        <span className="text-green-700 font-semibold">
+                          ₹{order.totalAmount}
+                        </span>
+                      </p>
+                      <p>
+                        <span className="font-medium text-gray-800">Payment Method:</span>{" "}
+                        {order.paymentMethod}
                       </p>
                     </div>
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        onClick={() => setEditingAddress(addr)}
-                        className="bg-blue-500 hover:bg-blue-600 text-white"
-                      >
-                        <Edit3 className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => handleDeleteAddress(addr.id!)}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
                   </div>
-                ))}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Orders Tab */}{/* 🌿 Enhanced Orders Tab — Refined UI & Hook Fixed */}
-          {/* 🌿 Enhanced Orders Tab with Polished Scrollable Dialog */}
-          <TabsContent value="orders">
-            <Card className="border border-green-200 shadow-lg rounded-2xl bg-gradient-to-br from-green-50 via-white to-green-50">
-              <CardHeader className="border-b border-green-100 pb-3">
-                <CardTitle className="text-2xl font-bold text-green-800 flex items-center gap-2">
-                  <Package className="w-6 h-6 text-green-600" />
-                  Your Orders
-                </CardTitle>
-              </CardHeader>
-
-              <CardContent className="pt-4">
-                {orders.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center text-gray-500 py-16">
-                    <Package className="w-12 h-12 mb-4 text-gray-400" />
-                    <p className="text-base font-medium">You haven’t placed any orders yet.</p>
-                    <p className="text-sm text-gray-400 mt-1">Start shopping to see them here!</p>
-                  </div>
-                ) : (
-                  <div className="space-y-5">
-                    {orders.map((order, idx) => {
-                      const statusColor =
-                        order.paymentStatus === "PAID"
-                          ? "bg-green-100 text-green-700 border-green-200"
-                          : order.paymentStatus === "FAILED"
-                            ? "bg-red-100 text-red-700 border-red-200"
-                            : "bg-yellow-100 text-yellow-700 border-yellow-200";
-
-                      return (
-                        <div
-                          key={idx}
-                          className="relative border border-green-100 rounded-xl bg-white shadow-sm hover:shadow-md transition-all duration-200 p-5 group overflow-hidden"
-                        >
-                          {/* Accent Bar */}
-                          <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-green-500 to-green-400 rounded-l-xl" />
-
-                          <div className="flex justify-between items-center mb-3">
-                            <div>
-                              <h3 className="text-lg font-semibold text-gray-800">
-                                Order #{order.orderId || order.id}
-                              </h3>
-                              <p className="text-xs text-gray-500 mt-1">
-                                {new Date(order.orderDate).toLocaleDateString()}
-                              </p>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <span
-                                className={`text-xs px-3 py-1 rounded-full border font-medium ${statusColor}`}
-                              >
-                                {order.paymentStatus || "Pending"}
-                              </span>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setSelectedOrder(order)}
-                                className="flex items-center gap-1 border-green-300 text-green-700 hover:bg-green-100 hover:text-green-800 transition-all"
-                              >
-                                <Eye className="w-4 h-4" /> View
-                              </Button>
-
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => {
-                                  localStorage.setItem("userId", order.user?.id);
-                                  localStorage.setItem("orderId", order.orderId);
-                                  window.dispatchEvent(new Event("open-chat"));
-                                }}
-                                className="flex items-center gap-1 border-green-300 text-green-700 hover:bg-green-100 hover:text-green-800 transition-all"
-                              >
-                                💬 Chat Support
-                              </Button>
-
-
-                            </div>
-                          </div>
-
-
-                          <div className="text-sm text-gray-700 space-y-1">
-                            <p>
-                              <span className="font-medium text-gray-800">Total Amount:</span>{" "}
-                              <span className="text-green-700 font-semibold">
-                                ₹{order.totalAmount}
-                              </span>
-                            </p>
-                            <p>
-                              <span className="font-medium text-gray-800">Payment Method:</span>{" "}
-                              {order.paymentMethod}
-                            </p>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
+                );
+              })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+      
             {/* 🌿 Improved Scrollable Dialog */}
             {selectedOrder && (
               <Dialog open={!!selectedOrder} onOpenChange={() => setSelectedOrder(null)}>
@@ -673,7 +730,8 @@ const handleAddWallet = async () => {
                   </DialogHeader>
 
                   {/* ✅ Scrollable content area */}
-                  <div className="mt-4 pr-2 overflow-y-auto max-h-[60vh] custom-scroll space-y-5 text-sm text-gray-700">
+                  {/* <div className="mt-4 pr-2 overflow-y-auto max-h-[60vh] custom-scroll space-y-5 text-sm text-gray-700" ref={printRef}> */}
+                  <div ref={printRef} className="mt-4 pr-2 overflow-y-auto max-h-[60vh] custom-scroll space-y-5 text-sm text-gray-700 p-4">
                     {/* Order Info */}
                     <div className="bg-green-50 p-4 rounded-xl border border-green-100 shadow-sm">
                       <p><span className="font-medium">Order ID:</span> {selectedOrder.orderId || selectedOrder.id}</p>
@@ -728,14 +786,15 @@ const handleAddWallet = async () => {
                       <p className="text-green-700 font-medium">☎️ +91 89763 88893</p>
                     </div>
                   </div>
+                  <div className="pt-4 flex justify-end">
+                  </div>
                 </DialogContent>
               </Dialog>
             )}
           </TabsContent>
         </Tabs>
         <ChatSupport />
-
       </div>
-    </div>
+      </div>
   );
 }
