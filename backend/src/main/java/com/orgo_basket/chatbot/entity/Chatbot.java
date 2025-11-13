@@ -18,4 +18,15 @@ public class Chatbot {
     private String question;
 
     private String answer;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = true)
+    private ChatbotType type; 
+    
+    
+    public enum ChatbotType {
+        ORDER_SUPPORT,
+        GENERAL,
+        HOME_SUPPORT
+    }
 }

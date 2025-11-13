@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, KeyboardEvent, ChangeEvent } from "react";
-import { X, Send, MessageCircle } from "lucide-react";
+import { X, Send } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import axiosInstance from "@/Service/axiosInstance";
 
@@ -9,27 +9,38 @@ interface Message {
   time: string;
 }
 
+interface FAQ {
+  id: number;
+  question: string;
+  answer: string;
+}
+
 const ChatSupport: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
+  const [faqList, setFaqList] = useState<FAQ[]>([]);
   const [userId, setUserId] = useState<number | null>(null);
   const [orderId, setOrderId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   // Listen for open-chat event
   useEffect(() => {
-    const handleOpenChat = () => {
-      const storedUserId = Number(localStorage.getItem("userId"));
-      const storedOrderId =  localStorage.getItem("orderId");
-      console.log("++++++++++++++++++",storedOrderId)
-      setUserId(storedUserId);
-      setOrderId(storedOrderId);
-      setIsOpen(true);
-    };
-    window.addEventListener("open-chat", handleOpenChat);
-    return () => window.removeEventListener("open-chat", handleOpenChat);
-  }, []);
+  const handleOpenChat = () => {
+    const storedUserId = Number(localStorage.getItem("userId"));
+    const storedOrderId = localStorage.getItem("orderId");
+    setUserId(storedUserId);
+    setOrderId(storedOrderId);
+
+    // 🧹 Clear old messages when a new chat is opened
+    setMessages([]);
+    setIsOpen(true);
+  };
+
+  window.addEventListener("open-chat", handleOpenChat);
+  return () => window.removeEventListener("open-chat", handleOpenChat);
+}, []);
+
 
   // Fetch messages periodically
   useEffect(() => {
@@ -39,21 +50,32 @@ const ChatSupport: React.FC = () => {
         const res = await axiosInstance.get("/api/chat/messages", {
           params: { userId, orderId },
         });
-        setMessages(
-          res.data.map((msg: any) => ({
+        setMessages((prev) => {
+          const newMessages = res.data.map((msg: any) => ({
             sender: msg.sender === "admin" ? "support" : "user",
             text: msg.message,
             time: msg.timestamp
               ? new Date(msg.timestamp).toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })
+                hour: "2-digit",
+                minute: "2-digit",
+              })
               : new Date().toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                }),
-          }))
-        );
+                hour: "2-digit",
+                minute: "2-digit",
+              }),
+          }));
+
+          // Merge only messages that are not already present
+          const allMessages = [...prev];
+          newMessages.forEach((m) => {
+            if (!allMessages.some((x) => x.text === m.text && x.time === m.time)) {
+              allMessages.push(m);
+            }
+          });
+
+          return allMessages;
+        });
+
       } catch (err) {
         console.error("❌ Error fetching chat messages:", err);
       }
@@ -68,10 +90,22 @@ const ChatSupport: React.FC = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  // Fetch FAQ list
+  useEffect(() => {
+    if (!isOpen) return;
+    const fetchFAQs = async () => {
+      try {
+        const res = await axiosInstance.get("/api/chatbot/questions/support");
+        setFaqList(res.data);
+      } catch (err) {
+        console.error("❌ Error fetching FAQs:", err);
+      }
+    };
+    fetchFAQs();
+  }, [isOpen]);
+
   // Send message
-  
   const sendMessage = async () => {
-    console.log("______________________",orderId)
     if (!input.trim() || !userId || !orderId) return;
     const currentTime = new Date().toLocaleTimeString([], {
       hour: "2-digit",
@@ -101,21 +135,35 @@ const ChatSupport: React.FC = () => {
     setInput(e.target.value);
   };
 
+  // When user clicks on FAQ
+  const handleFAQClick = (faq: FAQ) => {
+    const currentTime = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+    // Show user question
+    setMessages((prev) => [
+      ...prev,
+      { sender: "user", text: faq.question, time: currentTime },
+    ]);
+
+    // Show bot answer after 1 sec delay
+    setTimeout(() => {
+      setMessages((prev) => [
+        ...prev,
+        {
+          sender: "support", text: faq.answer, time: new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+        },
+      ]);
+    }, 800);
+  };
+
   return (
     <>
-      {/* Floating Chat Button */}
-      {/* {!isOpen && (
-        <motion.button
-          onClick={() => setIsOpen(true)}
-          className="fixed bottom-6 right-6 bg-green-600 hover:bg-green-700 text-white p-4 rounded-full shadow-lg flex items-center justify-center transition-all"
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          <MessageCircle className="w-6 h-6" />
-        </motion.button>
-      )} */}
-
-      {/* Chat Window */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -133,6 +181,28 @@ const ChatSupport: React.FC = () => {
               </button>
             </div>
 
+            
+            {/* FAQ Section */}
+            {faqList.length > 0 && (
+              <div className="bg-green-50 border-b border-green-200 p-3">
+                <h3 className="text-green-700 font-semibold text-sm mb-2 text-center">
+                  Order Support Questions
+                </h3>
+                <div className="flex flex-wrap gap-2 justify-center">
+                  {faqList.map((faq) => (
+                    <button
+                      key={faq.id}
+                      onClick={() => handleFAQClick(faq)}
+                      className="text-xs px-3 py-1 rounded-full border border-green-500 text-green-700 bg-white hover:bg-green-100 transition"
+                    >
+                      {faq.question}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+
             {/* Messages */}
             <div className="flex-1 overflow-y-auto bg-gray-50 p-3 space-y-2">
               {messages.length === 0 ? (
@@ -143,16 +213,14 @@ const ChatSupport: React.FC = () => {
                 messages.map((msg, i) => (
                   <div
                     key={i}
-                    className={`flex ${
-                      msg.sender === "user" ? "justify-end" : "justify-start"
-                    }`}
+                    className={`flex ${msg.sender === "user" ? "justify-end" : "justify-start"
+                      }`}
                   >
                     <div
-                      className={`max-w-[75%] px-3 py-2 rounded-2xl text-sm shadow-sm ${
-                        msg.sender === "user"
-                          ? "bg-green-100 text-green-900 rounded-br-none"
-                          : "bg-white border text-gray-700 rounded-bl-none"
-                      }`}
+                      className={`max-w-[75%] px-3 py-2 rounded-2xl text-sm shadow-sm ${msg.sender === "user"
+                        ? "bg-green-100 text-green-900 rounded-br-none"
+                        : "bg-white border text-gray-700 rounded-bl-none"
+                        }`}
                     >
                       {msg.text}
                       <div className="text-[10px] text-gray-500 mt-1 text-right">
