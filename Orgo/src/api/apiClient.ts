@@ -9,8 +9,9 @@ import {
 import { Product, Category, Order, Address, User, CartItem } from '../types';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// Simulate API delay
-const delay = (ms: number = 1000) => new Promise(resolve => setTimeout(res, ms));
+// ✅ FIXED delay function
+const delay = (ms: number = 1000) =>
+  new Promise<void>(resolve => setTimeout(() => resolve(), ms));
 
 // Storage Keys
 const STORAGE_KEYS = {
