@@ -17,7 +17,6 @@ public class SpecialOffer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Offer is linked to a product
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(
         name = "product_id",
@@ -27,7 +26,6 @@ public class SpecialOffer {
     private Product product;
 
 
-    // Offer is also linked to a variant
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "variant_id", nullable = false)
     private Variant variant;

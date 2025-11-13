@@ -1,6 +1,7 @@
 package com.orgo_basket.User;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -51,7 +52,15 @@ public class UserController {
     public List<Address> getAddresses(@PathVariable Long userId) {
         return addressRepo.findByUserId(userId);
     }
+    
+    @PostMapping("/{userId}/wallet/pay")
+    public ResponseEntity<?> payUsingWallet(
+            @PathVariable Long userId,
+            @RequestBody Map<String, Object> finalOrder) {
+        return ResponseEntity.ok(userDataService.payUsingWallet(userId, finalOrder));
+    }
 
+    
     @GetMapping("/{userId}/invoices")
     public List<Invoice> getInvoices(@PathVariable Long userId) {
         return invoiceRepo.findByUserId(userId);

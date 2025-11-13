@@ -37,14 +37,15 @@ export default function CreateOffer() {
   };
 
   // ✅ Fetch offers
-  const fetchOffers = async () => {
-    try {
-      const res = await axiosInstance.get("/api/special-offers/light");
-      if (Array.isArray(res.data)) setOffers(res.data);
-    } catch (err) {
-      console.error("Error fetching offers:", err);
-    }
-  };
+const fetchOffers = async () => {
+  try {
+    const res = await axiosInstance.get("/api/special-offers/active/light");
+    if (Array.isArray(res.data)) setOffers(res.data);
+  } catch (err) {
+    console.error("Error fetching offers:", err);
+  }
+};
+
 
   // ✅ Fetch products
   const fetchProducts = async () => {
