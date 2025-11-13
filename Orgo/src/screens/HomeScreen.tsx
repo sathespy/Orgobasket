@@ -1,0 +1,504 @@
+import React, { useEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+  FlatList,
+  Dimensions,
+  ActivityIndicator,
+} from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { COLORS, FONTS, SPACING, SIZES, SHADOWS } from '../theme';
+import apiClient from '../api/apiClient';
+import { Product, Category, Banner } from '../types';
+
+const { width } = Dimensions.get('window');
+const BANNER_WIDTH = width - SPACING.md * 2;
+
+const HomeScreen = ({ navigation }: any) => {
+  const [loading, setLoading] = useState(true);
+  const [banners, setBanners] = useState<Banner[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
+  const [user, setUser] = useState<any>(null);
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    try {
+      const [bannersData, categoriesData, productsData, userData] = await Promise.all([
+        apiClient.getBanners(),
+        apiClient.getCategories(),
+        apiClient.getFeaturedProducts(),
+        apiClient.getCurrentUser(),
+      ]);
+      
+      setBanners(bannersData);
+      setCategories(categoriesData);
+      setFeaturedProducts(productsData);
+      setUser(userData);
+    } catch (error) {
+      console.error('Error loading data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const renderBanner = ({ item }: { item: Banner }) => (
+    <View style={styles.bannerContainer}>
+      <Image source={{ uri: item.image }} style={styles.banner} />
+      <View style={styles.bannerOverlay}>
+        <Text style={styles.bannerTitle}>{item.title}</Text>
+        <Text style={styles.bannerSubtitle}>{item.subtitle}</Text>
+      </View>
+    </View>
+  );
+
+  const renderCategory = ({ item }: { item: Category }) => (
+    <TouchableOpacity
+      style={styles.categoryCard}
+      onPress={() => navigation.navigate('ProductList', {
+        categoryId: item.id,
+        categoryName: item.name,
+      })}
+    >
+      <Image source={{ uri: item.image }} style={styles.categoryImage} />
+      <View style={styles.categoryOverlay}>
+        <Text style={styles.categoryEmoji}>{item.icon}</Text>
+        <Text style={styles.categoryName}>{item.name}</Text>
+        <Text style={styles.categoryCount}>{item.productCount} items</Text>
+      </View>
+    </TouchableOpacity>
+  );
+
+  const renderProduct = ({ item }: { item: Product }) => (
+    <TouchableOpacity
+      style={styles.productCard}
+      onPress={() => navigation.navigate('ProductDetail', { productId: item.id })}
+    >
+      <Image source={{ uri: item.images[0] }} style={styles.productImage} />
+      
+      {item.discount && (
+        <View style={styles.discountBadge}>
+          <Text style={styles.discountText}>{item.discount}% OFF</Text>
+        </View>
+      )}
+
+      <TouchableOpacity
+        style={styles.favoriteButton}
+        onPress={async () => {
+          await apiClient.toggleWishlist(item.id);
+          loadData();
+        }}
+      >
+        <Icon
+          name={item.isFavorite ? 'heart' : 'heart-outline'}
+          size={20}
+          color={item.isFavorite ? COLORS.error : COLORS.textSecondary}
+        />
+      </TouchableOpacity>
+
+      <View style={styles.productInfo}>
+        <Text style={styles.productName} numberOfLines={2}>
+          {item.name}
+        </Text>
+        
+        <View style={styles.ratingContainer}>
+          <Icon name="star" size={14} color={COLORS.warning} />
+          <Text style={styles.rating}>{item.rating}</Text>
+          <Text style={styles.reviews}>({item.reviews})</Text>
+        </View>
+
+        <View style={styles.priceContainer}>
+          <Text style={styles.price}>₹{item.price}</Text>
+          {item.originalPrice && (
+            <Text style={styles.originalPrice}>₹{item.originalPrice}</Text>
+          )}
+        </View>
+        <Text style={styles.unit}>{item.unit}</Text>
+
+        <TouchableOpacity
+          style={styles.addButton}
+          onPress={async () => {
+            await apiClient.addToCart(item.id);
+            navigation.navigate('Cart');
+          }}
+        >
+          <Text style={styles.addButtonText}>Add to Cart</Text>
+        </TouchableOpacity>
+      </View>
+    </TouchableOpacity>
+  );
+
+  if (loading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={COLORS.primary} />
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      {/* Header */}
+      <View style={styles.header}>
+        <View>
+          <Text style={styles.greeting}>Hello, {user?.name || 'Guest'}! 👋</Text>
+          <Text style={styles.headerSubtitle}>What would you like today?</Text>
+        </View>
+        <View style={styles.headerIcons}>
+          <TouchableOpacity
+            style={styles.iconButton}
+            onPress={() => navigation.navigate('Search')}
+          >
+            <Icon name="magnify" size={24} color={COLORS.text} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.iconButton}
+            onPress={() => navigation.navigate('Cart')}
+          >
+            <Icon name="cart-outline" size={24} color={COLORS.text} />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {/* Banners */}
+        <FlatList
+          data={banners}
+          renderItem={renderBanner}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          snapToInterval={BANNER_WIDTH + SPACING.md}
+          decelerationRate="fast"
+          contentContainerStyle={styles.bannersContainer}
+        />
+
+        {/* Categories */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Shop by Category</Text>
+            <TouchableOpacity>
+              <Text style={styles.seeAll}>See All</Text>
+            </TouchableOpacity>
+          </View>
+          
+          <FlatList
+            data={categories}
+            renderItem={renderCategory}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.categoriesContainer}
+          />
+        </View>
+
+        {/* Featured Products */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Featured Products 🔥</Text>
+            <TouchableOpacity>
+              <Text style={styles.seeAll}>See All</Text>
+            </TouchableOpacity>
+          </View>
+          
+          <FlatList
+            data={featuredProducts}
+            renderItem={renderProduct}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.productsContainer}
+          />
+        </View>
+
+        {/* Promotional Banner */}
+        <View style={styles.promoBanner}>
+          <Text style={styles.promoEmoji}>🎉</Text>
+          <View style={styles.promoContent}>
+            <Text style={styles.promoTitle}>Special Offer!</Text>
+            <Text style={styles.promoText}>
+              Get 20% off on your first order
+            </Text>
+          </View>
+          <TouchableOpacity style={styles.promoButton}>
+            <Text style={styles.promoButtonText}>Shop Now</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.white,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.md,
+    backgroundColor: COLORS.white,
+    ...SHADOWS.small,
+  },
+  greeting: {
+    fontSize: FONTS.h4,
+    fontWeight: 'bold',
+    color: COLORS.text,
+  },
+  headerSubtitle: {
+    fontSize: FONTS.small,
+    color: COLORS.textSecondary,
+    marginTop: 2,
+  },
+  headerIcons: {
+    flexDirection: 'row',
+  },
+  iconButton: {
+    width: 40,
+    height: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: SPACING.sm,
+  },
+  bannersContainer: {
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.md,
+  },
+  bannerContainer: {
+    width: BANNER_WIDTH,
+    height: 160,
+    marginRight: SPACING.md,
+    borderRadius: SIZES.radiusMedium,
+    overflow: 'hidden',
+  },
+  banner: {
+    width: '100%',
+    height: '100%',
+  },
+  bannerOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    padding: SPACING.md,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+  },
+  bannerTitle: {
+    fontSize: FONTS.h4,
+    fontWeight: 'bold',
+    color: COLORS.white,
+  },
+  bannerSubtitle: {
+    fontSize: FONTS.small,
+    color: COLORS.white,
+    marginTop: 4,
+  },
+  section: {
+    marginTop: SPACING.md,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: SPACING.md,
+    marginBottom: SPACING.sm,
+  },
+  sectionTitle: {
+    fontSize: FONTS.h4,
+    fontWeight: 'bold',
+    color: COLORS.text,
+  },
+  seeAll: {
+    fontSize: FONTS.small,
+    color: COLORS.primary,
+    fontWeight: '600',
+  },
+  categoriesContainer: {
+    paddingHorizontal: SPACING.md,
+  },
+  categoryCard: {
+    width: 100,
+    height: 100,
+    marginRight: SPACING.sm,
+    borderRadius: SIZES.radius,
+    overflow: 'hidden',
+  },
+  categoryImage: {
+    width: '100%',
+    height: '100%',
+  },
+  categoryOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    padding: SPACING.xs,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    alignItems: 'center',
+  },
+  categoryEmoji: {
+    fontSize: 24,
+  },
+  categoryName: {
+    fontSize: FONTS.tiny,
+    fontWeight: 'bold',
+    color: COLORS.white,
+    marginTop: 2,
+  },
+  categoryCount: {
+    fontSize: 10,
+    color: COLORS.white,
+  },
+  productsContainer: {
+    paddingHorizontal: SPACING.md,
+  },
+  productCard: {
+    width: 160,
+    marginRight: SPACING.sm,
+    backgroundColor: COLORS.white,
+    borderRadius: SIZES.radius,
+    ...SHADOWS.small,
+    overflow: 'hidden',
+  },
+  productImage: {
+    width: '100%',
+    height: 140,
+    backgroundColor: COLORS.backgroundGray,
+  },
+  discountBadge: {
+    position: 'absolute',
+    top: SPACING.sm,
+    left: SPACING.sm,
+    backgroundColor: COLORS.error,
+    paddingHorizontal: SPACING.xs,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  discountText: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    color: COLORS.white,
+  },
+  favoriteButton: {
+    position: 'absolute',
+    top: SPACING.sm,
+    right: SPACING.sm,
+    width: 32,
+    height: 32,
+    backgroundColor: COLORS.white,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    ...SHADOWS.small,
+  },
+  productInfo: {
+    padding: SPACING.sm,
+  },
+  productName: {
+    fontSize: FONTS.small,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginBottom: 4,
+  },
+  ratingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  rating: {
+    fontSize: FONTS.tiny,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginLeft: 2,
+  },
+  reviews: {
+    fontSize: FONTS.tiny,
+    color: COLORS.textLight,
+    marginLeft: 2,
+  },
+  priceContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 2,
+  },
+  price: {
+    fontSize: FONTS.body,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+    marginRight: 4,
+  },
+  originalPrice: {
+    fontSize: FONTS.small,
+    color: COLORS.textLight,
+    textDecorationLine: 'line-through',
+  },
+  unit: {
+    fontSize: FONTS.tiny,
+    color: COLORS.textSecondary,
+    marginBottom: SPACING.xs,
+  },
+  addButton: {
+    backgroundColor: COLORS.primary,
+    paddingVertical: 6,
+    borderRadius: 4,
+    alignItems: 'center',
+  },
+  addButtonText: {
+    fontSize: FONTS.small,
+    fontWeight: '600',
+    color: COLORS.white,
+  },
+  promoBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.secondary + '20',
+    margin: SPACING.md,
+    padding: SPACING.md,
+    borderRadius: SIZES.radius,
+    borderLeftWidth: 4,
+    borderLeftColor: COLORS.secondary,
+  },
+  promoEmoji: {
+    fontSize: 32,
+    marginRight: SPACING.sm,
+  },
+  promoContent: {
+    flex: 1,
+  },
+  promoTitle: {
+    fontSize: FONTS.body,
+    fontWeight: 'bold',
+    color: COLORS.text,
+  },
+  promoText: {
+    fontSize: FONTS.small,
+    color: COLORS.textSecondary,
+    marginTop: 2,
+  },
+  promoButton: {
+    backgroundColor: COLORS.secondary,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    borderRadius: SIZES.radius,
+  },
+  promoButtonText: {
+    fontSize: FONTS.small,
+    fontWeight: 'bold',
+    color: COLORS.white,
+  },
+});
+
+export default HomeScreen;
