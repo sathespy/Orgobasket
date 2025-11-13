@@ -40,7 +40,7 @@ export default function ChatBot() {
 
   const fetchFAQs = async () => {
     try {
-      const res = await axiosInstance.get("/api/chatbot/all");
+      const res = await axiosInstance.get("/api/chatbot/questions/multiple");
       const formatted = res.data.map((item: any) => ({
         id: item.id,
         q: item.question,
@@ -154,16 +154,14 @@ export default function ChatBot() {
             {messages.map((msg) => (
               <div
                 key={msg.id}
-                className={`flex ${
-                  msg.sender === "user" ? "justify-end" : "justify-start"
-                }`}
+                className={`flex ${msg.sender === "user" ? "justify-end" : "justify-start"
+                  }`}
               >
                 <div
-                  className={`p-3 rounded-2xl shadow-sm max-w-[80%] text-sm ${
-                    msg.sender === "user"
+                  className={`p-3 rounded-2xl shadow-sm max-w-[80%] text-sm ${msg.sender === "user"
                       ? "ml-auto bg-gradient-to-r from-blue-600 to-blue-500 text-white rounded-br-none"
                       : "bg-white border border-gray-200 text-gray-900 rounded-bl-none"
-                  }`}
+                    }`}
                 >
                   <div>{msg.text}</div>
 

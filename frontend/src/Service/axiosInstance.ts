@@ -2,7 +2,7 @@ import axios from "axios";
 import { jwtDecode } from "jwt-decode";
 
 const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "https://orgobasket.com/backend",
+  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:50013/backend",
   headers: {
     "Content-Type": "application/json",
     Accept: "application/json",
