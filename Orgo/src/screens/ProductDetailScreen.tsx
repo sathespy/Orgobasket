@@ -139,7 +139,7 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
 
           </View>
           {/* <Text style={styles.unit}>Per {product.unit}</Text> */}
-          
+
 
           {/* Tags */}
           {product.tags && product.tags.length > 0 && (
@@ -170,7 +170,7 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
             </Text>
 
           </View>
-           {/* Variants Section */}
+          {/* Variants Section */}
           {product.variants && product.variants.length > 0 && (
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Available Variants</Text>
@@ -192,17 +192,17 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
                   }}
                 >
                   <View style={{ flex: 1 }}>
-  <Text style={styles.variantName}>{v.variantName}</Text>
+                    <Text style={styles.variantName}>{v.variantName}</Text>
 
-  <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap" }}>
-    <Text style={styles.variantPrice}>₹{v.price}</Text>
-    <Text style={styles.variantMrp}>  MRP: ₹{v.mrp}</Text>
-  </View>
+                    <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap" }}>
+                      <Text style={styles.variantPrice}>₹{v.price}</Text>
+                      <Text style={styles.variantMrp}>  MRP: ₹{v.mrp}</Text>
+                    </View>
 
-  <Text style={styles.variantStock}>
-    Stock: {v.stockQty > 0 ? v.stockQty : "Out of Stock"}
-  </Text>
-</View>
+                    <Text style={styles.variantStock}>
+                      Stock: {v.stockQty > 0 ? v.stockQty : "Out of Stock"}
+                    </Text>
+                  </View>
 
 
                   <Icon
@@ -499,65 +499,65 @@ const styles = StyleSheet.create({
     marginLeft: SPACING.xs,
   },
   variantItem: {
-  flexDirection: 'row',
-  alignItems: 'flex-start',
-  justifyContent: 'space-between',
-  padding: SPACING.md,
-  borderWidth: 1,
-  borderColor: COLORS.divider,
-  borderRadius: SIZES.radius,
-  marginBottom: SPACING.sm,
-  backgroundColor: COLORS.white,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    padding: SPACING.md,
+    borderWidth: 1,
+    borderColor: COLORS.divider,
+    borderRadius: SIZES.radius,
+    marginBottom: SPACING.sm,
+    backgroundColor: COLORS.white,
 
-  // Added for mobile responsiveness
-  width: '100%',
-  gap: 6,
-},
+    // Added for mobile responsiveness
+    width: '100%',
+    gap: 6,
+  },
 
-variantItemActive: {
-  borderColor: COLORS.primary,
-  backgroundColor: COLORS.primary + '10',
-},
+  variantItemActive: {
+    borderColor: COLORS.primary,
+    backgroundColor: COLORS.primary + '10',
+  },
 
-variantName: {
-  fontSize: FONTS.body,
-  fontWeight: '600',
-  color: COLORS.text,
+  variantName: {
+    fontSize: FONTS.body,
+    fontWeight: '600',
+    color: COLORS.text,
 
-  // Ensures text wraps instead of overflowing
-  flexShrink: 1,
-  maxWidth: '90%',
-},
+    // Ensures text wraps instead of overflowing
+    flexShrink: 1,
+    maxWidth: '90%',
+  },
 
-variantPrice: {
-  fontSize: FONTS.body,
-  fontWeight: '600',
-  color: COLORS.primary,
+  variantPrice: {
+    fontSize: FONTS.body,
+    fontWeight: '600',
+    color: COLORS.primary,
 
-  // Prevents overflow on small screens
-  flexShrink: 1,
-  marginTop: 4,
-},
+    // Prevents overflow on small screens
+    flexShrink: 1,
+    marginTop: 4,
+  },
 
-variantMrp: {
-  fontSize: FONTS.small,
-  color: COLORS.textSecondary,
-  textDecorationLine: 'line-through',
-  marginTop: 2,
+  variantMrp: {
+    fontSize: FONTS.small,
+    color: COLORS.textSecondary,
+    textDecorationLine: 'line-through',
+    marginTop: 2,
 
-  // Keeps inside screen
-  flexShrink: 1,
-},
+    // Keeps inside screen
+    flexShrink: 1,
+  },
 
-variantStock: {
-  fontSize: FONTS.small,
-  color: COLORS.textSecondary,
-  marginTop: 2,
+  variantStock: {
+    fontSize: FONTS.small,
+    color: COLORS.textSecondary,
+    marginTop: 2,
 
-  // Wrap-safe
-  flexShrink: 1,
-  maxWidth: '90%',
-},
+    // Wrap-safe
+    flexShrink: 1,
+    maxWidth: '90%',
+  },
 
 });
 
