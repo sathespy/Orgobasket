@@ -1,4 +1,19 @@
 // ============================================
+// VARIANT TYPES (MOVE THIS TO TOP)
+// ============================================
+
+export interface Variant {
+  id: number;
+  variantName: string;
+  price: number;
+  mrp: number;
+  stockQty: number;
+  rating: number;
+  images: string[];
+  productId: number;
+}
+
+// ============================================
 // USER TYPES
 // ============================================
 
@@ -29,6 +44,8 @@ export interface Product {
   reviews: number;
   isFavorite?: boolean;
   tags?: string[];
+  defaultVariant: Variant;     // ← IMPORTANT
+  variants: Variant[];         // ← IMPORTANT
 }
 
 // ============================================

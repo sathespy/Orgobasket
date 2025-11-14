@@ -71,15 +71,26 @@ const renderBanner = ({ item }: { item: Banner }) => {
 };
 
 
-  const renderCategory = ({ item }: { item: Category }) => (
+  const renderCategory = ({ item }: { item: Category }) => {
+  return (
     <TouchableOpacity
       style={styles.categoryCard}
-      onPress={() => navigation.navigate('ProductList', {
-        categoryId: item.id,
-        categoryName: item.name,
-      })}
+      activeOpacity={0.8}
+      onPress={() =>
+        navigation.navigate("ProductList", {
+          categoryId: item.id,
+          categoryName: item.name,
+        })
+      }
     >
-      <Image source={{ uri: item.image }} style={styles.categoryImage} />
+      {/* Category Image */}
+      <Image
+        source={{ uri: item.image }}
+        style={styles.categoryImage}
+        resizeMode="cover"
+      />
+
+      {/* Dark Overlay */}
       <View style={styles.categoryOverlay}>
         <Text style={styles.categoryEmoji}>{item.icon}</Text>
         <Text style={styles.categoryName}>{item.name}</Text>
@@ -87,20 +98,47 @@ const renderBanner = ({ item }: { item: Banner }) => {
       </View>
     </TouchableOpacity>
   );
+};
 
-  const renderProduct = ({ item }: { item: Product }) => (
+
+ const renderProduct = ({ item }: { item: Product }) => {
+  const variant = item.defaultVariant;
+
+  if (!variant) {
+    console.log("❌ No defaultVariant found for product:", item);
+    return null;
+  }
+
+  const safeImage =
+    variant.images?.length > 0
+      ? variant.images[0]
+      : "https://via.placeholder.com/400";
+
+  // Auto discount calculation
+  const discount = variant.mrp
+    ? Math.round(((variant.mrp - variant.price) / variant.mrp) * 100)
+    : 0;
+
+  return (
     <TouchableOpacity
       style={styles.productCard}
-      onPress={() => navigation.navigate('ProductDetail', { productId: item.id })}
+      onPress={() => navigation.navigate("ProductDetail", { productId: item.id })}
     >
-      <Image source={{ uri: item.images[0] }} style={styles.productImage} />
+      {/* PRODUCT IMAGE */}
+      <Image
+        source={{ uri: safeImage }}
+        style={styles.productImage}
+        resizeMode="cover"
+      />
 
-      {item.discount && (
+      {/* DISCOUNT BADGE */}
+      {discount > 0 && (
         <View style={styles.discountBadge}>
-          <Text style={styles.discountText}>{item.discount}% OFF</Text>
+          <Text style={styles.discountText}>{discount}% OFF</Text>
         </View>
       )}
 
+      {/* WISHLIST BUTTON */}
       <TouchableOpacity
         style={styles.favoriteButton}
         onPress={async () => {
@@ -109,36 +147,39 @@ const renderBanner = ({ item }: { item: Banner }) => {
         }}
       >
         <Icon
-          name={item.isFavorite ? 'heart' : 'heart-outline'}
+          name={item.isFavorite ? "heart" : "heart-outline"}
           size={20}
           color={item.isFavorite ? COLORS.error : COLORS.textSecondary}
         />
       </TouchableOpacity>
 
+      {/* PRODUCT INFO */}
       <View style={styles.productInfo}>
         <Text style={styles.productName} numberOfLines={2}>
           {item.name}
         </Text>
 
+        {/* RATING */}
         <View style={styles.ratingContainer}>
           <Icon name="star" size={14} color={COLORS.warning} />
-          <Text style={styles.rating}>{item.rating}</Text>
-          <Text style={styles.reviews}>({item.reviews})</Text>
+          <Text style={styles.rating}>{variant.rating || 0}</Text>
         </View>
 
+        {/* PRICE & MRP */}
         <View style={styles.priceContainer}>
-          <Text style={styles.price}>₹{item.price}</Text>
-          {item.originalPrice && (
-            <Text style={styles.originalPrice}>₹{item.originalPrice}</Text>
-          )}
+          <Text style={styles.price}>₹{variant.price}</Text>
+          <Text style={styles.originalPrice}>₹{variant.mrp}</Text>
         </View>
-        <Text style={styles.unit}>{item.unit}</Text>
 
+        {/* UNIT */}
+        <Text style={styles.unit}>{variant.variantName}</Text>
+
+        {/* ADD TO CART */}
         <TouchableOpacity
           style={styles.addButton}
           onPress={async () => {
             await apiClient.addToCart(item.id);
-            navigation.navigate('Cart');
+            navigation.navigate("Cart");
           }}
         >
           <Text style={styles.addButtonText}>Add to Cart</Text>
@@ -146,6 +187,8 @@ const renderBanner = ({ item }: { item: Banner }) => {
       </View>
     </TouchableOpacity>
   );
+};
+
 
   if (loading) {
     return (
@@ -220,12 +263,19 @@ const renderBanner = ({ item }: { item: Banner }) => {
           </View>
 
           <FlatList
-            data={featuredProducts}
-            renderItem={renderProduct}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.productsContainer}
-          />
+    data={featuredProducts}
+    horizontal
+    keyExtractor={(item) => item.id.toString()}
+    renderItem={renderProduct}
+    showsHorizontalScrollIndicator={false}
+    contentContainerStyle={styles.productsContainer}
+    ListEmptyComponent={() => (
+      <Text style={{ padding: 10, color: "gray" }}>
+        No featured products found.
+      </Text>
+    )}
+    onEndReached={() => console.log("➡️ Reached end of featured products")}
+  />
         </View>
 
         {/* Promotional Banner */}

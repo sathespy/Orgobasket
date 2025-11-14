@@ -24,7 +24,7 @@ const ProductListScreen = ({ route, navigation }: any) => {
 
   const loadProducts = async () => {
     try {
-      const data = await apiClient.getProducts(categoryId);
+      const data = await apiClient.getAllProducts(categoryId);
       setProducts(data);
     } catch (error) {
       console.error('Error loading products:', error);
