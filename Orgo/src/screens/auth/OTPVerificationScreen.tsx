@@ -10,6 +10,7 @@ import {
   NativeSyntheticEvent,
   TextInputKeyPressEventData,
 } from 'react-native';
+import HomeScreen from '../HomeScreen';
 import { COLORS, FONTS, SPACING, SIZES } from '../../theme';
 import apiClient from '../../api/apiClient';
 
@@ -62,10 +63,9 @@ const OTPVerificationScreen = ({ route, navigation }: any) => {
       const response = await apiClient.verifyOTP(phone, otpValue);
       
       if (response.success) {
-        Alert.alert('Success', 'Login successful!', [
-          { text: 'OK', onPress: () => navigation.replace('Main') }
-        ]);
-      } else {
+  await apiClient.isAuthenticated(true);
+}
+ else {
         Alert.alert('Error', 'Invalid OTP. Please try again.');
         setOtp(['', '', '', '', '', '']);
         inputRefs.current[0]?.focus();

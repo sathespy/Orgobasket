@@ -56,7 +56,7 @@ class ApiClient {
     return userStr ? JSON.parse(userStr) : null;
   }
 
-  async isAuthenticated(): Promise<boolean> {
+  async isAuthenticated(p0: boolean): Promise<boolean> {
     const token = await AsyncStorage.getItem(STORAGE_KEYS.TOKEN);
     return !!token;
   }
