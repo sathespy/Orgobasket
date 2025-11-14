@@ -1,3 +1,4 @@
+import axiosInstance from "./axiosInstance";
 import {
   DUMMY_USER,
   DUMMY_CATEGORIES,
@@ -6,8 +7,9 @@ import {
   DUMMY_ADDRESSES,
   DUMMY_ORDERS,
 } from './dummyData';
-import { Product, Category, Order, Address, User, CartItem } from '../types';
+import { Product, Category, Order, Address, User, CartItem,Variant } from '../types';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+
 
 // ✅ FIXED delay function
 const delay = (ms: number = 1000) =>
@@ -64,32 +66,65 @@ class ApiClient {
   // ============================================
   // PRODUCTS
   // ============================================
-  
-  async getProducts(categoryId?: string): Promise<Product[]> {
-    await delay(800);
-    if (categoryId) {
-      return DUMMY_PRODUCTS.filter(p => p.category === categoryId);
-    }
-    return DUMMY_PRODUCTS;
+   // ✅ Get all products (paged)
+  async getAllProducts(page: number = 0, size: number = 20): Promise<Product[]> {
+    const res = await axiosInstance.get(`/api/products/all?page=${page}&size=${size}`);
+    console.log("📦 getAllProducts Response:", res.data);          // full backend response
+  console.log("📦 getAllProducts Content:", res.data.content);    // only product list
+    return res.data.content; // backend returns {content: []}
   }
 
-  async getProductById(id: string): Promise<Product | null> {
-    await delay(500);
-    return DUMMY_PRODUCTS.find(p => p.id === id) || null;
+  // ✅ Get product by ID
+  async getProductById(id: number): Promise<Product> {
+    const res = await axiosInstance.get(`/api/products/${id}`);
+    console.log(`🔍 getProductById (${id}) Response:`, res.data);   // product detail
+
+    return res.data;
   }
 
+  // ✅ Get products by category
+  async getProductsByCategory(categoryId: number, page: number = 0, size: number = 20): Promise<Product[]> {
+    const res = await axiosInstance.get(`/api/products/category/${categoryId}?page=${page}&size=${size}`);
+    return res.data.content;
+  }
+
+  // ✅ Search products
   async searchProducts(query: string): Promise<Product[]> {
-    await delay(600);
-    const lowerQuery = query.toLowerCase();
-    return DUMMY_PRODUCTS.filter(p => 
-      p.name.toLowerCase().includes(lowerQuery) ||
-      p.description.toLowerCase().includes(lowerQuery)
-    );
+    const res = await axiosInstance.get(`/api/products/search?query=${query}`);
+    return res.data;
   }
 
+  // ✅ Featured products (temporary: using /all)
   async getFeaturedProducts(): Promise<Product[]> {
-    await delay(800);
-    return DUMMY_PRODUCTS.slice(0, 6);
+    const res = await axiosInstance.get(`/api/products/all?page=0&size=20`);
+    return res.data.content;
+  }
+
+  // ============================================
+  // VARIENTS
+  // ============================================
+  
+  // ✅ Get all variants of a product
+  async getVariants(productId: number): Promise<Variant[]> {
+    const res = await axiosInstance.get(`/api/products/variants/${productId}`);
+    return res.data;
+  }
+
+  // ✅ Get variant by id
+  async getVariant(variantId: number): Promise<Variant> {
+    const res = await axiosInstance.get(`/api/products/variant/${variantId}`);
+    return res.data;
+  }
+
+  // ✅ Check stock
+  async checkStock(variantId: number, quantity: number): Promise<boolean> {
+    const res = await axiosInstance.get(`/api/products/variant/${variantId}/stock?quantity=${quantity}`);
+    return res.data;
+  }
+
+  // ✅ Reduce stock
+  async reduceStock(variantId: number, quantity: number): Promise<void> {
+    await axiosInstance.post(`/api/products/variant/${variantId}/reduce-stock?quantity=${quantity}`);
   }
 
   // ============================================
@@ -97,18 +132,41 @@ class ApiClient {
   // ============================================
   
   async getCategories(): Promise<Category[]> {
-    await delay(500);
-    return DUMMY_CATEGORIES;
+  try {
+    const response = await axiosInstance.get("api/categories");   // because baseURL already has /api
+    console.log("Fetched Categories:", response.data);
+    return response.data;
+  } catch (error) {
+    console.log("Error fetching categories:", error);
+    return [];
   }
+}
+
+async getCategoryById(id: string): Promise<Category | null> {
+  try {
+    const response = await axiosInstance.get(`/categories/${id}`);
+    return response.data;
+  } catch (error) {
+    console.log("Error fetching category:", error);
+    return null;
+  }
+}
+
 
   // ============================================
   // BANNERS
   // ============================================
   
   async getBanners(): Promise<any[]> {
-    await delay(500);
-    return DUMMY_BANNERS;
+  try {
+    const response = await axiosInstance.get("/banners");
+    return response.data;
+  } catch (error) {
+    console.log("Error fetching banners:", error);
+    return [];
   }
+}
+
 
   // ============================================
   // SHOPPING CART

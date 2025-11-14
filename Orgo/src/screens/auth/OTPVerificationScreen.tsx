@@ -12,7 +12,8 @@ import {
 } from 'react-native';
 import HomeScreen from '../HomeScreen';
 import { COLORS, FONTS, SPACING, SIZES } from '../../theme';
-import apiClient from '../../api/apiClient';
+import apiClient from '../../api/apiClient'; 
+
 
 const OTPVerificationScreen = ({ route, navigation }: any) => {
   const { phone } = route.params;

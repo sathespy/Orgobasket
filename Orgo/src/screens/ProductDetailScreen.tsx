@@ -63,6 +63,8 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
     }
   };
 
+
+
   if (loading || !product) {
     return (
       <View style={styles.loadingContainer}>
@@ -77,11 +79,11 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
         {/* Image Gallery */}
         <View style={styles.imageContainer}>
           <Image
-            source={{ uri: product.images[selectedImage] }}
+            source={{ uri: product.defaultVariant.images[selectedImage] }}
             style={styles.mainImage}
-            resizeMode="cover"
           />
-          
+
+
           {product.discount && (
             <View style={styles.discountBadge}>
               <Text style={styles.discountText}>{product.discount}% OFF</Text>
@@ -100,9 +102,9 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
           </TouchableOpacity>
 
           {/* Image Thumbnails */}
-          {product.images.length > 1 && (
+          {product.defaultVariant.images.length > 1 && (
             <View style={styles.thumbnailContainer}>
-              {product.images.map((img, index) => (
+              {product.defaultVariant.images.map((img, index) => (
                 <TouchableOpacity
                   key={index}
                   onPress={() => setSelectedImage(index)}
@@ -116,34 +118,28 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
               ))}
             </View>
           )}
+
         </View>
 
         {/* Product Info */}
         <View style={styles.infoContainer}>
           {/* Title and Rating */}
           <Text style={styles.productName}>{product.name}</Text>
-          
+
           <View style={styles.ratingContainer}>
             <Icon name="star" size={18} color={COLORS.warning} />
-            <Text style={styles.rating}>{product.rating}</Text>
-            <Text style={styles.reviews}>({product.reviews} reviews)</Text>
+            <Text style={styles.rating}>{product.defaultVariant.rating}</Text>
           </View>
+
 
           {/* Price */}
           <View style={styles.priceContainer}>
-            <Text style={styles.price}>₹{product.price}</Text>
-            {product.originalPrice && (
-              <>
-                <Text style={styles.originalPrice}>₹{product.originalPrice}</Text>
-                <View style={styles.savingsBadge}>
-                  <Text style={styles.savingsText}>
-                    Save ₹{product.originalPrice - product.price}
-                  </Text>
-                </View>
-              </>
-            )}
+            <Text style={styles.price}>₹{product.defaultVariant.price}</Text>
+            <Text style={styles.originalPrice}>MRP: ₹{product.defaultVariant.mrp}</Text>
+
           </View>
-          <Text style={styles.unit}>Per {product.unit}</Text>
+          {/* <Text style={styles.unit}>Per {product.unit}</Text> */}
+
 
           {/* Tags */}
           {product.tags && product.tags.length > 0 && (
@@ -159,26 +155,71 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
           {/* Stock Status */}
           <View style={styles.stockContainer}>
             <Icon
-              name={product.inStock ? 'check-circle' : 'close-circle'}
+              name={product.defaultVariant.stockQty > 0 ? 'check-circle' : 'close-circle'}
               size={20}
-              color={product.inStock ? COLORS.success : COLORS.error}
+              color={product.defaultVariant.stockQty > 0 ? COLORS.success : COLORS.error}
             />
+
             <Text
               style={[
                 styles.stockText,
-                { color: product.inStock ? COLORS.success : COLORS.error },
+                { color: product.defaultVariant.stockQty > 0 ? COLORS.success : COLORS.error },
               ]}
             >
-              {product.inStock ? 'In Stock' : 'Out of Stock'}
+              {product.defaultVariant.stockQty > 0 ? 'In Stock' : 'Out of Stock'}
             </Text>
+
           </View>
+          {/* Variants Section */}
+          {product.variants && product.variants.length > 0 && (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Available Variants</Text>
+
+              {product.variants.map((v, index) => (
+                <TouchableOpacity
+                  key={v.id}
+                  style={[
+                    styles.variantItem,
+                    v.id === product.defaultVariant.id && styles.variantItemActive,
+                  ]}
+                  onPress={() => {
+                    // Update the selected variant on click
+                    setProduct({
+                      ...product,
+                      defaultVariant: v,
+                    });
+                    setSelectedImage(0); // reset image to first
+                  }}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.variantName}>{v.variantName}</Text>
+
+                    <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap" }}>
+                      <Text style={styles.variantPrice}>₹{v.price}</Text>
+                      <Text style={styles.variantMrp}>  MRP: ₹{v.mrp}</Text>
+                    </View>
+
+                    <Text style={styles.variantStock}>
+                      Stock: {v.stockQty > 0 ? v.stockQty : "Out of Stock"}
+                    </Text>
+                  </View>
+
+
+                  <Icon
+                    name={v.id === product.defaultVariant.id ? "radiobox-marked" : "radiobox-blank"}
+                    size={22}
+                    color={COLORS.primary}
+                  />
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
 
           {/* Description */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Product Description</Text>
             <Text style={styles.description}>{product.description}</Text>
           </View>
-
           {/* Features */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Why Choose This?</Text>
@@ -223,7 +264,8 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
         >
           <Icon name="cart-outline" size={20} color={COLORS.white} />
           <Text style={styles.addToCartText}>
-            Add to Cart - ₹{product.price * quantity}
+            Add to Cart - ₹{product.defaultVariant.price * quantity}
+
           </Text>
         </TouchableOpacity>
       </View>
@@ -456,6 +498,67 @@ const styles = StyleSheet.create({
     color: COLORS.white,
     marginLeft: SPACING.xs,
   },
+  variantItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    padding: SPACING.md,
+    borderWidth: 1,
+    borderColor: COLORS.divider,
+    borderRadius: SIZES.radius,
+    marginBottom: SPACING.sm,
+    backgroundColor: COLORS.white,
+
+    // Added for mobile responsiveness
+    width: '100%',
+    gap: 6,
+  },
+
+  variantItemActive: {
+    borderColor: COLORS.primary,
+    backgroundColor: COLORS.primary + '10',
+  },
+
+  variantName: {
+    fontSize: FONTS.body,
+    fontWeight: '600',
+    color: COLORS.text,
+
+    // Ensures text wraps instead of overflowing
+    flexShrink: 1,
+    maxWidth: '90%',
+  },
+
+  variantPrice: {
+    fontSize: FONTS.body,
+    fontWeight: '600',
+    color: COLORS.primary,
+
+    // Prevents overflow on small screens
+    flexShrink: 1,
+    marginTop: 4,
+  },
+
+  variantMrp: {
+    fontSize: FONTS.small,
+    color: COLORS.textSecondary,
+    textDecorationLine: 'line-through',
+    marginTop: 2,
+
+    // Keeps inside screen
+    flexShrink: 1,
+  },
+
+  variantStock: {
+    fontSize: FONTS.small,
+    color: COLORS.textSecondary,
+    marginTop: 2,
+
+    // Wrap-safe
+    flexShrink: 1,
+    maxWidth: '90%',
+  },
+
 });
 
 export default ProductDetailScreen;
