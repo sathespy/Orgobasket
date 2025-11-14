@@ -11,7 +11,8 @@ import {
   TextInputKeyPressEventData,
 } from 'react-native';
 import { COLORS, FONTS, SPACING, SIZES } from '../../theme';
-import apiClient from '../../api/apiClient';
+import apiClient from '../../api/apiClient'; 
+
 
 const OTPVerificationScreen = ({ route, navigation }: any) => {
   const { phone } = route.params;
