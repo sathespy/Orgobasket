@@ -51,11 +51,20 @@ const HomeScreen = ({ navigation }: any) => {
   };
 
 const renderBanner = ({ item }: { item: Banner }) => {
-  const baseUrl = axiosInstance.defaults.baseURL; // axiosInstance मधून baseURL घेऊ
+  const baseUrl = axiosInstance.defaults.baseURL;
   const fileName = item.image.startsWith("/uploads/") ? item.image.replace("/uploads/", "") : item.image;
 
   return (
-    <View style={styles.bannerContainer}>
+    <TouchableOpacity
+      style={styles.bannerContainer}
+      onPress={() => {
+        // Banner click navigation
+        // redirectTo = categoryId
+        navigation.navigate('ProductList', {
+          categoryId: item.redirectTo, // Banner चा redirectTo वापरून categoryId पाठवा
+        });
+      }}
+    >
       <Image
         source={{ uri: `${baseUrl}/file/download/${fileName}` }}
         style={styles.banner}
@@ -66,9 +75,10 @@ const renderBanner = ({ item }: { item: Banner }) => {
         <Text style={styles.bannerTitle}>{item.title}</Text>
         <Text style={styles.bannerSubtitle}>{item.subtitle}</Text>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
+
 
 
   const renderCategory = ({ item }: { item: Category }) => (

@@ -125,6 +125,7 @@ export interface Banner {
   title?: string;
   subtitle?: string;
   link?: string;
+  redirectTo: number;
 }
 
 // ============================================

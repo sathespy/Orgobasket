@@ -110,7 +110,6 @@ class ApiClient {
   async getBanners(): Promise<any[]> {
   try {
     const response = await axiosInstance.get("/banners");
-    console.log("????????????????????????????",response.data)
     return response.data;
   } catch (error) {
     console.log("Error fetching banners:", error);
