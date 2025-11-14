@@ -14,6 +14,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, FONTS, SPACING, SIZES, SHADOWS } from '../theme';
 import apiClient from '../api/apiClient';
 import { Product, Category, Banner } from '../types';
+import axiosInstance, { BASE_URL } from "../api/axiosInstance";
 
 const { width } = Dimensions.get('window');
 const BANNER_WIDTH = width - SPACING.md * 2;
@@ -37,7 +38,7 @@ const HomeScreen = ({ navigation }: any) => {
         apiClient.getFeaturedProducts(),
         apiClient.getCurrentUser(),
       ]);
-      
+
       setBanners(bannersData);
       setCategories(categoriesData);
       setFeaturedProducts(productsData);
@@ -49,15 +50,26 @@ const HomeScreen = ({ navigation }: any) => {
     }
   };
 
-  const renderBanner = ({ item }: { item: Banner }) => (
+const renderBanner = ({ item }: { item: Banner }) => {
+  const baseUrl = axiosInstance.defaults.baseURL; // axiosInstance मधून baseURL घेऊ
+  const fileName = item.image.startsWith("/uploads/") ? item.image.replace("/uploads/", "") : item.image;
+
+  return (
     <View style={styles.bannerContainer}>
-      <Image source={{ uri: item.image }} style={styles.banner} />
+      <Image
+        source={{ uri: `${baseUrl}/file/download/${fileName}` }}
+        style={styles.banner}
+        onError={(e) => console.log("Image failed to load:", e.nativeEvent.error)}
+        onLoad={() => console.log("Image loaded successfully:", `${baseUrl}/file/download/${fileName}`)}
+      />
       <View style={styles.bannerOverlay}>
         <Text style={styles.bannerTitle}>{item.title}</Text>
         <Text style={styles.bannerSubtitle}>{item.subtitle}</Text>
       </View>
     </View>
   );
+};
+
 
   const renderCategory = ({ item }: { item: Category }) => (
     <TouchableOpacity
@@ -82,7 +94,7 @@ const HomeScreen = ({ navigation }: any) => {
       onPress={() => navigation.navigate('ProductDetail', { productId: item.id })}
     >
       <Image source={{ uri: item.images[0] }} style={styles.productImage} />
-      
+
       {item.discount && (
         <View style={styles.discountBadge}>
           <Text style={styles.discountText}>{item.discount}% OFF</Text>
@@ -107,7 +119,7 @@ const HomeScreen = ({ navigation }: any) => {
         <Text style={styles.productName} numberOfLines={2}>
           {item.name}
         </Text>
-        
+
         <View style={styles.ratingContainer}>
           <Icon name="star" size={14} color={COLORS.warning} />
           <Text style={styles.rating}>{item.rating}</Text>
@@ -188,7 +200,7 @@ const HomeScreen = ({ navigation }: any) => {
               <Text style={styles.seeAll}>See All</Text>
             </TouchableOpacity>
           </View>
-          
+
           <FlatList
             data={categories}
             renderItem={renderCategory}
@@ -206,7 +218,7 @@ const HomeScreen = ({ navigation }: any) => {
               <Text style={styles.seeAll}>See All</Text>
             </TouchableOpacity>
           </View>
-          
+
           <FlatList
             data={featuredProducts}
             renderItem={renderProduct}

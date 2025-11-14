@@ -1,3 +1,4 @@
+import axiosInstance from "./axiosInstance";
 import {
   DUMMY_USER,
   DUMMY_CATEGORIES,
@@ -8,6 +9,7 @@ import {
 } from './dummyData';
 import { Product, Category, Order, Address, User, CartItem } from '../types';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+
 
 // ✅ FIXED delay function
 const delay = (ms: number = 1000) =>
@@ -106,9 +108,16 @@ class ApiClient {
   // ============================================
   
   async getBanners(): Promise<any[]> {
-    await delay(500);
-    return DUMMY_BANNERS;
+  try {
+    const response = await axiosInstance.get("/banners");
+    console.log("????????????????????????????",response.data)
+    return response.data;
+  } catch (error) {
+    console.log("Error fetching banners:", error);
+    return [];
   }
+}
+
 
   // ============================================
   // SHOPPING CART

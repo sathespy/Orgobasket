@@ -1,0 +1,15 @@
+import axios from "axios";
+
+// ⚠ Android emulator: 10.0.2.2
+// ⚠ Real device: replace with your laptop IP (192.168.X.X)
+
+const BASE_URL = "http://172.23.112.93:50013/backend";
+
+const axiosInstance = axios.create({
+  baseURL: BASE_URL,
+ // timeout: 10000,
+});
+
+
+export default axiosInstance;
+export { BASE_URL };
