@@ -14,6 +14,8 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, FONTS, SPACING, SIZES, SHADOWS } from '../theme';
 import apiClient from '../api/apiClient';
 import { Product } from '../types';
+import axiosInstance, { BASE_URL } from "../api/axiosInstance";
+
 
 const { width } = Dimensions.get('window');
 
@@ -63,8 +65,6 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
     }
   };
 
-
-
   if (loading || !product) {
     return (
       <View style={styles.loadingContainer}>
@@ -73,15 +73,36 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
     );
   }
 
+  const baseUrl = axiosInstance.defaults.baseURL;
+
+  const getImageUrl = (img: string) => {
+    if (!img) return "https://via.placeholder.com/400";
+
+    // Already full URL
+    if (img.startsWith("http")) return img;
+
+    // starts with /uploads/
+    if (img.startsWith("/uploads/")) {
+      const fileName = img.replace("/uploads/", "");
+      return `${baseUrl}/file/download/${fileName}`;
+    }
+
+    // fallback
+    return `${baseUrl}/file/download/${img}`;
+  };
+
+
   return (
     <View style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Image Gallery */}
         <View style={styles.imageContainer}>
           <Image
-            source={{ uri: product.defaultVariant.images[selectedImage] }}
+            source={{ uri: getImageUrl(product.defaultVariant.images[selectedImage]) }}
             style={styles.mainImage}
+            resizeMode="cover"
           />
+
 
 
           {product.discount && (
@@ -97,26 +118,25 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
             <Icon
               name={isFavorite ? 'heart' : 'heart-outline'}
               size={24}
-              color={isFavorite ? COLORS.error : COLORS.white}
+              color={isFavorite ? COLORS.error : COLORS.text}
             />
+
           </TouchableOpacity>
 
           {/* Image Thumbnails */}
           {product.defaultVariant.images.length > 1 && (
             <View style={styles.thumbnailContainer}>
               {product.defaultVariant.images.map((img, index) => (
-                <TouchableOpacity
-                  key={index}
-                  onPress={() => setSelectedImage(index)}
-                  style={[
-                    styles.thumbnail,
-                    selectedImage === index && styles.thumbnailActive,
-                  ]}
-                >
-                  <Image source={{ uri: img }} style={styles.thumbnailImage} />
+                <TouchableOpacity key={index} onPress={() => setSelectedImage(index)}>
+                  <Image
+                    source={{ uri: getImageUrl(img) }}
+                    style={styles.thumbnailImage}
+                    resizeMode="cover"
+                  />
                 </TouchableOpacity>
               ))}
             </View>
+
           )}
 
         </View>
@@ -319,12 +339,16 @@ const styles = StyleSheet.create({
     ...SHADOWS.medium,
   },
   thumbnailContainer: {
-    position: 'absolute',
+    position: "absolute",
     bottom: SPACING.md,
     left: 0,
     right: 0,
-    flexDirection: 'row',
-    justifyContent: 'center',
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+
+    paddingVertical: 6,
+    borderRadius: 10,
   },
   thumbnail: {
     width: 60,
@@ -339,9 +363,15 @@ const styles = StyleSheet.create({
     borderColor: COLORS.primary,
   },
   thumbnailImage: {
-    width: '100%',
-    height: '100%',
+    width: 60,
+    height: 60,
+    borderRadius: 8,
+    marginHorizontal: 5,
+    backgroundColor: "#ccc",       // debugging
+    borderWidth: 1,
+    borderColor: "#ddd",
   },
+
   infoContainer: {
     padding: SPACING.md,
   },

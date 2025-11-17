@@ -17,12 +17,14 @@ import OrderDetailScreen from '../screens/OrderDetailScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import WishlistScreen from '../screens/WishlistScreen';
 import AddressScreen from '../screens/AddressScreen';
-import AccountScreen from '../screens/AccountScreen'; // Import the new screen
+import AllCategoriesScreen from "../screens/AllCategoriesScreen";
+import SplashScreen from '../screens/auth/SplashScreen';
 import LoginScreen from '../screens/auth/LoginScreen';
 import RegisterScreen from '../screens/auth/RegisterScreen';
 import OTPVerificationScreen from '../screens/auth/OTPVerificationScreen';
-import SplashScreen from '../screens/auth/SplashScreen';
 import apiClient from '../api/apiClient';
+import OnboardingScreen from '../screens/auth/OnboardingScreen';
+
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -108,66 +110,88 @@ export default function AppNavigator() {
         }}
         initialRouteName={isAuthenticated ? 'Main' : 'Auth'}
       >
-        <Stack.Screen name="Auth" component={AuthNavigator} />
-        <Stack.Screen name="Main" component={TabNavigator} />
-
-        {/* Other Screens */}
-        <Stack.Screen 
-          name="Search" 
-          component={SearchScreen}
-          options={{ title: 'Search Products', headerShown: true }}
-        />
-
-        <Stack.Screen 
-          name="ProductList" 
-          component={ProductListScreen}
-          options={({ route }: any) => ({
-            title: route.params?.categoryName || 'Products',
-            headerShown: true,
-          })}
-        />
-
-        <Stack.Screen 
-          name="ProductDetail" 
-          component={ProductDetailScreen}
-          options={{ title: 'Product Details', headerShown: true }}
-        />
-
-        <Stack.Screen 
-          name="Cart" 
-          component={CartScreen}
-          options={{ title: 'Shopping Cart', headerShown: true }}
-        />
-
-        <Stack.Screen 
-          name="Checkout" 
-          component={CheckoutScreen}
-          options={{ title: 'Checkout', headerShown: true }}
-        />
-
-        <Stack.Screen 
-          name="OrderDetail" 
-          component={OrderDetailScreen}
-          options={{ title: 'Order Details', headerShown: true }}
-        />
-
-        <Stack.Screen 
-          name="Wishlist" 
-          component={WishlistScreen}
-          options={{ title: 'My Wishlist', headerShown: true }}
-        />
-
-        <Stack.Screen 
-          name="Address" 
-          component={AddressScreen}
-          options={{ title: 'Manage Addresses', headerShown: true }}
-        />
-
-        <Stack.Screen 
-          name="Account" 
-          component={AccountScreen}
-          options={{ headerShown: false }} // The screen has its own header
-        />
+        {!isAuthenticated ? (
+          // Auth Stack
+          <>
+            <Stack.Screen
+              name="Onboarding"
+              component={OnboardingScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="Login"
+              component={LoginScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="OTPVerification"
+              component={OTPVerificationScreen}
+              options={{
+                title: 'Verify OTP',
+                headerLeft: () => null,
+              }}
+            />
+          </>
+        ) : (
+          // Main App Stack
+          <>
+            <Stack.Screen
+              name="Main"
+              component={TabNavigator}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="Search"
+              component={SearchScreen}
+              options={{ title: 'Search Products' }}
+            />
+            <Stack.Screen
+              name="ProductList"
+              component={ProductListScreen}
+              options={({ route }: any) => ({
+                title: route.params?.categoryName || 'Products'
+              })}
+            />
+            <Stack.Screen
+              name="ProductDetail"
+              component={ProductDetailScreen}
+              options={{ title: 'Product Details' }}
+            />
+            <Stack.Screen
+              name="Cart"
+              component={CartScreen}
+              options={{ title: 'Shopping Cart' }}
+            />
+            <Stack.Screen
+              name="Checkout"
+              component={CheckoutScreen}
+              options={{ title: 'Checkout' }}
+            />
+            <Stack.Screen
+              name="OrderDetail"
+              component={OrderDetailScreen}
+              options={{ title: 'Order Details' }}
+            />
+            <Stack.Screen
+              name="AllCategories"
+              component={AllCategoriesScreen}
+              options={{
+                title: "All Categories",
+                headerTitleAlign: "center",
+              }}
+            />
+            <Stack.Screen
+              name="Wishlist"
+              component={WishlistScreen}
+              options={{ title: 'My Wishlist' }}
+            />
+            <Stack.Screen
+              name="Address"
+              component={AddressScreen}
+              options={{ title: 'Manage Addresses' }}
+            />
+          </>
+        )}
       </Stack.Navigator>
     </NavigationContainer>
   );

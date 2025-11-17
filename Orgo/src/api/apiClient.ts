@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axiosInstance from './axiosInstance';
 import { Address, CartItem, Order, Product, User } from '../types';
 
+const delay = (ms: number) => new Promise(res => setTimeout(() => res(null), ms));
+
 const apiClient = {
   // --- Authentication ---
   async login(phone: string): Promise<{ success: boolean; message: string }> {
@@ -98,19 +100,6 @@ const apiClient = {
     return response.data.data;
   },
 
-  // --- Wishlist ---
-  async getWishlist(): Promise<Product[]> {
-    const user = await this.getCurrentUser();
-    if (!user) return [];
-    const response = await axiosInstance.get(`/api/user/${user.id}/wishlist`);
-    return response.data || [];
-  },
-
-  async isInWishlist(productId: string): Promise<boolean> {
-    const wishlist = await this.getWishlist();
-    return wishlist.some(p => p.id === productId);
-  },
-
   async toggleWishlist(productId: string): Promise<void> {
     const user = await this.getCurrentUser();
     if (!user) return;
@@ -118,20 +107,35 @@ const apiClient = {
   },
 
   async addToCart(productId: string, quantity: number = 1): Promise<void> {
-    console.log(`Adding product ${productId} (qty: ${quantity}) to cart.`);
-    // Implement actual API call
+    const user = await this.getCurrentUser();
+    if (!user) throw new Error("User not authenticated");
+    const payload = {
+      userId: user.id,
+      productId,
+      quantity,
+    };
+    await axiosInstance.post('/api/cart/add', payload);
   },
 
-  async updateCartItem(itemId: string, quantity: number): Promise<CartItem[]> {
-    console.log(`Updating item ${itemId} to quantity ${quantity}.`);
-    // Implement actual API call
-    return [];
+  async updateCartItem(cartItemId: string, quantity: number): Promise<void> {
+    await axiosInstance.put(`/api/cart/update/${cartItemId}?quantity=${quantity}`);
   },
 
-  async removeFromCart(itemId: string): Promise<CartItem[]> {
-    console.log(`Removing item ${itemId} from cart.`);
-    // Implement actual API call
-    return [];
+  async removeFromCart(cartItemId: string): Promise<void> {
+    await axiosInstance.delete(`/api/cart/remove/${cartItemId}`);
+  },
+
+  async clearCart(): Promise<void> {
+    const user = await this.getCurrentUser();
+    if (!user) throw new Error("User not authenticated");
+    await axiosInstance.delete(`/api/cart/clear/${user.id}`);
+  },
+
+  async getCart(): Promise<CartItem[]> {
+    const user = await this.getCurrentUser();
+    if (!user) return [];
+    const response = await axiosInstance.get(`/api/cart/${user.id}`);
+    return response.data || [];
   },
 
   // --- Orders ---
@@ -158,21 +162,11 @@ const apiClient = {
     const response = await axiosInstance.get(`/api/user/${user.id}/addresses`);
     return response.data || [];
   },
-
-  // --- Cart ---
-  async getCart(): Promise<CartItem[]> {
-    // This should be an API call in a real app
-    const cartJson = await AsyncStorage.getItem('cart');
-    return cartJson ? JSON.parse(cartJson) : [];
-  },
 };
 
 export default apiClient;
 
-/**
- * This is a new login function that replaces the old OTP-based one.
- * It stores the token and user data upon successful login.
- */
+
 export const loginWithPassword = async (emailOrPhone: string, password: string) => {
   const payload = { emailOrPhone, password };
   try {

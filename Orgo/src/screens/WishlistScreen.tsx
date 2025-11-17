@@ -12,10 +12,14 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, FONTS, SPACING, SIZES, SHADOWS } from '../theme';
 import apiClient from '../api/apiClient';
 import { Product } from '../types';
+import axiosInstance, { BASE_URL } from "../api/axiosInstance";
+
 
 const WishlistScreen = ({ navigation }: any) => {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [wishlistIds, setWishlistIds] = useState<number[]>([]);
+
 
   useEffect(() => {
     loadWishlist();
@@ -23,62 +27,99 @@ const WishlistScreen = ({ navigation }: any) => {
 
   const loadWishlist = async () => {
     try {
-      const data = await apiClient.getWishlist();
-      setProducts(data);
+      const ids = await apiClient.getWishlist(); // returns: number[]
+      setWishlistIds(ids);
+
+      // Fetch full product details
+      const products = await Promise.all(
+        ids.map(id => apiClient.getProductById(id))
+      );
+
+      setProducts(products); // now Product[]
     } catch (error) {
-      console.error('Error loading wishlist:', error);
+      console.error("Error loading wishlist:", error);
     } finally {
       setLoading(false);
     }
   };
 
-  const renderProduct = ({ item }: { item: Product }) => (
+
+  const renderProduct = ({ item }: { item: Product }) => {
+  const variant = item.defaultVariant;
+
+  if (!variant) return null;
+
+  const baseUrl = axiosInstance.defaults.baseURL;
+
+  // Safe Image Fix
+  let imageUrl = "https://via.placeholder.com/300";
+
+  if (variant.images?.length > 0) {
+    let fileName = variant.images[0];
+
+    if (fileName.startsWith("http")) {
+      imageUrl = fileName;
+    } else {
+      fileName = fileName.replace("/uploads/", "");
+      imageUrl = `${baseUrl}/file/download/${fileName}`;
+    }
+  }
+
+  const discount = variant.mrp
+    ? Math.round(((variant.mrp - variant.price) / variant.mrp) * 100)
+    : 0;
+
+  return (
     <TouchableOpacity
       style={styles.productCard}
-      onPress={() => navigation.navigate('ProductDetail', { productId: item.id })}
+      onPress={() =>
+        navigation.navigate("ProductDetail", { productId: Number(item.id) })
+      }
     >
-      <Image source={{ uri: item.images[0] }} style={styles.productImage} />
-      
-      {item.discount && (
+      <Image source={{ uri: imageUrl }} style={styles.productImage} />
+
+      {discount > 0 && (
         <View style={styles.discountBadge}>
-          <Text style={styles.discountText}>{item.discount}% OFF</Text>
+          <Text style={styles.discountText}>{discount}% OFF</Text>
         </View>
       )}
 
+      {/* Wishlist Button */}
       <TouchableOpacity
         style={styles.favoriteButton}
         onPress={async () => {
-          await apiClient.toggleWishlist(item.id);
-          loadWishlist();
+          await apiClient.toggleWishlist(Number(item.id));
+          loadWishlist(); // reload updated list
         }}
       >
-        <Icon name="heart" size={20} color={COLORS.error} />
+        <Icon
+          name="heart"
+          size={20}
+          color={COLORS.error}
+        />
       </TouchableOpacity>
 
+      {/* Product Info */}
       <View style={styles.productInfo}>
-        <Text style={styles.productName} numberOfLines={2}>
+        <Text numberOfLines={2} style={styles.productName}>
           {item.name}
         </Text>
-        
+
         <View style={styles.ratingContainer}>
           <Icon name="star" size={14} color={COLORS.warning} />
-          <Text style={styles.rating}>{item.rating}</Text>
+          <Text style={styles.rating}>{variant.rating}</Text>
         </View>
 
         <View style={styles.priceContainer}>
-          <Text style={styles.price}>₹{item.price}</Text>
-          {item.originalPrice && (
-            <Text style={styles.originalPrice}>₹{item.originalPrice}</Text>
-          )}
+          <Text style={styles.price}>₹{variant.price}</Text>
+          <Text style={styles.originalPrice}>₹{variant.mrp}</Text>
         </View>
-        <Text style={styles.unit}>{item.unit}</Text>
+
+        <Text style={styles.unit}>{variant.variantName}</Text>
 
         <TouchableOpacity
           style={styles.addButton}
-          onPress={async () => {
-            await apiClient.addToCart(item.id);
-            navigation.navigate('Cart');
-          }}
+          onPress={() => apiClient.addToCart(item.id)}
         >
           <Icon name="cart-outline" size={16} color={COLORS.white} />
           <Text style={styles.addButtonText}>Add to Cart</Text>
@@ -86,6 +127,7 @@ const WishlistScreen = ({ navigation }: any) => {
       </View>
     </TouchableOpacity>
   );
+};
 
   if (loading) {
     return (
