@@ -13,11 +13,13 @@ import { COLORS, FONTS, SPACING, SIZES, SHADOWS } from "../theme";
 import apiClient from "../api/apiClient";
 import { Product, Variant } from "../types";
 
+
 const ProductListScreen = ({ route, navigation }: any) => {
   const { categoryId, categoryName } = route.params || {};
   const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);
-
+    
+  
   useEffect(() => {
     loadProducts();
   }, [categoryId]);
@@ -72,7 +74,7 @@ const ProductListScreen = ({ route, navigation }: any) => {
         <TouchableOpacity
           style={styles.favoriteButton}
           onPress={async () => {
-            await apiClient.toggleWishlist(item.id);
+            await apiClient.toggleWishlist(Number(item.id));
             loadProducts();
           }}
         >

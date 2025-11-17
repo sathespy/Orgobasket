@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -16,6 +16,9 @@ import apiClient from '../api/apiClient';
 import { Product, Category, Banner } from '../types';
 import axiosInstance, { BASE_URL } from "../api/axiosInstance";
 
+import { useFocusEffect } from '@react-navigation/native';
+
+
 const { width } = Dimensions.get('window');
 const BANNER_WIDTH = width - SPACING.md * 2;
 
@@ -26,22 +29,50 @@ const HomeScreen = ({ navigation }: any) => {
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [user, setUser] = useState<any>(null);
 
+
   useEffect(() => {
     loadData();
   }, []);
 
+
+  useFocusEffect(
+    useCallback(() => {
+      const refreshWishlist = async () => {
+        try {
+          const wishlistIds = await apiClient.getWishlist();
+          const wishSet = new Set(wishlistIds.map(id => Number(id)));
+          setFeaturedProducts(prev =>
+            prev.map(p => ({ ...p, isFavorite: wishSet.has(Number(p.id)) }))
+          );
+        } catch (err) {
+          console.error("Failed to refresh wishlist:", err);
+        }
+      };
+      refreshWishlist();
+    }, [])
+  );
   const loadData = async () => {
     try {
-      const [bannersData, categoriesData, productsData, userData] = await Promise.all([
+      setLoading(true);
+      const [bannersData, categoriesData, productsData, userData, wishlistIds] = await Promise.all([
         apiClient.getBanners(),
         apiClient.getCategories(),
         apiClient.getFeaturedProducts(),
         apiClient.getCurrentUser(),
+        apiClient.getWishlist(), // returns number[] of product ids
       ]);
 
       setBanners(bannersData);
       setCategories(categoriesData);
-      setFeaturedProducts(productsData);
+
+      // mark isFavorite on each product
+      const wishSet = new Set(wishlistIds.map(id => Number(id)));
+      const productsWithFav = (productsData || []).map((p: Product) => ({
+        ...p,
+        isFavorite: wishSet.has(Number(p.id)),
+      }));
+
+      setFeaturedProducts(productsWithFav);
       setUser(userData);
     } catch (error) {
       console.error('Error loading data:', error);
@@ -50,153 +81,197 @@ const HomeScreen = ({ navigation }: any) => {
     }
   };
 
-const renderBanner = ({ item }: { item: Banner }) => {
-  const baseUrl = axiosInstance.defaults.baseURL;
-  const fileName = item.image.startsWith("/uploads/") ? item.image.replace("/uploads/", "") : item.image;
 
-  return (
-    <TouchableOpacity
-      style={styles.bannerContainer}
-      onPress={() => {
-        // Banner click navigation
-        // redirectTo = categoryId
-        navigation.navigate('ProductList', {
-          categoryId: item.redirectTo, // Banner चा redirectTo वापरून categoryId पाठवा
-        });
-      }}
-    >
-      <Image
-        source={{ uri: `${baseUrl}/file/download/${fileName}` }}
-        style={styles.banner}
-        onError={(e) => console.log("Image failed to load:", e.nativeEvent.error)}
-        onLoad={() => console.log("Image loaded successfully:", `${baseUrl}/file/download/${fileName}`)}
-      />
-      <View style={styles.bannerOverlay}>
-        <Text style={styles.bannerTitle}>{item.title}</Text>
-        <Text style={styles.bannerSubtitle}>{item.subtitle}</Text>
-      </View>
-    </TouchableOpacity>
-  );
-};
+  const renderBanner = ({ item }: { item: Banner }) => {
+    const baseUrl = axiosInstance.defaults.baseURL;
+    const fileName = item.image.startsWith("/uploads/") ? item.image.replace("/uploads/", "") : item.image;
+
+    return (
+      <TouchableOpacity
+        style={styles.bannerContainer}
+        onPress={() => {
+          navigation.navigate('ProductList', {
+            categoryId: item.redirectTo,
+          });
+        }}
+      >
+        <Image
+          source={{ uri: `${baseUrl}/file/download/${fileName}` }}
+          style={styles.banner}
+          onError={(e) => console.log("Image failed to load:", e.nativeEvent.error)}
+          onLoad={() => console.log("Image loaded successfully:", `${baseUrl}/file/download/${fileName}`)}
+        />
+        <View style={styles.bannerOverlay}>
+          <Text style={styles.bannerTitle}>{item.title}</Text>
+          <Text style={styles.bannerSubtitle}>{item.subtitle}</Text>
+        </View>
+      </TouchableOpacity>
+    );
+  };
 
 
   const renderCategory = ({ item }: { item: Category }) => {
-  return (
-    <TouchableOpacity
-      style={styles.categoryCard}
-      activeOpacity={0.8}
-      onPress={() =>
-        navigation.navigate("ProductList", {
-          categoryId: item.id,
-          categoryName: item.name,
-        })
-      }
-    >
-      {/* Category Image */}
-      <Image
-        source={{ uri: item.image }}
-        style={styles.categoryImage}
-        resizeMode="cover"
-      />
-
-      {/* Dark Overlay */}
-      <View style={styles.categoryOverlay}>
-        <Text style={styles.categoryEmoji}>{item.icon}</Text>
-        <Text style={styles.categoryName}>{item.name}</Text>
-        <Text style={styles.categoryCount}>{item.productCount} items</Text>
-      </View>
-    </TouchableOpacity>
-  );
-};
-
-
- const renderProduct = ({ item }: { item: Product }) => {
-  const variant = item.defaultVariant;
-
-  if (!variant) {
-    console.log("❌ No defaultVariant found for product:", item);
-    return null;
-  }
-
-  const safeImage =
-    variant.images?.length > 0
-      ? variant.images[0]
-      : "https://via.placeholder.com/400";
-
-  // Auto discount calculation
-  const discount = variant.mrp
-    ? Math.round(((variant.mrp - variant.price) / variant.mrp) * 100)
-    : 0;
-
-  return (
-    <TouchableOpacity
-      style={styles.productCard}
-      onPress={() => navigation.navigate("ProductDetail", { productId: item.id })}
-    >
-      {/* PRODUCT IMAGE */}
-      <Image
-        source={{ uri: safeImage }}
-        style={styles.productImage}
-        resizeMode="cover"
-      />
-
-      {/* DISCOUNT BADGE */}
-      {discount > 0 && (
-        <View style={styles.discountBadge}>
-          <Text style={styles.discountText}>{discount}% OFF</Text>
-        </View>
-      )}
-
-      {/* WISHLIST BUTTON */}
+    return (
       <TouchableOpacity
-        style={styles.favoriteButton}
-        onPress={async () => {
-          await apiClient.toggleWishlist(item.id);
-          loadData();
-        }}
+        style={styles.categoryCard}
+        activeOpacity={0.8}
+        onPress={() =>
+          navigation.navigate("ProductList", {
+            categoryId: item.id,
+            categoryName: item.name,
+          })
+        }
       >
-        <Icon
-          name={item.isFavorite ? "heart" : "heart-outline"}
-          size={20}
-          color={item.isFavorite ? COLORS.error : COLORS.textSecondary}
+        {/* Category Image */}
+        <Image
+          source={{ uri: item.image }}
+          style={styles.categoryImage}
+          resizeMode="cover"
         />
+
+        {/* Dark Overlay */}
+        <View style={styles.categoryOverlay}>
+          <Text style={styles.categoryEmoji}>{item.icon}</Text>
+          <Text style={styles.categoryName}>{item.name}</Text>
+          <Text style={styles.categoryCount}>{item.productCount} items</Text>
+        </View>
       </TouchableOpacity>
+    );
+  };
 
-      {/* PRODUCT INFO */}
-      <View style={styles.productInfo}>
-        <Text style={styles.productName} numberOfLines={2}>
-          {item.name}
-        </Text>
 
-        {/* RATING */}
-        <View style={styles.ratingContainer}>
-          <Icon name="star" size={14} color={COLORS.warning} />
-          <Text style={styles.rating}>{variant.rating || 0}</Text>
-        </View>
+  const renderProduct = ({ item }: { item: Product }) => {
+    const variant = item.defaultVariant;
 
-        {/* PRICE & MRP */}
-        <View style={styles.priceContainer}>
-          <Text style={styles.price}>₹{variant.price}</Text>
-          <Text style={styles.originalPrice}>₹{variant.mrp}</Text>
-        </View>
+    if (!variant) {
+      console.log("❌ No defaultVariant found for product:", item);
+      return null;
+    }
 
-        {/* UNIT */}
-        <Text style={styles.unit}>{variant.variantName}</Text>
+    const baseUrl = axiosInstance.defaults.baseURL;
 
-        {/* ADD TO CART */}
+    // ---------- IMAGE FIX ----------
+    let safeImage = "https://via.placeholder.com/400";
+
+    if (variant.images?.length > 0) {
+      let fileName = variant.images[0];
+
+      // Full URL
+      if (fileName.startsWith("http")) {
+        safeImage = fileName;
+      }
+      // /uploads/abc.jpg → abc.jpg
+      else if (fileName.startsWith("/uploads/")) {
+        fileName = fileName.replace("/uploads/", "");
+        safeImage = `${baseUrl}/file/download/${fileName}`;
+      }
+      // filename only
+      else {
+        safeImage = `${baseUrl}/file/download/${fileName}`;
+      }
+    }
+
+    // ---------- DISCOUNT ----------
+    const discount = variant.mrp
+      ? Math.round(((variant.mrp - variant.price) / variant.mrp) * 100)
+      : 0;
+
+    return (
+      <TouchableOpacity
+        style={styles.productCard}
+        onPress={() => navigation.navigate("ProductDetail", { productId: item.id })}
+      >
+        {/* PRODUCT IMAGE */}
+        <Image
+          source={{ uri: safeImage }}
+          style={styles.productImage}
+          resizeMode="cover"
+          onError={() => console.log("❌ Image failed:", safeImage)}
+          onLoad={() => console.log("✔ Image loaded:", safeImage)}
+        />
+
+        {/* DISCOUNT BADGE */}
+        {discount > 0 && (
+          <View style={styles.discountBadge}>
+            <Text style={styles.discountText}>{discount}% OFF</Text>
+          </View>
+        )}
+
+        {/* WISHLIST */}
+        {/* WISHLIST */}
         <TouchableOpacity
-          style={styles.addButton}
+          style={styles.favoriteButton}
           onPress={async () => {
-            await apiClient.addToCart(item.id);
-            navigation.navigate("Cart");
+            try {
+              // optimistic update: toggle local state immediately
+              setFeaturedProducts(prev =>
+                prev.map(p =>
+                  p.id === item.id ? { ...p, isFavorite: !p.isFavorite } : p
+                )
+              );
+
+              // Ensure we send number id
+              await apiClient.toggleWishlist(Number(item.id));
+
+              // Optionally reload to ensure full sync (can be omitted for snappier UI)
+              const wishlistIds = await apiClient.getWishlist();
+              const wishSet = new Set(wishlistIds.map(id => Number(id)));
+              setFeaturedProducts(prev =>
+                prev.map(p => ({ ...p, isFavorite: wishSet.has(Number(p.id)) }))
+              );
+            } catch (err) {
+              console.error("Wishlist toggle failed:", err);
+              // revert optimistic change on error
+              setFeaturedProducts(prev =>
+                prev.map(p =>
+                  p.id === item.id ? { ...p, isFavorite: !p.isFavorite } : p
+                )
+              );
+            }
           }}
         >
-          <Text style={styles.addButtonText}>Add to Cart</Text>
+          <Icon
+            name={item.isFavorite ? "heart" : "heart-outline"}
+            size={20}
+            color={item.isFavorite ? COLORS.error : COLORS.textSecondary}
+          />
         </TouchableOpacity>
-      </View>
-    </TouchableOpacity>
-  );
-};
+
+        {/* PRODUCT INFO */}
+        <View style={styles.productInfo}>
+          <Text style={styles.productName} numberOfLines={2}>
+            {item.name}
+          </Text>
+
+          {/* RATING */}
+          <View style={styles.ratingContainer}>
+            <Icon name="star" size={14} color={COLORS.warning} />
+            <Text style={styles.rating}>{variant.rating || 0}</Text>
+          </View>
+
+          {/* PRICE */}
+          <View style={styles.priceContainer}>
+            <Text style={styles.price}>₹{variant.price}</Text>
+            <Text style={styles.originalPrice}>₹{variant.mrp}</Text>
+          </View>
+
+          {/* UNIT */}
+          <Text style={styles.unit}>{variant.variantName}</Text>
+
+          {/* ADD TO CART */}
+          <TouchableOpacity
+            style={styles.addButton}
+            onPress={async () => {
+              await apiClient.addToCart(item.id);
+              navigation.navigate("Cart");
+            }}
+          >
+            <Text style={styles.addButtonText}>Add to Cart</Text>
+          </TouchableOpacity>
+        </View>
+      </TouchableOpacity>
+    );
+  };
 
 
   if (loading) {
@@ -248,7 +323,9 @@ const renderBanner = ({ item }: { item: Banner }) => {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Shop by Category</Text>
-            <TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => navigation.navigate("AllCategories", { categories })}
+            >
               <Text style={styles.seeAll}>See All</Text>
             </TouchableOpacity>
           </View>
@@ -266,25 +343,33 @@ const renderBanner = ({ item }: { item: Banner }) => {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Featured Products 🔥</Text>
-            <TouchableOpacity>
+            <TouchableOpacity
+              onPress={() =>
+                navigation.navigate("ProductList", {
+                  products: featuredProducts,  // 👈 Full list already loaded
+                  title: "Featured Products",
+                })
+              }
+            >
               <Text style={styles.seeAll}>See All</Text>
             </TouchableOpacity>
+
           </View>
 
           <FlatList
-    data={featuredProducts}
-    horizontal
-    keyExtractor={(item) => item.id.toString()}
-    renderItem={renderProduct}
-    showsHorizontalScrollIndicator={false}
-    contentContainerStyle={styles.productsContainer}
-    ListEmptyComponent={() => (
-      <Text style={{ padding: 10, color: "gray" }}>
-        No featured products found.
-      </Text>
-    )}
-    onEndReached={() => console.log("➡️ Reached end of featured products")}
-  />
+            data={featuredProducts}
+            horizontal
+            keyExtractor={(item) => item.id.toString()}
+            renderItem={renderProduct}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.productsContainer}
+            ListEmptyComponent={() => (
+              <Text style={{ padding: 10, color: "gray" }}>
+                No featured products found.
+              </Text>
+            )}
+            onEndReached={() => console.log("➡️ Reached end of featured products")}
+          />
         </View>
 
         {/* Promotional Banner */}

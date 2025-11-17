@@ -11,12 +11,33 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, FONTS, SPACING, SIZES, SHADOWS } from '../theme';
 import apiClient from '../api/apiClient';
 
+
 const ProfileScreen = ({ navigation }: any) => {
   const [user, setUser] = useState<any>(null);
+const [wishlistCount, setWishlistCount] = useState<number>(0);
 
-  useEffect(() => {
+ useEffect(() => {
+  loadUser();
+  loadWishlistCount();
+}, []);
+
+useEffect(() => {
+  const unsubscribe = navigation.addListener('focus', () => {
     loadUser();
-  }, []);
+    loadWishlistCount();
+  });
+
+  return unsubscribe;
+}, [navigation]);
+
+const loadWishlistCount = async () => {
+  try {
+    const wishlist = await apiClient.getWishlist(); // number[]
+    setWishlistCount(wishlist.length);
+  } catch (err) {
+    console.error("Failed to load wishlist count:", err);
+  }
+};
 
   const loadUser = async () => {
     const userData = await apiClient.getCurrentUser();
@@ -75,7 +96,8 @@ const ProfileScreen = ({ navigation }: any) => {
         </View>
         <View style={styles.statCard}>
           <Icon name="heart" size={24} color={COLORS.error} />
-          <Text style={styles.statNumber}>8</Text>
+         <Text style={styles.statNumber}>{wishlistCount}</Text>
+
           <Text style={styles.statLabel}>Wishlist</Text>
         </View>
         <View style={styles.statCard}>

@@ -230,34 +230,34 @@ async getCategoryById(id: string): Promise<Category | null> {
   // WISHLIST
   // ============================================
   
-  async getWishlist(): Promise<Product[]> {
-    const wishlistStr = await AsyncStorage.getItem(STORAGE_KEYS.WISHLIST);
-    return wishlistStr ? JSON.parse(wishlistStr) : [];
+ // GET wishlist
+async getWishlist(): Promise<number[]> {
+  const raw = await AsyncStorage.getItem("WISHLIST");
+  return raw ? JSON.parse(raw) : [];
+}
+
+// TOGGLE wishlist
+async toggleWishlist(productId: number): Promise<number[]> {
+  const wishlist = await this.getWishlist();
+  const id = Number(productId);
+
+  const index = wishlist.indexOf(id);
+
+  if (index > -1) {
+    wishlist.splice(index, 1); // remove
+  } else {
+    wishlist.push(id); // add
   }
 
-  async toggleWishlist(productId: string): Promise<Product[]> {
-    await delay(300);
-    const wishlist = await this.getWishlist();
-    const product = DUMMY_PRODUCTS.find(p => p.id === productId);
-    
-    if (!product) throw new Error('Product not found');
+  await AsyncStorage.setItem("WISHLIST", JSON.stringify(wishlist));
+  return wishlist;
+}
 
-    const index = wishlist.findIndex(p => p.id === productId);
-    
-    if (index > -1) {
-      wishlist.splice(index, 1);
-    } else {
-      wishlist.push(product);
-    }
-
-    await AsyncStorage.setItem(STORAGE_KEYS.WISHLIST, JSON.stringify(wishlist));
-    return wishlist;
-  }
-
-  async isInWishlist(productId: string): Promise<boolean> {
-    const wishlist = await this.getWishlist();
-    return wishlist.some(p => p.id === productId);
-  }
+// CHECK wishlist
+async isInWishlist(productId: number): Promise<boolean> {
+  const wishlist = await this.getWishlist();
+  return wishlist.includes(Number(productId));
+}
 
   // ============================================
   // ORDERS
