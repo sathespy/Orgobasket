@@ -4,13 +4,8 @@ import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS } from '../theme';
-import apiClient from '../api/apiClient';
 
 // Import Screens
-import SplashScreen from '../screens/auth/SplashScreen';
-import OnboardingScreen from '../screens/auth/OnboardingScreen';
-import LoginScreen from '../screens/auth/LoginScreen';
-import OTPVerificationScreen from '../screens/auth/OTPVerificationScreen';
 import HomeScreen from '../screens/HomeScreen';
 import SearchScreen from '../screens/SearchScreen';
 import ProductListScreen from '../screens/ProductListScreen';
@@ -22,6 +17,12 @@ import OrderDetailScreen from '../screens/OrderDetailScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import WishlistScreen from '../screens/WishlistScreen';
 import AddressScreen from '../screens/AddressScreen';
+import AccountScreen from '../screens/AccountScreen'; // Import the new screen
+import LoginScreen from '../screens/auth/LoginScreen';
+import RegisterScreen from '../screens/auth/RegisterScreen';
+import OTPVerificationScreen from '../screens/auth/OTPVerificationScreen';
+import SplashScreen from '../screens/auth/SplashScreen';
+import apiClient from '../api/apiClient';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -69,22 +70,30 @@ function TabNavigator() {
   );
 }
 
+// Auth Stack Navigator
+function AuthNavigator() {
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="Login" component={LoginScreen} />
+      <Stack.Screen name="Register" component={RegisterScreen} />
+      <Stack.Screen name="OTPVerification" component={OTPVerificationScreen} />
+    </Stack.Navigator>
+  );
+}
+
 // Main App Navigator
 export default function AppNavigator() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
 
   useEffect(() => {
+    const checkAuth = async () => {
+      const authStatus = await apiClient.isAuthenticated();
+      setIsAuthenticated(authStatus);
+    };
     checkAuth();
   }, []);
 
-  const checkAuth = async () => {
-    const authenticated = await apiClient.isAuthenticated(false);
-    setIsAuthenticated(authenticated);
-    setIsLoading(false);
-  };
-
-  if (isLoading) {
+  if (isAuthenticated === null) {
     return <SplashScreen />;
   }
 
@@ -92,89 +101,73 @@ export default function AppNavigator() {
     <NavigationContainer>
       <Stack.Navigator
         screenOptions={{
-          headerStyle: {
-            backgroundColor: COLORS.primary,
-          },
+          headerStyle: { backgroundColor: COLORS.primary },
           headerTintColor: COLORS.white,
-          headerTitleStyle: {
-            fontWeight: 'bold',
-          },
+          headerTitleStyle: { fontWeight: 'bold' },
+          headerShown: false, // Hide header by default for top-level stacks
         }}
+        initialRouteName={isAuthenticated ? 'Main' : 'Auth'}
       >
-        {!isAuthenticated ? (
-          // Auth Stack
-          <>
-            <Stack.Screen 
-              name="Onboarding" 
-              component={OnboardingScreen}
-              options={{ headerShown: false }}
-            />
-            <Stack.Screen 
-              name="Login" 
-              component={LoginScreen}
-              options={{ headerShown: false }}
-            />
-            <Stack.Screen 
-              name="OTPVerification" 
-              component={OTPVerificationScreen}
-              options={{ 
-                title: 'Verify OTP',
-                headerLeft: () => null,
-              }}
-            />
-          </>
-        ) : (
-          // Main App Stack
-          <>
-            <Stack.Screen 
-              name="Main" 
-              component={TabNavigator}
-              options={{ headerShown: false }}
-            />
-            <Stack.Screen 
-              name="Search" 
-              component={SearchScreen}
-              options={{ title: 'Search Products' }}
-            />
-            <Stack.Screen 
-              name="ProductList" 
-              component={ProductListScreen}
-              options={({ route }: any) => ({ 
-                title: route.params?.categoryName || 'Products' 
-              })}
-            />
-            <Stack.Screen 
-              name="ProductDetail" 
-              component={ProductDetailScreen}
-              options={{ title: 'Product Details' }}
-            />
-            <Stack.Screen 
-              name="Cart" 
-              component={CartScreen}
-              options={{ title: 'Shopping Cart' }}
-            />
-            <Stack.Screen 
-              name="Checkout" 
-              component={CheckoutScreen}
-              options={{ title: 'Checkout' }}
-            />
-            <Stack.Screen 
-              name="OrderDetail" 
-              component={OrderDetailScreen}
-              options={{ title: 'Order Details' }}
-            />
-            <Stack.Screen 
-              name="Wishlist" 
-              component={WishlistScreen}
-              options={{ title: 'My Wishlist' }}
-            />
-            <Stack.Screen 
-              name="Address" 
-              component={AddressScreen}
-              options={{ title: 'Manage Addresses' }}
-            />
-          </>
-        )}
+        <Stack.Screen name="Auth" component={AuthNavigator} />
+        <Stack.Screen name="Main" component={TabNavigator} />
+
+        {/* Other Screens */}
+        <Stack.Screen 
+          name="Search" 
+          component={SearchScreen}
+          options={{ title: 'Search Products', headerShown: true }}
+        />
+
+        <Stack.Screen 
+          name="ProductList" 
+          component={ProductListScreen}
+          options={({ route }: any) => ({
+            title: route.params?.categoryName || 'Products',
+            headerShown: true,
+          })}
+        />
+
+        <Stack.Screen 
+          name="ProductDetail" 
+          component={ProductDetailScreen}
+          options={{ title: 'Product Details', headerShown: true }}
+        />
+
+        <Stack.Screen 
+          name="Cart" 
+          component={CartScreen}
+          options={{ title: 'Shopping Cart', headerShown: true }}
+        />
+
+        <Stack.Screen 
+          name="Checkout" 
+          component={CheckoutScreen}
+          options={{ title: 'Checkout', headerShown: true }}
+        />
+
+        <Stack.Screen 
+          name="OrderDetail" 
+          component={OrderDetailScreen}
+          options={{ title: 'Order Details', headerShown: true }}
+        />
+
+        <Stack.Screen 
+          name="Wishlist" 
+          component={WishlistScreen}
+          options={{ title: 'My Wishlist', headerShown: true }}
+        />
+
+        <Stack.Screen 
+          name="Address" 
+          component={AddressScreen}
+          options={{ title: 'Manage Addresses', headerShown: true }}
+        />
+
+        <Stack.Screen 
+          name="Account" 
+          component={AccountScreen}
+          options={{ headerShown: false }} // The screen has its own header
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );
