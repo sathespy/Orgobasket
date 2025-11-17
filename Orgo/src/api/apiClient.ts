@@ -85,6 +85,7 @@ const apiClient = {
     return response.data.data.map((p: Product) => ({ ...p, isFavorite: Math.random() > 0.8 }));
   },
 
+  
   async getFeaturedProducts(): Promise<Product[]> {
     const response = await axiosInstance.get('/api/products/featured');
     return response.data.data.map((p: Product) => ({ ...p, isFavorite: Math.random() > 0.8 }));
@@ -104,6 +105,13 @@ const apiClient = {
     const user = await this.getCurrentUser();
     if (!user) return;
     await axiosInstance.post(`/api/user/${user.id}/wishlist/toggle`, { productId });
+  },
+
+  async getWishlist(): Promise<Product[]> {
+    const user = await this.getCurrentUser();
+    if (!user) return [];
+    const response = await axiosInstance.get(`/api/user/${user.id}/wishlist`);
+    return response.data || [];
   },
 
   async addToCart(productId: string, quantity: number = 1): Promise<void> {

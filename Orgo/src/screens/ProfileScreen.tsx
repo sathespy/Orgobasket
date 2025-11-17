@@ -16,44 +16,24 @@ import { Order, Address } from '../types';
 
 const ProfileScreen = ({ navigation }: any) => {
   const [user, setUser] = useState<any>(null);
-<<<<<<< HEAD
   const [loading, setLoading] = useState(true);
-  const [stats, setStats] = useState({ orders: 0, wishlist: 0, addresses: 0 });
-
-  useEffect(() => {
-    // Refreshes data every time the screen is focused
-    const unsubscribe = navigation.addListener('focus', () => {
-      loadData();
-    });
-
-    return unsubscribe;
-  }, []);
-=======
-const [wishlistCount, setWishlistCount] = useState<number>(0);
+  const [stats, setStats] = useState({
+    orders: 0,
+    wishlist: 0,
+    addresses: 0,
+  });
 
  useEffect(() => {
-  loadUser();
-  loadWishlistCount();
-}, []);
+  loadData();
+ }, []);
 
-useEffect(() => {
+ useEffect(() => {
   const unsubscribe = navigation.addListener('focus', () => {
-    loadUser();
-    loadWishlistCount();
+    loadData();
   });
 
   return unsubscribe;
 }, [navigation]);
-
-const loadWishlistCount = async () => {
-  try {
-    const wishlist = await apiClient.getWishlist(); // number[]
-    setWishlistCount(wishlist.length);
-  } catch (err) {
-    console.error("Failed to load wishlist count:", err);
-  }
-};
->>>>>>> b8ab0ebf55c6e077f625dcdc44bb5b576aad5df1
 
   const loadData = async () => {
     setLoading(true);
@@ -147,12 +127,8 @@ const loadWishlistCount = async () => {
         </TouchableOpacity>
         <TouchableOpacity style={styles.statCard} onPress={() => navigation.navigate('Wishlist')}>
           <Icon name="heart" size={24} color={COLORS.error} />
-<<<<<<< HEAD
-          <Text style={styles.statNumber}>{stats.wishlist}</Text>
-=======
-         <Text style={styles.statNumber}>{wishlistCount}</Text>
+         <Text style={styles.statNumber}>{stats.wishlist}</Text>
 
->>>>>>> b8ab0ebf55c6e077f625dcdc44bb5b576aad5df1
           <Text style={styles.statLabel}>Wishlist</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.statCard} onPress={() => navigation.navigate('Address')}>
