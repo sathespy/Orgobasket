@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { JSX } from 'react';
 import { StatusBar } from 'react-native';
 import 'react-native-gesture-handler';
 import AppNavigator from './src/navigation/AppNavigator';

@@ -81,7 +81,7 @@ export default function AppNavigator() {
   }, []);
 
   const checkAuth = async () => {
-    const authenticated = await apiClient.isAuthenticated();
+    const authenticated = await apiClient.isAuthenticated(false);
     setIsAuthenticated(authenticated);
     setIsLoading(false);
   };
