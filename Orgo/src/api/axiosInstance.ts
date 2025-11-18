@@ -1,4 +1,5 @@
 import axios from "axios";
+import { Platform } from "react-native";
 
 // ⚠ Android emulator: 10.0.2.2
 // ⚠ Real device: replace with your laptop IP (192.168.X.X)

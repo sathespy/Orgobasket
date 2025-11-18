@@ -4,13 +4,8 @@ import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS } from '../theme';
-import apiClient from '../api/apiClient';
 
 // Import Screens
-import SplashScreen from '../screens/auth/SplashScreen';
-import OnboardingScreen from '../screens/auth/OnboardingScreen';
-import LoginScreen from '../screens/auth/LoginScreen';
-import OTPVerificationScreen from '../screens/auth/OTPVerificationScreen';
 import HomeScreen from '../screens/HomeScreen';
 import SearchScreen from '../screens/SearchScreen';
 import ProductListScreen from '../screens/ProductListScreen';
@@ -23,6 +18,12 @@ import ProfileScreen from '../screens/ProfileScreen';
 import WishlistScreen from '../screens/WishlistScreen';
 import AddressScreen from '../screens/AddressScreen';
 import AllCategoriesScreen from "../screens/AllCategoriesScreen";
+import SplashScreen from '../screens/auth/SplashScreen';
+import LoginScreen from '../screens/auth/LoginScreen';
+import RegisterScreen from '../screens/auth/RegisterScreen';
+import OTPVerificationScreen from '../screens/auth/OTPVerificationScreen';
+import apiClient from '../api/apiClient';
+import OnboardingScreen from '../screens/auth/OnboardingScreen';
 
 
 const Stack = createStackNavigator();
@@ -71,22 +72,30 @@ function TabNavigator() {
   );
 }
 
+// Auth Stack Navigator
+function AuthNavigator() {
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="Login" component={LoginScreen} />
+      <Stack.Screen name="Register" component={RegisterScreen} />
+      <Stack.Screen name="OTPVerification" component={OTPVerificationScreen} />
+    </Stack.Navigator>
+  );
+}
+
 // Main App Navigator
 export default function AppNavigator() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
 
   useEffect(() => {
+    const checkAuth = async () => {
+      const authStatus = await apiClient.isAuthenticated();
+      setIsAuthenticated(authStatus);
+    };
     checkAuth();
   }, []);
 
-  const checkAuth = async () => {
-    const authenticated = await apiClient.isAuthenticated(false);
-    setIsAuthenticated(authenticated);
-    setIsLoading(false);
-  };
-
-  if (isLoading) {
+  if (isAuthenticated === null) {
     return <SplashScreen />;
   }
 
@@ -94,14 +103,12 @@ export default function AppNavigator() {
     <NavigationContainer>
       <Stack.Navigator
         screenOptions={{
-          headerStyle: {
-            backgroundColor: COLORS.primary,
-          },
+          headerStyle: { backgroundColor: COLORS.primary },
           headerTintColor: COLORS.white,
-          headerTitleStyle: {
-            fontWeight: 'bold',
-          },
+          headerTitleStyle: { fontWeight: 'bold' },
+          headerShown: false, // Hide header by default for top-level stacks
         }}
+        initialRouteName={isAuthenticated ? 'Main' : 'Auth'}
       >
         {!isAuthenticated ? (
           // Auth Stack
