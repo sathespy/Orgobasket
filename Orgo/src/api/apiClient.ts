@@ -169,62 +169,34 @@ async getCategoryById(id: string): Promise<Category | null> {
 
 
   // ============================================
-  // SHOPPING CART
-  // ============================================
-  
-  async getCart(): Promise<CartItem[]> {
-    const cartStr = await AsyncStorage.getItem(STORAGE_KEYS.CART);
-    return cartStr ? JSON.parse(cartStr) : [];
-  }
+// SHOPPING CART (Real Backend)
+// ============================================
 
-  async addToCart(productId: string, quantity: number = 1): Promise<CartItem[]> {
-    await delay(300);
-    const cart = await this.getCart();
-    const product = DUMMY_PRODUCTS.find(p => p.id === productId);
-    
-    if (!product) throw new Error('Product not found');
+async getCart(userId: number): Promise<CartItem[]> {
+  const res = await axiosInstance.get(`/cart/${userId}`);
+  return res.data; // assuming backend returns List<AddToCartDto>
+}
 
-    const existingItem = cart.find(item => item.product.id === productId);
-    
-    if (existingItem) {
-      existingItem.quantity += quantity;
-    } else {
-      cart.push({ id: Date.now().toString(), product, quantity });
-    }
+async addToCart(userId: number, productId: number, variantId: number, quantity: number = 1): Promise<CartItem[]> {
+  const payload = { userId, productId, variantId, quantity };
+  await axiosInstance.post('/cart', payload);
+  return this.getCart(userId);
+}
 
-    await AsyncStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
-    return cart;
-  }
+async updateCartItem(itemId: number, quantity: number, userId: number): Promise<CartItem[]> {
+  await axiosInstance.put(`/cart/${itemId}?quantity=${quantity}`);
+  return this.getCart(userId);
+}
 
-  async updateCartItem(itemId: string, quantity: number): Promise<CartItem[]> {
-    await delay(300);
-    const cart = await this.getCart();
-    const item = cart.find(i => i.id === itemId);
-    
-    if (item) {
-      if (quantity <= 0) {
-        const updatedCart = cart.filter(i => i.id !== itemId);
-        await AsyncStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(updatedCart));
-        return updatedCart;
-      }
-      item.quantity = quantity;
-      await AsyncStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
-    }
-    
-    return cart;
-  }
+async removeFromCart(itemId: number, userId: number): Promise<CartItem[]> {
+  await axiosInstance.delete(`/cart/${itemId}`);
+  return this.getCart(userId);
+}
 
-  async removeFromCart(itemId: string): Promise<CartItem[]> {
-    await delay(300);
-    const cart = await this.getCart();
-    const updatedCart = cart.filter(item => item.id !== itemId);
-    await AsyncStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(updatedCart));
-    return updatedCart;
-  }
+async clearCart(userId: number): Promise<void> {
+  await axiosInstance.delete(`/cart/clear/${userId}`);
+}
 
-  async clearCart(): Promise<void> {
-    await AsyncStorage.removeItem(STORAGE_KEYS.CART);
-  }
 
   // ============================================
   // WISHLIST
@@ -263,38 +235,36 @@ async isInWishlist(productId: number): Promise<boolean> {
   // ORDERS
   // ============================================
   
-  async getOrders(): Promise<Order[]> {
-    await delay(800);
-    return DUMMY_ORDERS;
-  }
-
-  async getOrderById(id: string): Promise<Order | null> {
-    await delay(500);
-    return DUMMY_ORDERS.find(o => o.id === id) || null;
-  }
-
   async createOrder(orderData: any): Promise<Order> {
-    await delay(1000);
-    const newOrder: Order = {
-      id: Date.now().toString(),
-      orderNumber: 'ORG' + Date.now(),
-      date: new Date().toISOString(),
-      status: 'pending',
-      items: orderData.items,
-      subtotal: orderData.subtotal,
-      deliveryFee: orderData.deliveryFee,
-      discount: orderData.discount,
-      total: orderData.total,
-      deliveryAddress: orderData.deliveryAddress,
-      paymentMethod: orderData.paymentMethod,
-      estimatedDelivery: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
-    };
-    
-    // Clear cart after order
-    await this.clearCart();
-    
-    return newOrder;
+  await delay(1000);
+
+  const newOrder: Order = {
+    id: Date.now().toString(),
+    orderNumber: 'ORG' + Date.now(),
+    date: new Date().toISOString(),
+    status: 'pending',
+    items: orderData.items,
+    subtotal: orderData.subtotal,
+    deliveryFee: orderData.deliveryFee,
+    discount: orderData.discount,
+    total: orderData.total,
+    deliveryAddress: orderData.deliveryAddress,
+    paymentMethod: orderData.paymentMethod,
+    estimatedDelivery: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
+  };
+
+  // Get current user ID
+  const userStr = await AsyncStorage.getItem(STORAGE_KEYS.USER);
+  const user = userStr ? JSON.parse(userStr) : null;
+  const userId = user?.id;
+
+  if (userId) {
+    await this.clearCart(userId); // ✅ pass userId
   }
+
+  return newOrder;
+}
+
 
   // ============================================
   // ADDRESSES

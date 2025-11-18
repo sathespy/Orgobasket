@@ -13,10 +13,11 @@ import {
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, FONTS, SPACING, SIZES, SHADOWS } from '../theme';
 import apiClient from '../api/apiClient';
-import { Product, Category, Banner } from '../types';
+import { Product, Category, Banner,User } from '../types';
 import axiosInstance, { BASE_URL } from "../api/axiosInstance";
 
 import { useFocusEffect } from '@react-navigation/native';
+import { Alert } from 'react-native';
 
 
 const { width } = Dimensions.get('window');
@@ -28,6 +29,7 @@ const HomeScreen = ({ navigation }: any) => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [user, setUser] = useState<any>(null);
+const [currentUser, setCurrentUser] = useState<User | null>(null);
 
 
   useEffect(() => {
@@ -262,8 +264,24 @@ const HomeScreen = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.addButton}
             onPress={async () => {
-              await apiClient.addToCart(item.id);
-              navigation.navigate("Cart");
+              try {
+                if (!currentUser) {
+                  Alert.alert("Please login to add to cart");
+                  return;
+                }
+
+                const userId = Number(currentUser.id);
+                const productId = Number(item.id);
+                const variantId = Number(variant.id);
+
+                await apiClient.addToCart(userId, productId, variantId, 1);
+
+                Alert.alert("Success", "Product added to cart");
+                navigation.navigate("Cart");
+              } catch (err) {
+                console.error("Add to cart failed:", err);
+                Alert.alert("Error", "Failed to add product to cart");
+              }
             }}
           >
             <Text style={styles.addButtonText}>Add to Cart</Text>
