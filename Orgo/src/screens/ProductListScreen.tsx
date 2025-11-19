@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet,
   FlatList,
+  Alert,
   Image,
   TouchableOpacity,
   ActivityIndicator,
@@ -67,37 +68,37 @@ const ProductListScreen = ({ route, navigation }: any) => {
   };
 
 
-const toggleWishlist = async (productId: number) => {
-  try {
-    // Optimistic update
-    setProducts(prev =>
-      prev.map(p =>
-        Number(p.id) === productId ? { ...p, isFavorite: !p.isFavorite } : p
-      )
-    );
+  const toggleWishlist = async (productId: number) => {
+    try {
+      // Optimistic update
+      setProducts(prev =>
+        prev.map(p =>
+          Number(p.id) === productId ? { ...p, isFavorite: !p.isFavorite } : p
+        )
+      );
 
-    await apiClient.toggleWishlist(productId.toString());
+      await apiClient.toggleWishlist(productId.toString());
 
-    // Fetch wishlist from backend
-    const wishlistItems = await apiClient.getWishlist();
+      // Fetch wishlist from backend
+      const wishlistItems = await apiClient.getWishlist();
 
-    // Backend returns array of products → extract ids
-    const wishSet = new Set(wishlistItems.map(p => Number(p.id)));
+      // Backend returns array of products → extract ids
+      const wishSet = new Set(wishlistItems.map(p => Number(p.id)));
 
-    setProducts(prev =>
-      prev.map(p => ({ ...p, isFavorite: wishSet.has(Number(p.id)) }))
-    );
-  } catch (err) {
-    console.error("Wishlist toggle failed:", err);
+      setProducts(prev =>
+        prev.map(p => ({ ...p, isFavorite: wishSet.has(Number(p.id)) }))
+      );
+    } catch (err) {
+      console.error("Wishlist toggle failed:", err);
 
-    // Revert UI if failed
-    setProducts(prev =>
-      prev.map(p =>
-        Number(p.id) === productId ? { ...p, isFavorite: !p.isFavorite } : p
-      )
-    );
-  }
-};
+      // Revert UI if failed
+      setProducts(prev =>
+        prev.map(p =>
+          Number(p.id) === productId ? { ...p, isFavorite: !p.isFavorite } : p
+        )
+      );
+    }
+  };
 
 
 
@@ -187,11 +188,23 @@ const toggleWishlist = async (productId: number) => {
           <Text style={styles.unit}>{variant.variantName}</Text>
 
           {/* Add Button */}
-          {/* <TouchableOpacity
+          <TouchableOpacity
             style={styles.addButton}
             onPress={async () => {
               try {
-                await apiClient.addToCart(item.id, variant.id);
+                const currentUser = await apiClient.getCurrentUser(); // ⬅ ADD THIS
+
+                if (!currentUser) {
+                  Alert.alert("Please login first");
+                  return;
+                }
+
+                const userId = Number(currentUser.id);
+                const productId = Number(item.id);
+                const variantId = Number(variant.id);
+
+                await apiClient.addToCart(userId, productId, variantId, 1);
+
               } catch (err) {
                 console.error("Add to cart failed:", err);
               }
@@ -199,7 +212,8 @@ const toggleWishlist = async (productId: number) => {
           >
             <Icon name="cart-outline" size={16} color={COLORS.white} />
             <Text style={styles.addButtonText}>Add</Text>
-          </TouchableOpacity> */}
+          </TouchableOpacity>
+
         </View>
       </TouchableOpacity>
     );

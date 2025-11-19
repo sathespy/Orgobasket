@@ -79,7 +79,6 @@ const apiClient = {
   // --- Data Fetching ---
   async getBanners(): Promise<any[]> {
     const response = await axiosInstance.get('/banners');
-     console.log("📢 Banners API Response:", response.data);
     return response.data;
   },
 
@@ -155,30 +154,30 @@ async getFeaturedProducts(): Promise<Product[]> {
 // SHOPPING CART (Real Backend)
 // ============================================
 
-async getCart(userId: number): Promise<CartItem[]> {
-  const res = await axiosInstance.get(`/cart/${userId}`);
-  return res.data; // assuming backend returns List<AddToCartDto>
-},
+// async getCart(userId: number): Promise<CartItem[]> {
+//   const res = await axiosInstance.get(`/cart/${userId}`);
+//   return res.data; // assuming backend returns List<AddToCartDto>
+// },
 
-async addToCart(userId: number, productId: number, variantId: number, quantity: number = 1): Promise<CartItem[]> {
-  const payload = { userId, productId, variantId, quantity };
-  await axiosInstance.post('/cart', payload);
-  return this.getCart(userId);
-},
+// async addToCart(userId: number, productId: number, variantId: number, quantity: number = 1): Promise<CartItem[]> {
+//   const payload = { userId, productId, variantId, quantity };
+//   await axiosInstance.post('/cart', payload);
+//   return this.getCart(userId);
+// },
 
-async updateCartItem(itemId: number, quantity: number, userId: number): Promise<CartItem[]> {
-  await axiosInstance.put(`/cart/${itemId}?quantity=${quantity}`);
-  return this.getCart(userId);
-},
+// async updateCartItem(itemId: number, quantity: number, userId: number): Promise<CartItem[]> {
+//   await axiosInstance.put(`/cart/${itemId}?quantity=${quantity}`);
+//   return this.getCart(userId);
+// },
 
-async removeFromCart(itemId: number, userId: number): Promise<CartItem[]> {
-  await axiosInstance.delete(`/cart/${itemId}`);
-  return this.getCart(userId);
-},
+// async removeFromCart(itemId: number, userId: number): Promise<CartItem[]> {
+//   await axiosInstance.delete(`/cart/${itemId}`);
+//   return this.getCart(userId);
+// },
 
-async clearCart(userId: number): Promise<void> {
-  await axiosInstance.delete(`/cart/clear/${userId}`);
-},
+// async clearCart(userId: number): Promise<void> {
+//   await axiosInstance.delete(`/cart/clear/${userId}`);
+// },
 
   
   // async getFeaturedProducts(): Promise<Product[]> {
@@ -191,16 +190,10 @@ async clearCart(userId: number): Promise<void> {
   //   return response.data.data;
   // },
 
-  async getSpecialOffers(): Promise<any[]> {
-    const response = await axiosInstance.get('/api/special-offers/active/light');
-    return response.data || [];
-  },
-
-  async claimSpecialOffer(offerId: number): Promise<any> {
-    const user = await this.getCurrentUser();
-    if (!user) throw new Error("User not authenticated");
-    return await axiosInstance.post(`/api/cart/add-offer/${user.id}/${offerId}`);
-  },
+  // async searchProducts(query: string): Promise<Product[]> {
+  //   const response = await axiosInstance.get(`/api/products/search?q=${query}`);
+  //   return response.data.data;
+  // },
 
   async toggleWishlist(productId: string): Promise<void> {
     const user = await this.getCurrentUser();
@@ -209,47 +202,51 @@ async clearCart(userId: number): Promise<void> {
   },
 
   async getWishlist(): Promise<Product[]> {
-  const user = await this.getCurrentUser();
-  if (!user) return [];
+    const user = await this.getCurrentUser();
+    if (!user) return [];
+    const response = await axiosInstance.get(`/api/user/${user.id}/wishlist`);
+    return response.data || [];
+  },
 
-  const response = await axiosInstance.get(`/api/user/${user.id}/wishlist`);
+  async addToCart(userId: number, productId: number, variantId: number, quantity: number = 1): Promise<void> {
 
-  // Ensure we always return an array of valid products
-  const products: Product[] = response.data || [];
-  return products.filter(p => p && p.id != null); // ✅ filter out null/undefined
+  const payload = {
+    userId,
+    productId,
+    variantId,
+    quantity,
+  };
+
+  // Backend endpoint (correct)
+  await axiosInstance.post('/api/cart', payload);
 },
 
-  // async addToCart(productId: string, quantity: number = 1): Promise<void> {
-  //   const user = await this.getCurrentUser();
-  //   if (!user) throw new Error("User not authenticated");
-  //   const payload = {
-  //     userId: user.id,
-  //     productId,
-  //     quantity,
-  //   };
-  //   await axiosInstance.post('/api/cart/add', payload);
-  // },
 
-  // async updateCartItem(cartItemId: string, quantity: number): Promise<void> {
-  //   await axiosInstance.put(`/api/cart/update/${cartItemId}?quantity=${quantity}`);
-  // },
+  async updateCartItem(cartItemId: string, quantity: number): Promise<void> {
+    await axiosInstance.put(`/api/cart/${cartItemId}?quantity=${quantity}`);
+  },
 
-  // async removeFromCart(cartItemId: string): Promise<void> {
-  //   await axiosInstance.delete(`/api/cart/remove/${cartItemId}`);
-  // },
+  async removeFromCart(cartItemId: string): Promise<void> {
+    await axiosInstance.delete(`/api/cart/${cartItemId}`);
+  },
 
-  // async clearCart(): Promise<void> {
-  //   const user = await this.getCurrentUser();
-  //   if (!user) throw new Error("User not authenticated");
-  //   await axiosInstance.delete(`/api/cart/clear/${user.id}`);
-  // },
+  async clearCart(): Promise<void> {
+    const user = await this.getCurrentUser();
+    if (!user) throw new Error("User not authenticated");
+    await axiosInstance.delete(`/api/cart/${user.id}`);
+  },
 
-  // async getCart(): Promise<CartItem[]> {
-  //   const user = await this.getCurrentUser();
-  //   if (!user) return [];
-  //   const response = await axiosInstance.get(`/api/cart/${user.id}`);
-  //   return response.data || [];
-  // },
+ async getCart(): Promise<CartItem[]> {
+  const user = await this.getCurrentUser();
+  console.log("🔍 Current User in getCart(): ", user);
+
+  if (!user) return [];
+
+  const response = await axiosInstance.get(`/api/cart/${user.id}`);
+  console.log("🛒 Cart API Response: ", response.data);
+
+  return response.data || [];
+},
 
   // --- Orders ---
  async getOrders(): Promise<Order[]> {
@@ -285,6 +282,7 @@ async clearCart(userId: number): Promise<void> {
 
 export default apiClient;
 
+
 export const loginWithPassword = async (emailOrPhone: string, password: string) => {
   const payload = { emailOrPhone, password };
   try {
@@ -313,7 +311,6 @@ export const loginWithPassword = async (emailOrPhone: string, password: string) 
     throw error;
   }
 };
-
 
 export const updateProfile = async (userId: string, profileData: Partial<User>) => {
   const response = await axiosInstance.put(`/api/auth/profile/${userId}`, profileData);

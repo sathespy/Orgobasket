@@ -46,18 +46,32 @@ const FloatingCartButton = () => {
   return (
     <View style={styles.container}>
       <TouchableOpacity
-        style={styles.button}
-        onPress={() => (navigation as any).navigate('Cart')}>
-        <View style={styles.iconContainer}>
-          <Icon name="cart" size={24} color={COLORS.white} />
-          {itemCount > 0 && (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{itemCount}</Text>
-            </View>
-          )}
-        </View>
-        <Text style={styles.buttonText}>View Cart</Text>
-      </TouchableOpacity>
+  style={styles.button}
+  onPress={() => {
+    console.log("🛒 View Cart Button Clicked!");
+
+    console.log("📦 itemCount value:", itemCount);
+
+    try {
+      console.log("➡ Navigating to Cart screen...");
+      (navigation as any).navigate('Cart');
+      console.log("✅ Navigation triggered successfully.");
+    } catch (error) {
+      console.log("❌ Navigation Error:", error);
+    }
+  }}
+>
+  <View style={styles.iconContainer}>
+    <Icon name="cart" size={24} color={COLORS.white} />
+    {itemCount > 0 && (
+      <View style={styles.badge}>
+        <Text style={styles.badgeText}>{itemCount}</Text>
+      </View>
+    )}
+  </View>
+  <Text style={styles.buttonText}>View Cart</Text>
+</TouchableOpacity>
+
     </View>
   );
 };

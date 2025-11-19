@@ -26,6 +26,7 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [isFavorite, setIsFavorite] = useState(false);
+  const [selectedVariant, setSelectedVariant] = useState<any>(null);
 
   useEffect(() => {
     loadProduct();
@@ -44,17 +45,30 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
     }
   };
 
-  const handleAddToCart = async () => {
-    try {
-      await apiClient.addToCart(productId, quantity);
-      Alert.alert('Success', 'Product added to cart', [
-        { text: 'Continue Shopping', style: 'cancel' },
-        { text: 'View Cart', onPress: () => navigation.navigate('Cart') },
-      ]);
-    } catch (error) {
-      Alert.alert('Error', 'Failed to add product to cart');
+ const handleAddToCart = async () => {
+  if (!product) return;  // FIX
+
+  try {
+    const currentUser = await apiClient.getCurrentUser();
+    if (!currentUser) {
+      Alert.alert("Please login first");
+      return;
     }
-  };
+
+    const userId = Number(currentUser.id);
+    const variantId = selectedVariant?.id ?? product.defaultVariant.id;
+    const qty = quantity ?? 1;
+
+    await apiClient.addToCart(userId, productId, variantId, qty);
+
+    Alert.alert("Success", "Product added to cart");
+  } catch (error) {
+    Alert.alert("Error", "Failed to add product to cart");
+  }
+};
+
+
+
 
   const handleToggleFavorite = async () => {
     try {
@@ -203,13 +217,14 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
                     v.id === product.defaultVariant.id && styles.variantItemActive,
                   ]}
                   onPress={() => {
-                    // Update the selected variant on click
+                    setSelectedVariant(v);     // <-- Store selected variant
                     setProduct({
                       ...product,
                       defaultVariant: v,
                     });
-                    setSelectedImage(0); // reset image to first
+                    setSelectedImage(0);
                   }}
+
                 >
                   <View style={{ flex: 1 }}>
                     <Text style={styles.variantName}>{v.variantName}</Text>
