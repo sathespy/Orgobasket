@@ -12,6 +12,8 @@ import {
 } from 'react-native';
 import { COLORS, FONTS, SPACING, SIZES } from '../../theme';
 import { loginWithPassword } from '../../api/apiClient';
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
 
 const LoginScreen = ({ navigation }: any) => {
   const [emailOrPhone, setEmailOrPhone] = useState('');
@@ -19,27 +21,47 @@ const LoginScreen = ({ navigation }: any) => {
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
-    if (!emailOrPhone || !password) {
-      Alert.alert('Error', 'Please enter your credentials.');
-      return;
-    }
+  if (!emailOrPhone || !password) {
+    Alert.alert("Error", "Please enter your credentials.");
+    return;
+  }
 
-    setLoading(true);
-    try {
-      const response = await loginWithPassword(emailOrPhone, password);
+  setLoading(true);
+  try {
+    const response = await loginWithPassword(emailOrPhone, password);
 
-      if (response.success) {
-        // On successful login, replace the auth stack with the main app
-        navigation.replace('Main');
-      } else {
-        Alert.alert('Login Failed', response.message || 'Invalid credentials.');
-      }
-    } catch (error) {
-      Alert.alert('Error', 'An unexpected error occurred. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
+    console.log("Login Response:", response);
+
+    // Validate response success
+    if (response && response.success && response.data) {
+  const user = response.data; // response.data contains userId, token, etc.
+
+  // Save User ID & Token for next API calls
+  await AsyncStorage.setItem("userId", user.userId.toString());
+
+  if (user.token) {
+    await AsyncStorage.setItem("token", user.token);
+  }
+
+  Alert.alert("Success", "Login successful!");
+
+  // Navigate after successful login
+  navigation.reset({
+    index: 0,
+    routes: [{ name: "Main" }],
+  });
+} else {
+  Alert.alert("Failed", response.message || "Invalid login credentials.");
+}
+
+
+  } catch (error: any) {
+    console.log("Login Error:", error);
+    Alert.alert("Error", error.message || "Something went wrong.");
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <KeyboardAvoidingView

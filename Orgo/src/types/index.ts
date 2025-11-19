@@ -44,10 +44,12 @@ export interface Product {
   inStock: boolean;
   rating: number;
   reviews: number;
-  isFavorite?: boolean;
+  isFavorite?: boolean; // already mocked
+  isFeatured?: boolean; // add this if backend supports it
   tags?: string[];
   defaultVariant: Variant;     // ← IMPORTANT
   variants: Variant[];         // ← IMPORTANT
+  
 }
 
 // ============================================

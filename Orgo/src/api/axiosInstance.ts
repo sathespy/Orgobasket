@@ -1,16 +1,28 @@
 import axios from "axios";
-import { Platform } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
-// ⚠ Android emulator: 10.0.2.2
-// ⚠ Real device: replace with your laptop IP (192.168.X.X)
+// ⚠ Android emulator: http://10.0.2.2:PORT
+// ⚠ Real device: http://<YOUR_LAPTOP_IP>:PORT
 
-const BASE_URL = "http://192.168.1.3:50013/backend";
+const BASE_URL = "http://192.168.1.3:50013/backend";  // replace only if backend path differs
 
 const axiosInstance = axios.create({
   baseURL: BASE_URL,
- // timeout: 10000,
+  // timeout: 10000,
 });
 
+// 🔥 Attach Token Automatically on Every Request
+axiosInstance.interceptors.request.use(async (config) => {
+  const token = await AsyncStorage.getItem("token");
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  return config;
+}, error => {
+  return Promise.reject(error);
+});
 
 export default axiosInstance;
 export { BASE_URL };

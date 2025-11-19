@@ -87,13 +87,17 @@ function AuthNavigator() {
 export default function AppNavigator() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
 
-  useEffect(() => {
-    const checkAuth = async () => {
-      const authStatus = await apiClient.isAuthenticated();
-      setIsAuthenticated(authStatus);
-    };
-    checkAuth();
-  }, []);
+ useEffect(() => {
+  const checkAuth = async () => {
+    const status = await apiClient.isAuthenticated();
+    setIsAuthenticated(status);
+  };
+
+  const interval = setInterval(checkAuth, 500); // checks every 500ms
+
+  return () => clearInterval(interval);
+}, []);
+
 
   if (isAuthenticated === null) {
     return <SplashScreen />;
