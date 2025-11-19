@@ -1,65 +1,28 @@
-// services/axiosInstance.ts
-import axios from 'axios';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import {jwtDecode, JwtPayload} from 'jwt-decode';
+import axios from "axios";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
-let BASE_URL = 'http://10.102.25.22:50013';
+// ⚠ Android emulator: http://10.0.2.2:PORT
+// ⚠ Real device: http://<YOUR_LAPTOP_IP>:PORT
+
+const BASE_URL = "http://192.168.1.3:50013/backend";  // replace only if backend path differs
 
 const axiosInstance = axios.create({
   baseURL: BASE_URL,
-  timeout: 15000,
-  headers: {
-    Accept: 'application/json',
-    'Content-Type': 'application/json',
-  },
+  // timeout: 10000,
 });
 
-const isTokenValid = (token: string): boolean => {
-  try { 
-    const decoded = jwtDecode<JwtPayload>(token);
-    const currentTime = Date.now() / 1000; // in seconds
-    return decoded.exp ? decoded.exp > currentTime : false;
-  } catch (error) {
-    console.error('Failed to decode token:', error);
-    return false;
+// 🔥 Attach Token Automatically on Every Request
+axiosInstance.interceptors.request.use(async (config) => {
+  const token = await AsyncStorage.getItem("token");
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
   }
-};
 
-axiosInstance.interceptors.request.use(
-  async (config) => {
-    try {
-      const token = await AsyncStorage.getItem('token');
-      // Attach token only if it exists and is not expired
-      if (token && isTokenValid(token)) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
-    } catch (e) {
-      console.warn('Failed to get token from AsyncStorage', e);
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
-
-axiosInstance.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    const originalRequest = error.config;
-
-    // Handle 401 Unauthorized errors
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      const token = await AsyncStorage.getItem('token');
-      if (token && !isTokenValid(token)) {
-        console.warn('Token is expired or invalid. User should be logged out.');
-      }
-    }
-    return Promise.reject(error);
-  }
-);
-export const setBaseUrlForEnv = (url: string) => {
-  axiosInstance.defaults.baseURL = url;
-  BASE_URL = url;
-};
+  return config;
+}, error => {
+  return Promise.reject(error);
+});
 
 export default axiosInstance;
 export { BASE_URL };
