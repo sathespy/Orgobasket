@@ -13,8 +13,8 @@ import {
 import TextTicker from 'react-native-text-ticker'; // This import is correct
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, FONTS, SPACING, SIZES, SHADOWS } from '../theme';
-import apiClient, { getActiveSpecialOffers } from '../api/apiClient'; // This import is correct
-import { Product, Category, Banner,User } from '../types';
+import apiClient from '../api/apiClient';
+import { Product, Category, Banner, User } from '../types';
 import axiosInstance, { BASE_URL } from "../api/axiosInstance";
 
 
@@ -47,8 +47,7 @@ const HomeScreen = ({ navigation }: any) => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [user, setUser] = useState<any>(null);
-  const [offers, setOffers] = useState<SpecialOffer[]>([]);
-const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
 
 
 
@@ -58,111 +57,81 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
   }, []);
 
 
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     const refreshWishlist = async () => {
+  //       try {
+  //         const wishlistIds = await apiClient.getWishlist();
+  //         const wishSet = new Set(wishlistIds.map(id => Number(id)));
+  //         setFeaturedProducts(prev =>
+  //           prev.map(p => ({ ...p, isFavorite: wishSet.has(Number(p.id)) }))
+  //         );
+  //       } catch (err) {
+  //         console.error("Failed to refresh wishlist:", err);
+  //       }
+  //     };
+  //     refreshWishlist();
+  //   }, [])
+  // );
+  const loadData = async () => {
+  setLoading(true);
 
+  let bannersData: Banner[] = [];
+  let categoriesData: Category[] = [];
+  let productsData: Product[] = [];
+  let userData: User | null = null;
+  let wishlistIds: number[] = []; // 👈 only once
 
-  useFocusEffect(
-    useCallback(() => {
-      const refreshWishlist = async () => {
-        try {
-          const wishlistIds = await apiClient.getWishlist();
-          const wishSet = new Set(wishlistIds.map(id => Number(id)));
-          setFeaturedProducts(prev =>
-            prev.map(p => ({ ...p, isFavorite: wishSet.has(Number(p.id)) }))
-          );
-        } catch (err) {
-          console.error("Failed to refresh wishlist:", err);
-        }
-      };
-      refreshWishlist();
-    }, [])
-  );
-   const loadData = async () => {
-    setLoading(true);
-
-
-    let bannersData: Banner[] = [];
-    let categoriesData: Category[] = [];
-    let productsData: Product[] = [];
-    let userData: User | null = null;
-    let wishlistIds: number[] = [];
-    let offersData: SpecialOffer[] = [];
-
-
+  // Load banners
   try {
     bannersData = await apiClient.getBanners();
+    console.log("🔥 Banners from API:", bannersData);
   } catch (err) {
     console.error("Failed to load banners:", err);
   }
 
-
+  // Load categories
   try {
     categoriesData = await apiClient.getCategories();
   } catch (err) {
     console.error("Failed to load categories:", err);
   }
 
-
+  // Load featured products
   try {
     productsData = await apiClient.getFeaturedProducts();
   } catch (err) {
     console.error("Failed to load featured products:", err);
   }
 
-
+  // Load current user
   try {
     userData = await apiClient.getCurrentUser();
   } catch (err) {
     console.error("Failed to load current user:", err);
   }
 
+  // Load wishlist (Product[] from backend)
   try {
-    const rawOffers = await getActiveSpecialOffers();
-    const formattedOffers: SpecialOffer[] = rawOffers.map((item: any) => ({
-      id: item.id,
-      product: {
-        name: `${item.productName}${item.variantName ? ` (${item.variantName})` : ""}`,
-        image: item.imageUrl,
-      },
-      offerPrice: item.offerPrice,
-      actualPrice: item.actualPrice,
-      minCartValue: item.minCartValue,
-    }));
-    offersData = formattedOffers;
+    const wishlistProducts: Product[] = await apiClient.getWishlist(); // Product[]
+    wishlistIds = wishlistProducts.map(p => Number(p.id)); // ✅ assign to outer variable
+    console.log("Wishlist IDs:", wishlistIds);
   } catch (err) {
-    console.error("❌ Failed to fetch active offers:", err);
+    console.error("Failed to load wishlist:", err);
   }
 
-
-
- try {
-  const wishlistProducts: Product[] = await apiClient.getWishlist();
-  const wishlistIds: number[] = wishlistProducts.map(p => Number(p.id)); // ✅ Extract IDs
+  // Convert wishlist IDs to Set for quick lookup
   const wishSet = new Set(wishlistIds);
 
-
-  setFeaturedProducts(prev =>
-    prev.map(p => ({ ...p, isFavorite: wishSet.has(Number(p.id)) }))
-  );
-} catch (err) {
-  console.error("Failed to load wishlist:", err);
-}
-
-
-
-
-  // Update state
-  setBanners(bannersData);
-  setCategories(categoriesData);
-  setOffers(offersData);
-
-
-  const wishSet = new Set(wishlistIds.map(id => Number(id)));
+  // Mark featured products as favorite
   const productsWithFav = (productsData || []).map((p: Product) => ({
     ...p,
-    isFavorite: wishSet.has(Number(p.id)),
+    isFavorite: wishSet.has(Number(p.id)), // heart toggle
   }));
 
-
+  // Update all states
+  setBanners(bannersData);
+  setCategories(categoriesData);
   setFeaturedProducts(productsWithFav);
   setUser(userData);
   setCurrentUser(userData);
@@ -171,50 +140,50 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
   setLoading(false);
 };
 
-  const renderOfferTicker = () => {
-    if (offers.length === 0) return null;
-
-    const offerText = offers
-      .map(
-        (offer) =>
-          `🎉 Buy above ₹${offer.minCartValue} & get ${offer.product?.name || 'a special product'} for just ₹${offer.offerPrice} (MRP ₹${offer.actualPrice})`
-      )
-      .join('      |      ');
-
-    return (
-      <TouchableOpacity
-        style={styles.offerTickerContainer}
-        onPress={() => navigation.navigate('SpecialOffer')}
-        activeOpacity={0.8}
-      >
-        <TextTicker style={styles.offerTickerText} duration={20000} loop bounce>
-          {offerText}
-        </TextTicker>
-      </TouchableOpacity>
-    );
-  };
 
 
   const renderBanner = ({ item }: { item: Banner }) => {
     const baseUrl = axiosInstance.defaults.baseURL;
-    const fileName = item.image.startsWith("/uploads/") ? item.image.replace("/uploads/", "") : item.image;
+
+    // ---- IMAGE FIX ----
+    let safeBanner = "https://via.placeholder.com/600";
+
+    if (item.image) {
+      let fileName = item.image;
+
+      // Already full URL
+      if (fileName.startsWith("http")) {
+        safeBanner = fileName;
+      }
+      // "/uploads/abc.jpg" → "abc.jpg"
+      else if (fileName.startsWith("/uploads/")) {
+        fileName = fileName.replace("/uploads/", "");
+        safeBanner = `${baseUrl}/file/download/${fileName}`;
+      }
+      // Just filename
+      else {
+        safeBanner = `${baseUrl}/file/download/${fileName}`;
+      }
+    }
 
 
     return (
       <TouchableOpacity
         style={styles.bannerContainer}
-        onPress={() => {
-          navigation.navigate('ProductList', {
+        onPress={() =>
+          navigation.navigate("ProductList", {
             categoryId: item.redirectTo,
-          });
-        }}
+          })
+        }
       >
         <Image
-          source={{ uri: `${baseUrl}/file/download/${fileName}` }}
+          source={{ uri: safeBanner }}
           style={styles.banner}
-          onError={(e) => console.log("Image failed to load:", e.nativeEvent.error)}
-          onLoad={() => console.log("Image loaded successfully:", `${baseUrl}/file/download/${fileName}`)}
+          resizeMode="cover"
+          onError={() => console.log("❌ Banner failed:", safeBanner)}
+          onLoad={() => console.log("✔ Banner loaded:", safeBanner)}
         />
+
         <View style={styles.bannerOverlay}>
           <Text style={styles.bannerTitle}>{item.title}</Text>
           <Text style={styles.bannerSubtitle}>{item.subtitle}</Text>
@@ -255,9 +224,6 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
       </TouchableOpacity>
     );
   };
-
-
- 
 
 
 
@@ -331,40 +297,33 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
         {/* WISHLIST */}
         {/* WISHLIST */}
         <TouchableOpacity
-          style={styles.favoriteButton}
-          onPress={async () => {
-            try {
-              // optimistic update: toggle local state immediately
-              setFeaturedProducts(prev =>
-                prev.map(p =>
-                  p.id === item.id ? { ...p, isFavorite: !p.isFavorite } : p
-                )
-              );
+  style={styles.favoriteButton}
+  onPress={async () => {
+    try {
+      // 1️⃣ Optimistic update
+      setFeaturedProducts(prev =>
+        prev.map(p =>
+          p.id === item.id ? { ...p, isFavorite: !p.isFavorite } : p
+        )
+      );
 
+      // 2️⃣ Backend toggle
+      await apiClient.toggleWishlist(String(item.id));
 
-              // Ensure we send number id
-             await apiClient.toggleWishlist(String(item.id));
+      // ✅ No need to fetch wishlist again
+    } catch (err) {
+      console.error("Wishlist toggle failed:", err);
 
+      // Revert if error
+      setFeaturedProducts(prev =>
+        prev.map(p =>
+          p.id === item.id ? { ...p, isFavorite: !p.isFavorite } : p
+        )
+      );
+    }
+  }}
+>
 
-
-
-              // Optionally reload to ensure full sync (can be omitted for snappier UI)
-              const wishlistIds = await apiClient.getWishlist();
-              const wishSet = new Set(wishlistIds.map(id => Number(id)));
-              setFeaturedProducts(prev =>
-                prev.map(p => ({ ...p, isFavorite: wishSet.has(Number(p.id)) }))
-              );
-            } catch (err) {
-              console.error("Wishlist toggle failed:", err);
-              // revert optimistic change on error
-              setFeaturedProducts(prev =>
-                prev.map(p =>
-                  p.id === item.id ? { ...p, isFavorite: !p.isFavorite } : p
-                )
-              );
-            }
-          }}
-        >
           <Icon
             name={item.isFavorite ? "heart" : "heart-outline"}
             size={20}
@@ -447,9 +406,9 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
       {/* Header */}
       <View style={styles.header}>
         <View>
-           <Text style={{ fontSize: 20, fontWeight: 'bold' }}>
-  Hello, {user && user.name ? user.name : 'Guest'}! 👋
-</Text>
+          <Text style={{ fontSize: 20, fontWeight: 'bold' }}>
+            Hello, {user && user.name ? user.name : 'Guest'}! 👋
+          </Text>
 
 
           <Text style={styles.headerSubtitle}>What would you like today?</Text>
@@ -470,8 +429,6 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
         </View>
       </View>
 
-      {/* Special Offer Ticker */}
-      {renderOfferTicker()}
 
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Banners */}
@@ -557,6 +514,7 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
           <TouchableOpacity style={styles.promoButton}>
             <Text style={styles.promoButtonText}>Shop Now</Text>
           </TouchableOpacity>
+          <FloatingCartButton />
         </View>
       </ScrollView>
 

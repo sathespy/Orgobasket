@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet,
   FlatList,
+  Alert,
   Image,
   TouchableOpacity,
   ActivityIndicator,
@@ -12,28 +13,94 @@ import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import { COLORS, FONTS, SPACING, SIZES, SHADOWS } from "../theme";
 import apiClient from "../api/apiClient";
 import { Product, Variant } from "../types";
+import axiosInstance, { BASE_URL } from "../api/axiosInstance";
+
 
 
 const ProductListScreen = ({ route, navigation }: any) => {
+
+  console.log("Route Params in AllProductsScreen:", route.params);
+
   const { categoryId, categoryName } = route.params || {};
+  const { products: passedProducts = [] } = route.params || {};
   const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);
-    
-  
+
   useEffect(() => {
-    loadProducts();
+    if (passedProducts.length > 0) {
+      setProducts(passedProducts);   // directly show home screen products
+      setLoading(false);
+      return;
+    }
+  }, [passedProducts]);
+
+
+  useEffect(() => {
+    if (categoryId) {
+      loadProductsByCategory(categoryId);
+    } else {
+      loadAllProducts();
+    }
   }, [categoryId]);
 
-  const loadProducts = async () => {
+  const loadAllProducts = async () => {
     try {
-      const data = await apiClient.getProductsByCategory(categoryId); // backend API
-      setProducts(data || []);
-    } catch (error) {
-      console.error("Error loading products:", error);
+      setLoading(true);
+      const data = await apiClient.getAllProducts();
+      setProducts(data);
+    } catch (err) {
+      console.error("Error loading products:", err);
     } finally {
       setLoading(false);
     }
   };
+
+  const loadProductsByCategory = async (categoryId: number) => {
+    try {
+      setLoading(true);
+      const data = await apiClient.getProductsByCategory(categoryId.toString());
+      setProducts(data);
+    } catch (err) {
+      console.error("Error loading category products:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
+  const toggleWishlist = async (productId: number) => {
+    try {
+      // Optimistic update
+      setProducts(prev =>
+        prev.map(p =>
+          Number(p.id) === productId ? { ...p, isFavorite: !p.isFavorite } : p
+        )
+      );
+
+      await apiClient.toggleWishlist(productId.toString());
+
+      // Fetch wishlist from backend
+      const wishlistItems = await apiClient.getWishlist();
+
+      // Backend returns array of products → extract ids
+      const wishSet = new Set(wishlistItems.map(p => Number(p.id)));
+
+      setProducts(prev =>
+        prev.map(p => ({ ...p, isFavorite: wishSet.has(Number(p.id)) }))
+      );
+    } catch (err) {
+      console.error("Wishlist toggle failed:", err);
+
+      // Revert UI if failed
+      setProducts(prev =>
+        prev.map(p =>
+          Number(p.id) === productId ? { ...p, isFavorite: !p.isFavorite } : p
+        )
+      );
+    }
+  };
+
+
 
   const renderProduct = ({ item }: { item: Product }) => {
     const variant: Variant | null = item.defaultVariant;
@@ -43,11 +110,27 @@ const ProductListScreen = ({ route, navigation }: any) => {
       return null;
     }
 
-    const safeImage =
-      variant.images?.length > 0
-        ? variant.images[0]
-        : "https://via.placeholder.com/300";
+    // Base URL for backend file downloads
+    const baseUrl = axiosInstance.defaults.baseURL;
 
+    // ---------- IMAGE HANDLING ----------
+    let safeImage = "https://via.placeholder.com/300";
+
+    if (variant.images?.length > 0) {
+      let img: any = variant.images[0]; // TypeScript-safe
+
+      // If backend returns an object { fileName, path }
+      if (typeof img === "object" && img !== null) {
+        img = img.path || img.fileName || "";
+      }
+
+      if (img.startsWith("http")) safeImage = img;
+      else if (img.startsWith("/uploads/"))
+        safeImage = `${baseUrl}/file/download/${img.replace("/uploads/", "")}`;
+      else safeImage = `${baseUrl}/file/download/${img}`;
+    }
+
+    // ---------- DISCOUNT ----------
     const discount =
       variant.mrp && variant.mrp > variant.price
         ? Math.round(((variant.mrp - variant.price) / variant.mrp) * 100)
@@ -73,10 +156,7 @@ const ProductListScreen = ({ route, navigation }: any) => {
         {/* Wishlist Button */}
         <TouchableOpacity
           style={styles.favoriteButton}
-          onPress={async () => {
-            await apiClient.toggleWishlist(Number(item.id));
-            loadProducts();
-          }}
+          onPress={() => toggleWishlist(Number(item.id))}
         >
           <Icon
             name={item.isFavorite ? "heart" : "heart-outline"}
@@ -84,6 +164,7 @@ const ProductListScreen = ({ route, navigation }: any) => {
             color={item.isFavorite ? COLORS.error : COLORS.textSecondary}
           />
         </TouchableOpacity>
+
 
         {/* PRODUCT INFO */}
         <View style={styles.productInfo}>
@@ -100,9 +181,7 @@ const ProductListScreen = ({ route, navigation }: any) => {
           {/* Price */}
           <View style={styles.priceContainer}>
             <Text style={styles.price}>₹{variant.price}</Text>
-            {variant.mrp && (
-              <Text style={styles.originalPrice}>₹{variant.mrp}</Text>
-            )}
+            {variant.mrp && <Text style={styles.originalPrice}>₹{variant.mrp}</Text>}
           </View>
 
           {/* Unit */}
@@ -112,7 +191,23 @@ const ProductListScreen = ({ route, navigation }: any) => {
           <TouchableOpacity
             style={styles.addButton}
             onPress={async () => {
-              await apiClient.addToCart(item.id, variant.id);
+              try {
+                const currentUser = await apiClient.getCurrentUser(); // ⬅ ADD THIS
+
+                if (!currentUser) {
+                  Alert.alert("Please login first");
+                  return;
+                }
+
+                const userId = Number(currentUser.id);
+                const productId = Number(item.id);
+                const variantId = Number(variant.id);
+
+                await apiClient.addToCart(userId, productId, variantId, 1);
+
+              } catch (err) {
+                console.error("Add to cart failed:", err);
+              }
             }}
           >
             <Icon name="cart-outline" size={16} color={COLORS.white} />
@@ -122,6 +217,7 @@ const ProductListScreen = ({ route, navigation }: any) => {
       </TouchableOpacity>
     );
   };
+
 
   if (loading) {
     return (

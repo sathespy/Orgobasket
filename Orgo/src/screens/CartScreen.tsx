@@ -13,6 +13,7 @@ import {
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import RazorpayCheckout from 'react-native-razorpay';
 
 import { COLORS, FONTS, SIZES, SPACING, SHADOWS } from '../theme';
 import { CartItem, User } from '../types';
@@ -64,6 +65,25 @@ function cartReducer(state: State, action: Action): State {
   }
 }
 
+const baseUrl = axiosInstance.defaults.baseURL;
+
+const getImageUrl = (img: string) => {
+  if (!img) return "https://via.placeholder.com/400";
+
+  // Already full URL
+  if (img.startsWith("http")) return img;
+
+  // Starts with /uploads/
+  if (img.startsWith("/uploads/")) {
+    const fileName = img.replace("/uploads/", "");
+    return `${baseUrl}/file/download/${fileName}`;
+  }
+
+  // fallback
+  return `${baseUrl}/file/download/${img}`;
+};
+
+
 const CartItemCard = ({ item, onDecrease, onIncrease, onRemove }: any) => {
   return (
     <View style={styles.card}>
@@ -97,6 +117,7 @@ const CartItemCard = ({ item, onDecrease, onIncrease, onRemove }: any) => {
   );
 };
 
+
 const CartScreen = () => {
   const navigation = useNavigation();
   const [state, dispatch] = useReducer(cartReducer, initialState);
@@ -107,13 +128,18 @@ const CartScreen = () => {
     try {
       const cartData = await apiClient.getCart(); // Use the real API call
       const formattedCart = (cartData || []).map((item: any) => ({
-        id: item.id,
+        id: item.id,                     // cartItemId
+        productId: item.productId,
+        variantId: item.variant?.id,     // <-- ADD THIS
         name: `${item.productName} ${item.variant?.variantName ? `(${item.variant.variantName})` : ''}`,
         price: Number(item.unitPrice || 0),
-        quantity: Number(item.quantity || 0), 
-        image: item.variant?.images?.[0] ? `${axiosInstance.defaults.baseURL}/file/download/${item.variant.images[0]}` : undefined,
-        category: 'Mock Category',
+        quantity: Number(item.quantity || 1),
+        image: item.variant?.images?.[0]
+          ? getImageUrl(item.variant.images[0])
+          : "https://via.placeholder.com/400",
+        category: item.categoryName || 'Product',
       }));
+
       dispatch({ type: 'SET_CART', payload: formattedCart });
     } catch (error) {
       console.error('Failed to refresh cart:', error);
@@ -123,30 +149,36 @@ const CartScreen = () => {
     }
   };
 
+  
+
   useFocusEffect(
     React.useCallback(() => {
       const initialize = async () => {
+
         const userJson = await AsyncStorage.getItem('user');
+
         if (userJson) {
-          const user = await apiClient.getCurrentUser();
-          const currentUserId = user?.id;
+          const user = JSON.parse(userJson);
+          const currentUserId = user?.id; // ✅ FIXED (use correct ID)
+
           if (currentUserId) {
             dispatch({
               type: 'SET_USER',
               payload: {
-                userId: String(currentUserId),
-                name: user.name || '',
-                email: user.email || '',
-                phone: user.phone || '',
+                userId: currentUserId,
+                name: user.name || '',   // ✅ FIXED
+                email: user.email || '', // ✅ FIXED
+                phone: user.phone || '', // ✅ FIXED
               },
             });
-            refreshCart(String(currentUserId));
+
+            refreshCart(currentUserId); // ✅ now loads correct user cart
           }
         } else {
-          // Not logged in, show empty cart and prompt
           dispatch({ type: 'SET_LOADING', payload: false });
         }
       };
+
       initialize();
     }, [])
   );
@@ -155,7 +187,7 @@ const CartScreen = () => {
     const item = cart.find((i) => i.id === id);
     if (!item || !userId) return;
     const nextQty = Math.max(1, item.quantity - 1);
-    await apiClient.updateCartItem(Number(id), nextQty);
+    await apiClient.updateCartItem(String(id), nextQty);
     refreshCart(userId);
   };
 
@@ -163,13 +195,13 @@ const CartScreen = () => {
     const item = cart.find((i) => i.id === id);
     if (!item || !userId) return;
     const nextQty = item.quantity + 1;
-    await apiClient.updateCartItem(Number(id), nextQty);
+    await apiClient.updateCartItem(String(id), nextQty);
     refreshCart(userId);
   };
 
   const handleRemoveItem = async (id: string) => {
     if (!userId) return;
-    await apiClient.removeFromCart(Number(id));
+    await apiClient.removeFromCart(String(id));
     refreshCart(userId);
   };
 
@@ -226,7 +258,7 @@ const CartScreen = () => {
               style={styles.input}
               value={customerDetails.name}
               placeholder="Full Name"
-              // onChangeText={(text) => ...}
+            // onChangeText={(text) => ...}
             />
           </View>
           <View style={styles.inputGroup}>
@@ -236,7 +268,7 @@ const CartScreen = () => {
               value={customerDetails.email}
               placeholder="Email Address"
               keyboardType="email-address"
-              // onChangeText={(text) => ...}
+            // onChangeText={(text) => ...}
             />
           </View>
           <View style={styles.inputGroup}>
@@ -246,7 +278,7 @@ const CartScreen = () => {
               value={customerDetails.phone}
               placeholder="Phone Number"
               keyboardType="phone-pad"
-              // onChangeText={(text) => ...}
+            // onChangeText={(text) => ...}
             />
           </View>
           {/* Add Address fields and map logic here */}
