@@ -34,41 +34,40 @@ const ProductListScreen = ({ route, navigation }: any) => {
   }, [passedProducts]);
 
 
- useEffect(() => {
-  if (categoryId) {
-    loadProductsByCategory(categoryId);
-  } else {
-    loadAllProducts();
-  }
-}, [categoryId]);
+  useEffect(() => {
+    if (categoryId) {
+      loadProductsByCategory(categoryId);
+    } else {
+      loadAllProducts();
+    }
+  }, [categoryId]);
 
-const loadAllProducts = async () => {
-  try {
-    setLoading(true);
-    const data = await apiClient.getAllProducts();
-    setProducts(data);
-  } catch (err) {
-    console.error("Error loading products:", err);
-  } finally {
-    setLoading(false);
-  }
-};
+  const loadAllProducts = async () => {
+    try {
+      setLoading(true);
+      const data = await apiClient.getAllProducts();
+      setProducts(data);
+    } catch (err) {
+      console.error("Error loading products:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-const loadProductsByCategory = async (categoryId: number) => {
-  try {
-    setLoading(true);
-    const data = await apiClient.getProductsByCategory(categoryId);
-    setProducts(data);
-  } catch (err) {
-    console.error("Error loading category products:", err);
-  } finally {
-    setLoading(false);
-  }
-};
+  const loadProductsByCategory = async (categoryId: number) => {
+    try {
+      setLoading(true);
+      const data = await apiClient.getProductsByCategory(categoryId.toString());
+      setProducts(data);
+    } catch (err) {
+      console.error("Error loading category products:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
 
-
-  const toggleWishlist = async (productId: number) => {
+const toggleWishlist = async (productId: number) => {
   try {
     // Optimistic update
     setProducts(prev =>
@@ -77,17 +76,21 @@ const loadProductsByCategory = async (categoryId: number) => {
       )
     );
 
-    await apiClient.toggleWishlist(productId);
+    await apiClient.toggleWishlist(productId.toString());
 
-    // Sync with backend
-    const wishlistIds = await apiClient.getWishlist();
-    const wishSet = new Set(wishlistIds.map(id => Number(id)));
+    // Fetch wishlist from backend
+    const wishlistItems = await apiClient.getWishlist();
+
+    // Backend returns array of products → extract ids
+    const wishSet = new Set(wishlistItems.map(p => Number(p.id)));
+
     setProducts(prev =>
       prev.map(p => ({ ...p, isFavorite: wishSet.has(Number(p.id)) }))
     );
   } catch (err) {
     console.error("Wishlist toggle failed:", err);
-    // Revert on error
+
+    // Revert UI if failed
     setProducts(prev =>
       prev.map(p =>
         Number(p.id) === productId ? { ...p, isFavorite: !p.isFavorite } : p
@@ -95,6 +98,7 @@ const loadProductsByCategory = async (categoryId: number) => {
     );
   }
 };
+
 
 
   const renderProduct = ({ item }: { item: Product }) => {
@@ -183,7 +187,7 @@ const loadProductsByCategory = async (categoryId: number) => {
           <Text style={styles.unit}>{variant.variantName}</Text>
 
           {/* Add Button */}
-          <TouchableOpacity
+          {/* <TouchableOpacity
             style={styles.addButton}
             onPress={async () => {
               try {
@@ -195,7 +199,7 @@ const loadProductsByCategory = async (categoryId: number) => {
           >
             <Icon name="cart-outline" size={16} color={COLORS.white} />
             <Text style={styles.addButtonText}>Add</Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
       </TouchableOpacity>
     );

@@ -79,12 +79,13 @@ const apiClient = {
   // --- Data Fetching ---
   async getBanners(): Promise<any[]> {
     const response = await axiosInstance.get('/banners');
-    return response.data.data;
+     console.log("📢 Banners API Response:", response.data);
+    return response.data;
   },
 
   async getCategories(): Promise<any[]> {
     const response = await axiosInstance.get('/api/categories');
-    return response.data.data;
+    return response.data;
   },
 
   // ==============================
@@ -208,11 +209,15 @@ async clearCart(userId: number): Promise<void> {
   },
 
   async getWishlist(): Promise<Product[]> {
-    const user = await this.getCurrentUser();
-    if (!user) return [];
-    const response = await axiosInstance.get(`/api/user/${user.id}/wishlist`);
-    return response.data || [];
-  },
+  const user = await this.getCurrentUser();
+  if (!user) return [];
+
+  const response = await axiosInstance.get(`/api/user/${user.id}/wishlist`);
+
+  // Ensure we always return an array of valid products
+  const products: Product[] = response.data || [];
+  return products.filter(p => p && p.id != null); // ✅ filter out null/undefined
+},
 
   // async addToCart(productId: string, quantity: number = 1): Promise<void> {
   //   const user = await this.getCurrentUser();

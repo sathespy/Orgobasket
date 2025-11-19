@@ -14,7 +14,7 @@ import {
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, FONTS, SPACING, SIZES, SHADOWS } from '../theme';
 import apiClient from '../api/apiClient';
-import { Product, Category, Banner,User } from '../types';
+import { Product, Category, Banner, User } from '../types';
 import axiosInstance, { BASE_URL } from "../api/axiosInstance";
 
 import { useFocusEffect } from '@react-navigation/native';
@@ -28,7 +28,7 @@ const HomeScreen = ({ navigation }: any) => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [user, setUser] = useState<any>(null);
-const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
 
 
   useEffect(() => {
@@ -52,7 +52,7 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
       refreshWishlist();
     }, [])
   );
-   const loadData = async () => {
+  const loadData = async () => {
     setLoading(true);
 
     let bannersData: Banner[] = [];
@@ -61,79 +61,108 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
     let userData: User | null = null;
     let wishlistIds: number[] = [];
 
-  try {
-    bannersData = await apiClient.getBanners();
-  } catch (err) {
-    console.error("Failed to load banners:", err);
-  }
+    try {
+      bannersData = await apiClient.getBanners();
+      console.log("🔥 Banners from API:", bannersData);
+    } catch (err) {
+      console.error("Failed to load banners:", err);
+    }
 
-  try {
-    categoriesData = await apiClient.getCategories();
-  } catch (err) {
-    console.error("Failed to load categories:", err);
-  }
+    try {
+      categoriesData = await apiClient.getCategories();
+    } catch (err) {
+      console.error("Failed to load categories:", err);
+    }
 
-  try {
-    productsData = await apiClient.getFeaturedProducts();
-  } catch (err) {
-    console.error("Failed to load featured products:", err);
-  }
+    try {
+      productsData = await apiClient.getFeaturedProducts();
+    } catch (err) {
+      console.error("Failed to load featured products:", err);
+    }
 
-  try {
-    userData = await apiClient.getCurrentUser();
-  } catch (err) {
-    console.error("Failed to load current user:", err);
-  }
+    try {
+      userData = await apiClient.getCurrentUser();
+    } catch (err) {
+      console.error("Failed to load current user:", err);
+    }
 
- try {
-  const wishlistProducts: Product[] = await apiClient.getWishlist();
-  const wishlistIds: number[] = wishlistProducts.map(p => Number(p.id)); // ✅ Extract IDs
-  const wishSet = new Set(wishlistIds);
+    // FIX HERE
+    try {
+      const wishlistProducts: Product[] = await apiClient.getWishlist();
+      wishlistIds = wishlistProducts.map(p => Number(p.id)); //  ← FIXED
+      const wishSet = new Set(wishlistIds);
 
-  setFeaturedProducts(prev =>
-    prev.map(p => ({ ...p, isFavorite: wishSet.has(Number(p.id)) }))
-  );
-} catch (err) {
-  console.error("Failed to load wishlist:", err);
-}
+      setFeaturedProducts(prev =>
+        prev.map(p => ({ ...p, isFavorite: wishSet.has(Number(p.id)) }))
+      );
+    } catch (err) {
+      console.error("Failed to load wishlist:", err);
+    }
 
+    // Update state
+    console.log("📢 Setting banners now:", bannersData);
+    setBanners(bannersData);            // << THIS WILL FINALLY RUN
 
-  // Update state
-  setBanners(bannersData);
-  setCategories(categoriesData);
+    setCategories(categoriesData);
 
-  const wishSet = new Set(wishlistIds.map(id => Number(id)));
-  const productsWithFav = (productsData || []).map((p: Product) => ({
-    ...p,
-    isFavorite: wishSet.has(Number(p.id)),
-  }));
+    const wishSet = new Set(wishlistIds.map(id => Number(id)));
 
-  setFeaturedProducts(productsWithFav);
-  setUser(userData);
-  setCurrentUser(userData);
+    const productsWithFav = (productsData || []).map((p: Product) => ({
+      ...p,
+      isFavorite: wishSet.has(Number(p.id)),
+    }));
 
-  setLoading(false);
-};
+    setFeaturedProducts(productsWithFav);
+    setUser(userData);
+    setCurrentUser(userData);
+
+    setLoading(false);
+
+    console.log("📢 banners state after set: ", bannersData);
+  };
+
 
   const renderBanner = ({ item }: { item: Banner }) => {
     const baseUrl = axiosInstance.defaults.baseURL;
-    const fileName = item.image.startsWith("/uploads/") ? item.image.replace("/uploads/", "") : item.image;
+
+    // ---- IMAGE FIX ----
+    let safeBanner = "https://via.placeholder.com/600";
+
+    if (item.image) {
+      let fileName = item.image;
+
+      // Already full URL
+      if (fileName.startsWith("http")) {
+        safeBanner = fileName;
+      }
+      // "/uploads/abc.jpg" → "abc.jpg"
+      else if (fileName.startsWith("/uploads/")) {
+        fileName = fileName.replace("/uploads/", "");
+        safeBanner = `${baseUrl}/file/download/${fileName}`;
+      }
+      // Just filename
+      else {
+        safeBanner = `${baseUrl}/file/download/${fileName}`;
+      }
+    }
 
     return (
       <TouchableOpacity
         style={styles.bannerContainer}
-        onPress={() => {
-          navigation.navigate('ProductList', {
+        onPress={() =>
+          navigation.navigate("ProductList", {
             categoryId: item.redirectTo,
-          });
-        }}
+          })
+        }
       >
         <Image
-          source={{ uri: `${baseUrl}/file/download/${fileName}` }}
+          source={{ uri: safeBanner }}
           style={styles.banner}
-          onError={(e) => console.log("Image failed to load:", e.nativeEvent.error)}
-          onLoad={() => console.log("Image loaded successfully:", `${baseUrl}/file/download/${fileName}`)}
+          resizeMode="cover"
+          onError={() => console.log("❌ Banner failed:", safeBanner)}
+          onLoad={() => console.log("✔ Banner loaded:", safeBanner)}
         />
+
         <View style={styles.bannerOverlay}>
           <Text style={styles.bannerTitle}>{item.title}</Text>
           <Text style={styles.bannerSubtitle}>{item.subtitle}</Text>
@@ -172,7 +201,7 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
     );
   };
 
-  
+
 
 
   const renderProduct = ({ item }: { item: Product }) => {
@@ -206,6 +235,7 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
       }
     }
 
+    
     // ---------- DISCOUNT ----------
     const discount = variant.mrp
       ? Math.round(((variant.mrp - variant.price) / variant.mrp) * 100)
@@ -237,18 +267,29 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
           style={styles.favoriteButton}
           onPress={async () => {
             try {
-              // optimistic update: toggle local state immediately
+              // optimistic update
               setFeaturedProducts(prev =>
                 prev.map(p =>
                   p.id === item.id ? { ...p, isFavorite: !p.isFavorite } : p
                 )
               );
 
-              // Ensure we send number id
-             await apiClient.toggleWishlist(String(item.id));
+              // Get current user (to debug URL)
+              const user = await apiClient.getCurrentUser();
 
+              // 🔥 DEBUG PRINTS — ADD THESE LINES
+              console.log("👉 Toggling wishlist for product:", item.id);
+              console.log("👉 User ID:", user?.id);
+              console.log("👉 API Path:", `/api/user/${user?.id}/wishlist/toggle`);
+              console.log(
+                "🌐 Full URL:",
+                axiosInstance.defaults.baseURL + `/api/user/${user?.id}/wishlist/toggle`
+              );
 
-              // Optionally reload to ensure full sync (can be omitted for snappier UI)
+              // actual API call
+              await apiClient.toggleWishlist(String(item.id));
+
+              // sync with backend
               const wishlistIds = await apiClient.getWishlist();
               const wishSet = new Set(wishlistIds.map(id => Number(id)));
               setFeaturedProducts(prev =>
@@ -256,7 +297,8 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
               );
             } catch (err) {
               console.error("Wishlist toggle failed:", err);
-              // revert optimistic change on error
+
+              // revert optimistic change
               setFeaturedProducts(prev =>
                 prev.map(p =>
                   p.id === item.id ? { ...p, isFavorite: !p.isFavorite } : p
@@ -264,6 +306,7 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
               );
             }
           }}
+
         >
           <Icon
             name={item.isFavorite ? "heart" : "heart-outline"}
@@ -338,9 +381,9 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
       {/* Header */}
       <View style={styles.header}>
         <View>
-           <Text style={{ fontSize: 20, fontWeight: 'bold' }}>
-  Hello, {user && user.name ? user.name : 'Guest'}! 👋
-</Text>
+          <Text style={{ fontSize: 20, fontWeight: 'bold' }}>
+            Hello, {user && user.name ? user.name : 'Guest'}! 👋
+          </Text>
 
           <Text style={styles.headerSubtitle}>What would you like today?</Text>
         </View>
@@ -438,7 +481,7 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
           <TouchableOpacity style={styles.promoButton}>
             <Text style={styles.promoButtonText}>Shop Now</Text>
           </TouchableOpacity>
-          <FloatingCartButton/>
+          <FloatingCartButton />
         </View>
       </ScrollView>
     </View>
