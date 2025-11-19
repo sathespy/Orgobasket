@@ -213,7 +213,6 @@ const ProductListScreen = ({ route, navigation }: any) => {
             <Icon name="cart-outline" size={16} color={COLORS.white} />
             <Text style={styles.addButtonText}>Add</Text>
           </TouchableOpacity>
-
         </View>
       </TouchableOpacity>
     );

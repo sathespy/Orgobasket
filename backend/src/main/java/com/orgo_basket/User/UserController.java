@@ -117,4 +117,29 @@ public class UserController {
     public String unblockUser(@PathVariable Long id) {
        return userService.unblockUser(id);
     }
+    
+    @PostMapping("/{userId}/wishlist/toggle")
+    public ResponseEntity<?> toggleWishlist(
+            @PathVariable Long userId,
+            @RequestBody Map<String, Long> payload) {
+
+        Long productId = payload.get("productId");
+        if (productId == null) {
+            return ResponseEntity.badRequest().body("productId is required");
+        }
+
+        Wishlist existing = wishlistRepo.findByUserIdAndProductId(userId, productId);
+
+        if (existing != null) {
+            wishlistRepo.delete(existing);
+            return ResponseEntity.ok(Map.of("message", "Removed from wishlist"));
+        } else {
+            Wishlist newWishlist = new Wishlist();
+            newWishlist.setUserId(userId);
+            newWishlist.setProductId(productId);
+            wishlistRepo.save(newWishlist);
+            return ResponseEntity.ok(Map.of("message", "Added to wishlist"));
+        }
+    }
+
 }

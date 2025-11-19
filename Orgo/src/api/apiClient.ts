@@ -114,11 +114,23 @@ async getProductById(id: string): Promise<Product> {
 },
 
 async searchProducts(query: string): Promise<Product[]> {
-  const response = await axiosInstance.get(`/api/products/search?query=${encodeURIComponent(query)}`);
-  return response.data.content.map((p: Product) => ({
-    ...p,
-    isFavorite: Math.random() > 0.8,
-  }));
+  const response = await axiosInstance.get(
+    `/api/products/search?query=${encodeURIComponent(query)}`
+  );
+
+  // Handle different possible response formats
+  const products: Product[] =
+    response.data?.content ||  // Spring Page style
+    response.data?.data ||     // Sometimes wrapped in 'data'
+    response.data || [];       // Fallback if it's already an array
+
+  // Ensure we filter out null or missing ids
+  return products
+    .filter((p: any) => p && p.id != null)
+    .map((p: Product) => ({
+      ...p,
+      isFavorite: Math.random() > 0.8,
+    }));
 },
 
 async getFeaturedProducts(): Promise<Product[]> {
@@ -195,19 +207,6 @@ async getFeaturedProducts(): Promise<Product[]> {
   //   return response.data.data;
   // },
 
-  async toggleWishlist(productId: string): Promise<void> {
-    const user = await this.getCurrentUser();
-    if (!user) return;
-    await axiosInstance.post(`/api/user/${user.id}/wishlist/toggle`, { productId });
-  },
-
-  async getWishlist(): Promise<Product[]> {
-    const user = await this.getCurrentUser();
-    if (!user) return [];
-    const response = await axiosInstance.get(`/api/user/${user.id}/wishlist`);
-    return response.data || [];
-  },
-
   async addToCart(userId: number, productId: number, variantId: number, quantity: number = 1): Promise<void> {
 
   const payload = {
@@ -220,6 +219,66 @@ async getFeaturedProducts(): Promise<Product[]> {
   // Backend endpoint (correct)
   await axiosInstance.post('/api/cart', payload);
 },
+
+ async toggleWishlist(productId: string): Promise<void> {
+  const user = await this.getCurrentUser();
+  if (!user) return;
+
+  try {
+    const response = await axiosInstance.post(`/api/user/${user.id}/wishlist/toggle`, { productId });
+    console.log(response.data.message);
+  } catch (error: any) {
+    console.error('Wishlist toggle failed:', error.response?.data || error.message);
+  }
+},
+ // Fetch wishlist from backend
+async getWishlist(): Promise<Product[]> {
+  try {
+    const user = await this.getCurrentUser();
+    console.log("Current user:", user);
+    if (!user) return [];
+
+    const response = await axiosInstance.get(`/api/user/${user.id}/wishlist`);
+    const data = response.data;
+    console.log("Raw wishlist data:", data);
+
+    // Only include items with valid productId
+    const wishlistProducts: Product[] = data
+      .filter((w: any) => w.productId != null)  // skip invalid entries
+      .map((w: any) => ({
+        id: String(w.productId),
+        name: w.productName || "Unknown Product",
+        imageUrl: w.imageUrl || "https://via.placeholder.com/150",
+        defaultVariant: null,
+        isFavorite: true,
+      }));
+
+    console.log("Transformed wishlist products:", wishlistProducts);
+
+    return wishlistProducts;
+  } catch (err) {
+    console.error("Failed to fetch wishlist:", err);
+    return [];
+  }
+},
+
+// Check if a product is in wishlist
+async isInWishlist(productId: string): Promise<boolean> {
+  try {
+    const wishlist = await this.getWishlist(); // fetch wishlist
+    console.log("Wishlist in isInWishlist():", wishlist);
+
+    const exists = wishlist.some((p: Product) => p.id === productId);
+    console.log(`Product ${productId} in wishlist?`, exists);
+
+    return exists;
+  } catch (err) {
+    console.error("Error in isInWishlist():", err);
+    return false;
+  }
+},
+
+
 
 
   async updateCartItem(cartItemId: string, quantity: number): Promise<void> {

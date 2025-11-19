@@ -17,4 +17,5 @@ public class Wishlist {
     private Long userId;
     private String productName;
     private String imageUrl;
+    private Long productId;
 }

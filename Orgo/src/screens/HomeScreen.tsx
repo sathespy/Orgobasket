@@ -36,90 +36,88 @@ const HomeScreen = ({ navigation }: any) => {
   }, []);
 
 
-  useFocusEffect(
-    useCallback(() => {
-      const refreshWishlist = async () => {
-        try {
-          const wishlistIds = await apiClient.getWishlist();
-          const wishSet = new Set(wishlistIds.map(id => Number(id)));
-          setFeaturedProducts(prev =>
-            prev.map(p => ({ ...p, isFavorite: wishSet.has(Number(p.id)) }))
-          );
-        } catch (err) {
-          console.error("Failed to refresh wishlist:", err);
-        }
-      };
-      refreshWishlist();
-    }, [])
-  );
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     const refreshWishlist = async () => {
+  //       try {
+  //         const wishlistIds = await apiClient.getWishlist();
+  //         const wishSet = new Set(wishlistIds.map(id => Number(id)));
+  //         setFeaturedProducts(prev =>
+  //           prev.map(p => ({ ...p, isFavorite: wishSet.has(Number(p.id)) }))
+  //         );
+  //       } catch (err) {
+  //         console.error("Failed to refresh wishlist:", err);
+  //       }
+  //     };
+  //     refreshWishlist();
+  //   }, [])
+  // );
   const loadData = async () => {
-    setLoading(true);
+  setLoading(true);
 
-    let bannersData: Banner[] = [];
-    let categoriesData: Category[] = [];
-    let productsData: Product[] = [];
-    let userData: User | null = null;
-    let wishlistIds: number[] = [];
+  let bannersData: Banner[] = [];
+  let categoriesData: Category[] = [];
+  let productsData: Product[] = [];
+  let userData: User | null = null;
+  let wishlistIds: number[] = []; // 👈 only once
 
-    try {
-      bannersData = await apiClient.getBanners();
-      console.log("🔥 Banners from API:", bannersData);
-    } catch (err) {
-      console.error("Failed to load banners:", err);
-    }
+  // Load banners
+  try {
+    bannersData = await apiClient.getBanners();
+    console.log("🔥 Banners from API:", bannersData);
+  } catch (err) {
+    console.error("Failed to load banners:", err);
+  }
 
-    try {
-      categoriesData = await apiClient.getCategories();
-    } catch (err) {
-      console.error("Failed to load categories:", err);
-    }
+  // Load categories
+  try {
+    categoriesData = await apiClient.getCategories();
+  } catch (err) {
+    console.error("Failed to load categories:", err);
+  }
 
-    try {
-      productsData = await apiClient.getFeaturedProducts();
-    } catch (err) {
-      console.error("Failed to load featured products:", err);
-    }
+  // Load featured products
+  try {
+    productsData = await apiClient.getFeaturedProducts();
+  } catch (err) {
+    console.error("Failed to load featured products:", err);
+  }
 
-    try {
-      userData = await apiClient.getCurrentUser();
-    } catch (err) {
-      console.error("Failed to load current user:", err);
-    }
+  // Load current user
+  try {
+    userData = await apiClient.getCurrentUser();
+  } catch (err) {
+    console.error("Failed to load current user:", err);
+  }
 
-    // FIX HERE
-    try {
-      const wishlistProducts: Product[] = await apiClient.getWishlist();
-      wishlistIds = wishlistProducts.map(p => Number(p.id)); //  ← FIXED
-      const wishSet = new Set(wishlistIds);
+  // Load wishlist (Product[] from backend)
+  try {
+    const wishlistProducts: Product[] = await apiClient.getWishlist(); // Product[]
+    wishlistIds = wishlistProducts.map(p => Number(p.id)); // ✅ assign to outer variable
+    console.log("Wishlist IDs:", wishlistIds);
+  } catch (err) {
+    console.error("Failed to load wishlist:", err);
+  }
 
-      setFeaturedProducts(prev =>
-        prev.map(p => ({ ...p, isFavorite: wishSet.has(Number(p.id)) }))
-      );
-    } catch (err) {
-      console.error("Failed to load wishlist:", err);
-    }
+  // Convert wishlist IDs to Set for quick lookup
+  const wishSet = new Set(wishlistIds);
 
-    // Update state
-    console.log("📢 Setting banners now:", bannersData);
-    setBanners(bannersData);            // << THIS WILL FINALLY RUN
+  // Mark featured products as favorite
+  const productsWithFav = (productsData || []).map((p: Product) => ({
+    ...p,
+    isFavorite: wishSet.has(Number(p.id)), // heart toggle
+  }));
 
-    setCategories(categoriesData);
+  // Update all states
+  setBanners(bannersData);
+  setCategories(categoriesData);
+  setFeaturedProducts(productsWithFav);
+  setUser(userData);
+  setCurrentUser(userData);
 
-    const wishSet = new Set(wishlistIds.map(id => Number(id)));
+  setLoading(false);
+};
 
-    const productsWithFav = (productsData || []).map((p: Product) => ({
-      ...p,
-      isFavorite: wishSet.has(Number(p.id)),
-    }));
-
-    setFeaturedProducts(productsWithFav);
-    setUser(userData);
-    setCurrentUser(userData);
-
-    setLoading(false);
-
-    console.log("📢 banners state after set: ", bannersData);
-  };
 
 
   const renderBanner = ({ item }: { item: Banner }) => {
@@ -235,7 +233,6 @@ const HomeScreen = ({ navigation }: any) => {
       }
     }
 
-    
     // ---------- DISCOUNT ----------
     const discount = variant.mrp
       ? Math.round(((variant.mrp - variant.price) / variant.mrp) * 100)
@@ -264,50 +261,33 @@ const HomeScreen = ({ navigation }: any) => {
 
         {/* WISHLIST */}
         <TouchableOpacity
-          style={styles.favoriteButton}
-          onPress={async () => {
-            try {
-              // optimistic update
-              setFeaturedProducts(prev =>
-                prev.map(p =>
-                  p.id === item.id ? { ...p, isFavorite: !p.isFavorite } : p
-                )
-              );
+  style={styles.favoriteButton}
+  onPress={async () => {
+    try {
+      // 1️⃣ Optimistic update
+      setFeaturedProducts(prev =>
+        prev.map(p =>
+          p.id === item.id ? { ...p, isFavorite: !p.isFavorite } : p
+        )
+      );
 
-              // Get current user (to debug URL)
-              const user = await apiClient.getCurrentUser();
+      // 2️⃣ Backend toggle
+      await apiClient.toggleWishlist(String(item.id));
 
-              // 🔥 DEBUG PRINTS — ADD THESE LINES
-              console.log("👉 Toggling wishlist for product:", item.id);
-              console.log("👉 User ID:", user?.id);
-              console.log("👉 API Path:", `/api/user/${user?.id}/wishlist/toggle`);
-              console.log(
-                "🌐 Full URL:",
-                axiosInstance.defaults.baseURL + `/api/user/${user?.id}/wishlist/toggle`
-              );
+      // ✅ No need to fetch wishlist again
+    } catch (err) {
+      console.error("Wishlist toggle failed:", err);
 
-              // actual API call
-              await apiClient.toggleWishlist(String(item.id));
+      // Revert if error
+      setFeaturedProducts(prev =>
+        prev.map(p =>
+          p.id === item.id ? { ...p, isFavorite: !p.isFavorite } : p
+        )
+      );
+    }
+  }}
+>
 
-              // sync with backend
-              const wishlistIds = await apiClient.getWishlist();
-              const wishSet = new Set(wishlistIds.map(id => Number(id)));
-              setFeaturedProducts(prev =>
-                prev.map(p => ({ ...p, isFavorite: wishSet.has(Number(p.id)) }))
-              );
-            } catch (err) {
-              console.error("Wishlist toggle failed:", err);
-
-              // revert optimistic change
-              setFeaturedProducts(prev =>
-                prev.map(p =>
-                  p.id === item.id ? { ...p, isFavorite: !p.isFavorite } : p
-                )
-              );
-            }
-          }}
-
-        >
           <Icon
             name={item.isFavorite ? "heart" : "heart-outline"}
             size={20}
