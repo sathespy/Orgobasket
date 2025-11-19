@@ -17,8 +17,7 @@ import { Product, Category, Banner } from '../types';
 import axiosInstance, { BASE_URL } from "../api/axiosInstance";
 
 import { useFocusEffect } from '@react-navigation/native';
-
-
+import FloatingCartButton from '../screens/FloatingCartButton';
 const { width } = Dimensions.get('window');
 const BANNER_WIDTH = width - SPACING.md * 2;
 
@@ -198,7 +197,6 @@ const HomeScreen = ({ navigation }: any) => {
         )}
 
         {/* WISHLIST */}
-        {/* WISHLIST */}
         <TouchableOpacity
           style={styles.favoriteButton}
           onPress={async () => {
@@ -211,7 +209,7 @@ const HomeScreen = ({ navigation }: any) => {
               );
 
               // Ensure we send number id
-              await apiClient.toggleWishlist(Number(item.id));
+              await apiClient.toggleWishlist(item.id.toString());
 
               // Optionally reload to ensure full sync (can be omitted for snappier UI)
               const wishlistIds = await apiClient.getWishlist();
@@ -384,6 +382,7 @@ const HomeScreen = ({ navigation }: any) => {
           <TouchableOpacity style={styles.promoButton}>
             <Text style={styles.promoButtonText}>Shop Now</Text>
           </TouchableOpacity>
+          <FloatingCartButton/>
         </View>
       </ScrollView>
     </View>

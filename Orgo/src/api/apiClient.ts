@@ -96,6 +96,17 @@ const apiClient = {
     return response.data.data;
   },
 
+  async getSpecialOffers(): Promise<any[]> {
+    const response = await axiosInstance.get('/api/special-offers/active/light');
+    return response.data || [];
+  },
+
+  async claimSpecialOffer(offerId: number): Promise<any> {
+    const user = await this.getCurrentUser();
+    if (!user) throw new Error("User not authenticated");
+    return await axiosInstance.post(`/api/cart/add-offer/${user.id}/${offerId}`);
+  },
+
   async searchProducts(query: string): Promise<Product[]> {
     const response = await axiosInstance.get(`/api/products/search?q=${query}`);
     return response.data.data;
@@ -174,7 +185,6 @@ const apiClient = {
 
 export default apiClient;
 
-
 export const loginWithPassword = async (emailOrPhone: string, password: string) => {
   const payload = { emailOrPhone, password };
   try {
@@ -183,8 +193,9 @@ export const loginWithPassword = async (emailOrPhone: string, password: string) 
     console.log('--- Received Login Response from Backend ---', JSON.stringify(response.data, null, 2));
 
     if (response.data.success) {
-      const { token, data, name } = response.data;
-      const userData = { id: data, name };
+      const { token, data: userId, name } = response.data;
+      // Consistent shape: user.id is primitive id
+      const userData = { id: userId, name };
       await AsyncStorage.setItem('token', token);
       await AsyncStorage.setItem('user', JSON.stringify(userData));
     }
@@ -194,6 +205,7 @@ export const loginWithPassword = async (emailOrPhone: string, password: string) 
     throw error;
   }
 };
+
 
 export const updateProfile = async (userId: string, profileData: Partial<User>) => {
   const response = await axiosInstance.put(`/api/auth/profile/${userId}`, profileData);

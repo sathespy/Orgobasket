@@ -17,19 +17,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { COLORS, FONTS, SIZES, SPACING, SHADOWS } from '../theme';
 import { CartItem, User } from '../types';
 import apiClient from '../api/apiClient'; // Assuming you have cart functions here
-
-// Mock API functions for now, replace with your actual apiClient calls
-const getUserCart = async (userId: string): Promise<any[]> => {
-  // Replace with: return apiClient.getCart(userId);
-  console.log('Fetching cart for user:', userId);
-  return [];
-};
-const updateCartItem = async (itemId: string, quantity: number) => {
-  console.log(`Updating item ${itemId} to quantity ${quantity}`);
-};
-const removeCartItem = async (itemId: string) => {
-  console.log(`Removing item ${itemId}`);
-};
+import axiosInstance from '../api/axiosInstance';
 
 // State Management with useReducer (similar to your web code)
 type State = {
@@ -117,14 +105,13 @@ const CartScreen = () => {
   const refreshCart = async (currentUserId: string) => {
     dispatch({ type: 'SET_LOADING', payload: true });
     try {
-      const cartData = await getUserCart(currentUserId);
-      // This is a mock structure. Adjust to your actual API response.
+      const cartData = await apiClient.getCart(); // Use the real API call
       const formattedCart = (cartData || []).map((item: any) => ({
         id: item.id,
         name: `${item.productName} ${item.variant?.variantName ? `(${item.variant.variantName})` : ''}`,
         price: Number(item.unitPrice || 0),
-        quantity: Number(item.quantity || 0),
-        image: item.variant?.images?.[0] ? `http://10.217.148.22:50013/file/download/${item.variant.images[0]}` : undefined,
+        quantity: Number(item.quantity || 0), 
+        image: item.variant?.images?.[0] ? `${axiosInstance.defaults.baseURL}/file/download/${item.variant.images[0]}` : undefined,
         category: 'Mock Category',
       }));
       dispatch({ type: 'SET_CART', payload: formattedCart });
@@ -168,7 +155,7 @@ const CartScreen = () => {
     const item = cart.find((i) => i.id === id);
     if (!item || !userId) return;
     const nextQty = Math.max(1, item.quantity - 1);
-    await updateCartItem(id, nextQty);
+    await apiClient.updateCartItem(id, nextQty);
     refreshCart(userId);
   };
 
@@ -176,13 +163,13 @@ const CartScreen = () => {
     const item = cart.find((i) => i.id === id);
     if (!item || !userId) return;
     const nextQty = item.quantity + 1;
-    await updateCartItem(id, nextQty);
+    await apiClient.updateCartItem(id, nextQty);
     refreshCart(userId);
   };
 
   const handleRemoveItem = async (id: string) => {
     if (!userId) return;
-    await removeCartItem(id);
+    await apiClient.removeFromCart(id);
     refreshCart(userId);
   };
 
