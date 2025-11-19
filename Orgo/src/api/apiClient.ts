@@ -67,13 +67,10 @@ class ApiClient {
   // PRODUCTS
   // ============================================
    // ✅ Get all products (paged)
-  async getAllProducts(page: number = 0, size: number = 20): Promise<Product[]> {
-    const res = await axiosInstance.get(`/api/products/all?page=${page}&size=${size}`);
-    console.log("📦 getAllProducts Response:", res.data);          // full backend response
-  console.log("📦 getAllProducts Content:", res.data.content);    // only product list
-    return res.data.content; // backend returns {content: []}
-  }
-
+ async getAllProducts(): Promise<Product[]> {
+  const res = await axiosInstance.get(`/api/products`);
+  return res.data; // direct list
+}
   // ✅ Get product by ID
   async getProductById(id: number): Promise<Product> {
     const res = await axiosInstance.get(`/api/products/${id}`);

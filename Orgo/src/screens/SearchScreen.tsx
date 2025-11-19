@@ -38,42 +38,27 @@ const SearchScreen = ({ navigation }: any) => {
     }
   };
 
-  const renderProduct = ({ item }: { item: Product }) => (
+ const renderProduct = ({ item }: { item: Product }) => {
+  return (
     <TouchableOpacity
       style={styles.productCard}
       onPress={() => navigation.navigate('ProductDetail', { productId: item.id })}
     >
-      <Image source={{ uri: item.images[0] }} style={styles.productImage} />
-      
+      {/* Removed the image */}
+
       <View style={styles.productInfo}>
         <Text style={styles.productName} numberOfLines={2}>
-          {item.name}
+          {item.name ?? "Unnamed Product"}
         </Text>
-        
-        <View style={styles.row}>
-          <View style={styles.ratingContainer}>
-            <Icon name="star" size={12} color={COLORS.warning} />
-            <Text style={styles.rating}>{item.rating}</Text>
-          </View>
-          
-          <Text style={styles.price}>₹{item.price}</Text>
-        </View>
-        
-        <Text style={styles.unit}>{item.unit}</Text>
+
+        {/* Removed rating, price, and unit */}
       </View>
 
-      <TouchableOpacity
-        style={styles.addButton}
-        onPress={async (e) => {
-          e.stopPropagation();
-          await apiClient.addToCart(item.id);
-          navigation.navigate('Cart');
-        }}
-      >
-        <Icon name="cart-plus" size={20} color={COLORS.primary} />
-      </TouchableOpacity>
+      {/* Removed add to cart button */}
     </TouchableOpacity>
   );
+};
+
 
   return (
     <View style={styles.container}>
