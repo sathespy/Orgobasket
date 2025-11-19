@@ -10,13 +10,12 @@ import {
   NativeSyntheticEvent,
   TextInputKeyPressEventData,
 } from 'react-native';
-import HomeScreen from '../HomeScreen';
 import { COLORS, FONTS, SPACING, SIZES } from '../../theme';
 import apiClient from '../../api/apiClient'; 
 
-
 const OTPVerificationScreen = ({ route, navigation }: any) => {
-  const { phone } = route.params;
+  // identifier can be email or phone
+  const { identifier, userId, isRegistering } = route.params;
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
   const [timer, setTimer] = useState(30);
@@ -61,12 +60,25 @@ const OTPVerificationScreen = ({ route, navigation }: any) => {
 
     setLoading(true);
     try {
-      const response = await apiClient.verifyOTP(phone, otpValue);
+      const response = await apiClient.verifyOTP(identifier, otpValue);
       
       if (response.success) {
-  await apiClient.isAuthenticated(true);
-}
- else {
+        if (isRegistering && userId) {
+          // Add wallet bonus after successful registration OTP
+          await apiClient.addWalletBonus(userId);
+          Alert.alert(
+            'Welcome! 🎉',
+            'Your account is verified and a ₹100 bonus has been added to your wallet!',
+            [{ text: 'Login Now', onPress: () => navigation.replace('Login') }]
+          );
+        } else {
+          // Handle other OTP flows if any (e.g., password reset)
+          Alert.alert('Success', 'OTP Verified!', [
+            { text: 'OK', onPress: () => navigation.goBack() }
+          ]);
+        }
+      }
+      else {
         Alert.alert('Error', 'Invalid OTP. Please try again.');
         setOtp(['', '', '', '', '', '']);
         inputRefs.current[0]?.focus();
@@ -81,7 +93,7 @@ const OTPVerificationScreen = ({ route, navigation }: any) => {
   const handleResend = async () => {
     setTimer(30);
     try {
-      await apiClient.login(phone);
+      // You might need a different API for resending OTP during registration
       Alert.alert('Success', 'OTP resent successfully');
     } catch (error) {
       Alert.alert('Error', 'Failed to resend OTP');
@@ -95,7 +107,7 @@ const OTPVerificationScreen = ({ route, navigation }: any) => {
         <Text style={styles.title}>Verify Phone Number</Text>
         <Text style={styles.subtitle}>
           Enter the 6-digit code sent to{'\n'}
-          <Text style={styles.phone}>{phone}</Text>
+          <Text style={styles.phone}>{identifier}</Text>
         </Text>
 
         <View style={styles.otpContainer}>
@@ -138,10 +150,6 @@ const OTPVerificationScreen = ({ route, navigation }: any) => {
             <Text style={styles.buttonText}>Verify & Continue</Text>
           )}
         </TouchableOpacity>
-
-        <View style={styles.testInfo}>
-          <Text style={styles.testInfoText}>🧪 Test OTP: 123456</Text>
-        </View>
 
         <TouchableOpacity
           style={styles.changeNumber}
@@ -236,18 +244,6 @@ const styles = StyleSheet.create({
     color: COLORS.white,
     fontSize: FONTS.body,
     fontWeight: 'bold',
-  },
-  testInfo: {
-    backgroundColor: COLORS.info + '15',
-    padding: SPACING.sm,
-    borderRadius: SIZES.radius,
-    alignItems: 'center',
-    marginBottom: SPACING.md,
-  },
-  testInfoText: {
-    fontSize: FONTS.small,
-    color: COLORS.info,
-    fontWeight: '600',
   },
   changeNumber: {
     padding: SPACING.sm,

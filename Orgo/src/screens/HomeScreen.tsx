@@ -9,16 +9,16 @@ import {
   FlatList,
   Dimensions,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, FONTS, SPACING, SIZES, SHADOWS } from '../theme';
 import apiClient from '../api/apiClient';
-import { Product, Category, Banner } from '../types';
+import { Product, Category, Banner,User } from '../types';
 import axiosInstance, { BASE_URL } from "../api/axiosInstance";
 
 import { useFocusEffect } from '@react-navigation/native';
-
-
+import FloatingCartButton from '../screens/FloatingCartButton';
 const { width } = Dimensions.get('window');
 const BANNER_WIDTH = width - SPACING.md * 2;
 
@@ -28,6 +28,7 @@ const HomeScreen = ({ navigation }: any) => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [user, setUser] = useState<any>(null);
+const [currentUser, setCurrentUser] = useState<User | null>(null);
 
 
   useEffect(() => {
@@ -51,36 +52,68 @@ const HomeScreen = ({ navigation }: any) => {
       refreshWishlist();
     }, [])
   );
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const [bannersData, categoriesData, productsData, userData, wishlistIds] = await Promise.all([
-        apiClient.getBanners(),
-        apiClient.getCategories(),
-        apiClient.getFeaturedProducts(),
-        apiClient.getCurrentUser(),
-        apiClient.getWishlist(), // returns number[] of product ids
-      ]);
+   const loadData = async () => {
+    setLoading(true);
 
-      setBanners(bannersData);
-      setCategories(categoriesData);
+    let bannersData: Banner[] = [];
+    let categoriesData: Category[] = [];
+    let productsData: Product[] = [];
+    let userData: User | null = null;
+    let wishlistIds: number[] = [];
 
-      // mark isFavorite on each product
-      const wishSet = new Set(wishlistIds.map(id => Number(id)));
-      const productsWithFav = (productsData || []).map((p: Product) => ({
-        ...p,
-        isFavorite: wishSet.has(Number(p.id)),
-      }));
+  try {
+    bannersData = await apiClient.getBanners();
+  } catch (err) {
+    console.error("Failed to load banners:", err);
+  }
 
-      setFeaturedProducts(productsWithFav);
-      setUser(userData);
-    } catch (error) {
-      console.error('Error loading data:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  try {
+    categoriesData = await apiClient.getCategories();
+  } catch (err) {
+    console.error("Failed to load categories:", err);
+  }
 
+  try {
+    productsData = await apiClient.getFeaturedProducts();
+  } catch (err) {
+    console.error("Failed to load featured products:", err);
+  }
+
+  try {
+    userData = await apiClient.getCurrentUser();
+  } catch (err) {
+    console.error("Failed to load current user:", err);
+  }
+
+ try {
+  const wishlistProducts: Product[] = await apiClient.getWishlist();
+  const wishlistIds: number[] = wishlistProducts.map(p => Number(p.id)); // ✅ Extract IDs
+  const wishSet = new Set(wishlistIds);
+
+  setFeaturedProducts(prev =>
+    prev.map(p => ({ ...p, isFavorite: wishSet.has(Number(p.id)) }))
+  );
+} catch (err) {
+  console.error("Failed to load wishlist:", err);
+}
+
+
+  // Update state
+  setBanners(bannersData);
+  setCategories(categoriesData);
+
+  const wishSet = new Set(wishlistIds.map(id => Number(id)));
+  const productsWithFav = (productsData || []).map((p: Product) => ({
+    ...p,
+    isFavorite: wishSet.has(Number(p.id)),
+  }));
+
+  setFeaturedProducts(productsWithFav);
+  setUser(userData);
+  setCurrentUser(userData);
+
+  setLoading(false);
+};
 
   const renderBanner = ({ item }: { item: Banner }) => {
     const baseUrl = axiosInstance.defaults.baseURL;
@@ -138,6 +171,8 @@ const HomeScreen = ({ navigation }: any) => {
       </TouchableOpacity>
     );
   };
+
+  
 
 
   const renderProduct = ({ item }: { item: Product }) => {
@@ -198,7 +233,6 @@ const HomeScreen = ({ navigation }: any) => {
         )}
 
         {/* WISHLIST */}
-        {/* WISHLIST */}
         <TouchableOpacity
           style={styles.favoriteButton}
           onPress={async () => {
@@ -211,7 +245,8 @@ const HomeScreen = ({ navigation }: any) => {
               );
 
               // Ensure we send number id
-              await apiClient.toggleWishlist(Number(item.id));
+             await apiClient.toggleWishlist(String(item.id));
+
 
               // Optionally reload to ensure full sync (can be omitted for snappier UI)
               const wishlistIds = await apiClient.getWishlist();
@@ -262,8 +297,24 @@ const HomeScreen = ({ navigation }: any) => {
           <TouchableOpacity
             style={styles.addButton}
             onPress={async () => {
-              await apiClient.addToCart(item.id);
-              navigation.navigate("Cart");
+              try {
+                if (!currentUser) {
+                  Alert.alert("Please login to add to cart");
+                  return;
+                }
+
+                const userId = Number(currentUser.id);
+                const productId = Number(item.id);
+                const variantId = Number(variant.id);
+
+                await apiClient.addToCart(userId, productId, variantId, 1);
+
+                Alert.alert("Success", "Product added to cart");
+                navigation.navigate("Cart");
+              } catch (err) {
+                console.error("Add to cart failed:", err);
+                Alert.alert("Error", "Failed to add product to cart");
+              }
             }}
           >
             <Text style={styles.addButtonText}>Add to Cart</Text>
@@ -287,7 +338,10 @@ const HomeScreen = ({ navigation }: any) => {
       {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.greeting}>Hello, {user?.name || 'Guest'}! 👋</Text>
+           <Text style={{ fontSize: 20, fontWeight: 'bold' }}>
+  Hello, {user && user.name ? user.name : 'Guest'}! 👋
+</Text>
+
           <Text style={styles.headerSubtitle}>What would you like today?</Text>
         </View>
         <View style={styles.headerIcons}>
@@ -384,6 +438,7 @@ const HomeScreen = ({ navigation }: any) => {
           <TouchableOpacity style={styles.promoButton}>
             <Text style={styles.promoButtonText}>Shop Now</Text>
           </TouchableOpacity>
+          <FloatingCartButton/>
         </View>
       </ScrollView>
     </View>

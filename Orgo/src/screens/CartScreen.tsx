@@ -1,223 +1,279 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useReducer } from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  FlatList,
-  Image,
+  ScrollView,
   TouchableOpacity,
+  Image,
   ActivityIndicator,
   Alert,
+  TextInput,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { COLORS, FONTS, SPACING, SIZES, SHADOWS } from '../theme';
-import apiClient from '../api/apiClient';
-import { CartItem } from '../types';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const CartScreen = ({ navigation }: any) => {
-  const [loading, setLoading] = useState(true);
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+import { COLORS, FONTS, SIZES, SPACING, SHADOWS } from '../theme';
+import { CartItem, User } from '../types';
+import apiClient from '../api/apiClient'; // Assuming you have cart functions here
+import axiosInstance from '../api/axiosInstance';
 
-  useEffect(() => {
-    loadCart();
-  }, []);
-
-  const loadCart = async () => {
-    try {
-      const data = await apiClient.getCart();
-      setCartItems(data);
-    } catch (error) {
-      console.error('Error loading cart:', error);
-    } finally {
-      setLoading(false);
-    }
+// State Management with useReducer (similar to your web code)
+type State = {
+  cart: any[];
+  loading: boolean;
+  userId: string | null;
+  customerDetails: {
+    name: string;
+    email: string;
+    phone: string;
   };
+};
 
-  const updateQuantity = async (itemId: string, newQuantity: number) => {
-    try {
-      const updatedCart = await apiClient.updateCartItem(itemId, newQuantity);
-      setCartItems(updatedCart);
-    } catch (error) {
-      Alert.alert('Error', 'Failed to update quantity');
-    }
-  };
+type Action =
+  | { type: 'SET_CART'; payload: any[] }
+  | { type: 'SET_LOADING'; payload: boolean }
+  | { type: 'SET_USER'; payload: { userId: string | null; name: string; email: string; phone: string } };
 
-  const removeItem = async (itemId: string) => {
-    Alert.alert(
-      'Remove Item',
-      'Are you sure you want to remove this item?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Remove',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              const updatedCart = await apiClient.removeFromCart(itemId);
-              setCartItems(updatedCart);
-            } catch (error) {
-              Alert.alert('Error', 'Failed to remove item');
-            }
-          },
+const initialState: State = {
+  cart: [],
+  loading: true,
+  userId: null,
+  customerDetails: { name: '', email: '', phone: '' },
+};
+
+function cartReducer(state: State, action: Action): State {
+  switch (action.type) {
+    case 'SET_CART':
+      return { ...state, cart: action.payload };
+    case 'SET_LOADING':
+      return { ...state, loading: action.payload };
+    case 'SET_USER':
+      return {
+        ...state,
+        userId: action.payload.userId,
+        customerDetails: {
+          name: action.payload.name,
+          email: action.payload.email,
+          phone: action.payload.phone,
         },
-      ]
-    );
-  };
+      };
+    default:
+      return state;
+  }
+}
 
-  const calculateTotals = () => {
-    const subtotal = cartItems.reduce(
-      (sum, item) => sum + item.product.price * item.quantity,
-      0
-    );
-    const discount = Math.floor(subtotal * 0.1); // 10% discount
-    const deliveryFee = subtotal > 500 ? 0 : 40;
-    const total = subtotal - discount + deliveryFee;
-
-    return { subtotal, discount, deliveryFee, total };
-  };
-
-  const renderCartItem = ({ item }: { item: CartItem }) => (
-    <View style={styles.cartItem}>
-      <Image
-        source={{ uri: item.product.images[0] }}
-        style={styles.itemImage}
-      />
-      
-      <View style={styles.itemInfo}>
-        <Text style={styles.itemName} numberOfLines={2}>
-          {item.product.name}
-        </Text>
-        <Text style={styles.itemUnit}>{item.product.unit}</Text>
-        <Text style={styles.itemPrice}>₹{item.product.price}</Text>
-      </View>
-
-      <View style={styles.itemActions}>
-        <View style={styles.quantityContainer}>
-          <TouchableOpacity
-            style={styles.quantityButton}
-            onPress={() => updateQuantity(item.id, item.quantity - 1)}
-          >
-            <Icon name="minus" size={16} color={COLORS.text} />
-          </TouchableOpacity>
-          <Text style={styles.quantity}>{item.quantity}</Text>
-          <TouchableOpacity
-            style={styles.quantityButton}
-            onPress={() => updateQuantity(item.id, item.quantity + 1)}
-          >
-            <Icon name="plus" size={16} color={COLORS.text} />
+const CartItemCard = ({ item, onDecrease, onIncrease, onRemove }: any) => {
+  return (
+    <View style={styles.card}>
+      <Image source={{ uri: item.image || 'https://via.placeholder.com/100' }} style={styles.itemImage} />
+      <View style={styles.itemDetails}>
+        <View style={styles.itemHeader}>
+          <Text style={styles.itemName}>{item.name}</Text>
+          <TouchableOpacity onPress={() => onRemove(item.id)}>
+            <Icon name="trash-can-outline" size={22} color={COLORS.error} />
           </TouchableOpacity>
         </View>
-
-        <TouchableOpacity
-          style={styles.removeButton}
-          onPress={() => removeItem(item.id)}
-        >
-          <Icon name="delete-outline" size={20} color={COLORS.error} />
-        </TouchableOpacity>
+        <Text style={styles.itemCategory}>{item.category}</Text>
+        <View style={styles.itemFooter}>
+          <Text style={styles.itemPrice}>₹{item.price.toLocaleString()}</Text>
+          <View style={styles.quantityControl}>
+            <TouchableOpacity
+              onPress={() => onDecrease(item.id)}
+              disabled={item.quantity <= 1}
+              style={styles.quantityButton}>
+              <Icon name="minus" size={18} color={COLORS.text} />
+            </TouchableOpacity>
+            <Text style={styles.quantityText}>{item.quantity}</Text>
+            <TouchableOpacity onPress={() => onIncrease(item.id)} style={styles.quantityButton}>
+              <Icon name="plus" size={18} color={COLORS.text} />
+            </TouchableOpacity>
+          </View>
+          <Text style={styles.itemTotalPrice}>₹{(item.price * item.quantity).toLocaleString()}</Text>
+        </View>
       </View>
     </View>
   );
+};
+
+const CartScreen = () => {
+  const navigation = useNavigation();
+  const [state, dispatch] = useReducer(cartReducer, initialState);
+  const { cart, loading, userId, customerDetails } = state;
+
+  const refreshCart = async (currentUserId: string) => {
+    dispatch({ type: 'SET_LOADING', payload: true });
+    try {
+      const cartData = await apiClient.getCart(); // Use the real API call
+      const formattedCart = (cartData || []).map((item: any) => ({
+        id: item.id,
+        name: `${item.productName} ${item.variant?.variantName ? `(${item.variant.variantName})` : ''}`,
+        price: Number(item.unitPrice || 0),
+        quantity: Number(item.quantity || 0), 
+        image: item.variant?.images?.[0] ? `${axiosInstance.defaults.baseURL}/file/download/${item.variant.images[0]}` : undefined,
+        category: 'Mock Category',
+      }));
+      dispatch({ type: 'SET_CART', payload: formattedCart });
+    } catch (error) {
+      console.error('Failed to refresh cart:', error);
+      Alert.alert('Error', 'Could not load your cart.');
+    } finally {
+      dispatch({ type: 'SET_LOADING', payload: false });
+    }
+  };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      const initialize = async () => {
+        const userJson = await AsyncStorage.getItem('user');
+        if (userJson) {
+          const user = JSON.parse(userJson);
+          const currentUserId = user?.id?.userId;
+          if (currentUserId) {
+            dispatch({
+              type: 'SET_USER',
+              payload: {
+                userId: currentUserId,
+                name: user.id.name || '',
+                email: user.id.email || '',
+                phone: user.id.phone || '',
+              },
+            });
+            refreshCart(currentUserId);
+          }
+        } else {
+          // Not logged in, show empty cart and prompt
+          dispatch({ type: 'SET_LOADING', payload: false });
+        }
+      };
+      initialize();
+    }, [])
+  );
+
+  const handleDecreaseQty = async (id: string) => {
+    const item = cart.find((i) => i.id === id);
+    if (!item || !userId) return;
+    const nextQty = Math.max(1, item.quantity - 1);
+    await apiClient.updateCartItem(id, nextQty);
+    refreshCart(userId);
+  };
+
+  const handleIncreaseQty = async (id: string) => {
+    const item = cart.find((i) => i.id === id);
+    if (!item || !userId) return;
+    const nextQty = item.quantity + 1;
+    await apiClient.updateCartItem(id, nextQty);
+    refreshCart(userId);
+  };
+
+  const handleRemoveItem = async (id: string) => {
+    if (!userId) return;
+    await apiClient.removeFromCart(id);
+    refreshCart(userId);
+  };
+
+  const subtotal = useMemo(() => cart.reduce((sum, item) => sum + item.price * item.quantity, 0), [cart]);
+  const deliveryFee = 0; // Or calculate based on logic
+  const total = subtotal + deliveryFee;
 
   if (loading) {
-    return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
-      </View>
-    );
+    return <ActivityIndicator style={{ flex: 1 }} size="large" color={COLORS.primary} />;
   }
 
-  if (cartItems.length === 0) {
+  if (!userId || cart.length === 0) {
     return (
       <View style={styles.emptyContainer}>
-        <Text style={styles.emptyEmoji}>🛒</Text>
+        <Icon name="cart-off" size={80} color={COLORS.divider} />
         <Text style={styles.emptyTitle}>Your cart is empty</Text>
-        <Text style={styles.emptyText}>
-          Add some products to get started
+        <Text style={styles.emptySubtitle}>
+          {userId ? 'Start shopping to add items.' : 'Login to see your cart or add items.'}
         </Text>
-        <TouchableOpacity
-          style={styles.shopButton}
-          onPress={() => navigation.navigate('Home')}
-        >
+        <TouchableOpacity style={styles.shopButton} onPress={() => (navigation as any).navigate('Main', { screen: 'Home' })}>
           <Text style={styles.shopButtonText}>Start Shopping</Text>
         </TouchableOpacity>
       </View>
     );
   }
 
-  const { subtotal, discount, deliveryFee, total } = calculateTotals();
-
   return (
     <View style={styles.container}>
-      <FlatList
-        data={cartItems}
-        renderItem={renderCartItem}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.listContent}
-        ListFooterComponent={
-          <View style={styles.billDetails}>
-            <Text style={styles.billTitle}>Bill Details</Text>
-            
-            <View style={styles.billRow}>
-              <Text style={styles.billLabel}>Item Total</Text>
-              <Text style={styles.billValue}>₹{subtotal}</Text>
-            </View>
+      <View style={styles.headerBar}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Icon name="arrow-left" size={24} color={COLORS.primary} />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Shopping & Checkout</Text>
+        <View style={{ width: 24 }} />
+      </View>
 
-            {deliveryFee === 0 ? (
-              <View style={styles.billRow}>
-                <Text style={[styles.billLabel, { color: COLORS.success }]}>
-                  Delivery Fee
-                </Text>
-                <Text style={[styles.billValue, { color: COLORS.success }]}>
-                  FREE 🎉
-                </Text>
-              </View>
-            ) : (
-              <View style={styles.billRow}>
-                <Text style={styles.billLabel}>Delivery Fee</Text>
-                <Text style={styles.billValue}>₹{deliveryFee}</Text>
-              </View>
-            )}
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.sectionTitle}>Your Items</Text>
+        {cart.map((item) => (
+          <CartItemCard
+            key={item.id}
+            item={item}
+            onDecrease={handleDecreaseQty}
+            onIncrease={handleIncreaseQty}
+            onRemove={handleRemoveItem}
+          />
+        ))}
 
-            <View style={styles.billRow}>
-              <Text style={[styles.billLabel, { color: COLORS.success }]}>
-                Discount
-              </Text>
-              <Text style={[styles.billValue, { color: COLORS.success }]}>
-                -₹{discount}
-              </Text>
-            </View>
-
-            <View style={styles.divider} />
-
-            <View style={styles.billRow}>
-              <Text style={styles.totalLabel}>Total Amount</Text>
-              <Text style={styles.totalValue}>₹{total}</Text>
-            </View>
-
-            {deliveryFee > 0 && (
-              <View style={styles.savingsNote}>
-                <Icon name="information" size={16} color={COLORS.info} />
-                <Text style={styles.savingsText}>
-                  Add ₹{500 - subtotal} more to get FREE delivery
-                </Text>
-              </View>
-            )}
+        <Text style={styles.sectionTitle}>Delivery Details</Text>
+        <View style={styles.formCard}>
+          <View style={styles.inputGroup}>
+            <Icon name="account-outline" size={20} color={COLORS.primary} style={styles.inputIcon} />
+            <TextInput
+              style={styles.input}
+              value={customerDetails.name}
+              placeholder="Full Name"
+              // onChangeText={(text) => ...}
+            />
           </View>
-        }
-      />
-
-      <View style={styles.bottomBar}>
-        <View>
-          <Text style={styles.totalText}>Total</Text>
-          <Text style={styles.totalAmount}>₹{total}</Text>
+          <View style={styles.inputGroup}>
+            <Icon name="email-outline" size={20} color={COLORS.primary} style={styles.inputIcon} />
+            <TextInput
+              style={styles.input}
+              value={customerDetails.email}
+              placeholder="Email Address"
+              keyboardType="email-address"
+              // onChangeText={(text) => ...}
+            />
+          </View>
+          <View style={styles.inputGroup}>
+            <Icon name="phone-outline" size={20} color={COLORS.primary} style={styles.inputIcon} />
+            <TextInput
+              style={styles.input}
+              value={customerDetails.phone}
+              placeholder="Phone Number"
+              keyboardType="phone-pad"
+              // onChangeText={(text) => ...}
+            />
+          </View>
+          {/* Add Address fields and map logic here */}
         </View>
-        
-        <TouchableOpacity
-          style={styles.checkoutButton}
-          onPress={() => navigation.navigate('Checkout')}
-        >
-          <Text style={styles.checkoutText}>Proceed to Checkout</Text>
-          <Icon name="arrow-right" size={20} color={COLORS.white} />
+
+        <Text style={styles.sectionTitle}>Order Summary</Text>
+        <View style={styles.summaryCard}>
+          <View style={styles.summaryRow}>
+            <Text style={styles.summaryLabel}>Subtotal</Text>
+            <Text style={styles.summaryValue}>₹{subtotal.toLocaleString()}</Text>
+          </View>
+          <View style={styles.summaryRow}>
+            <Text style={styles.summaryLabel}>Delivery Fee</Text>
+            <Text style={styles.summaryValue}>
+              {deliveryFee > 0 ? `₹${deliveryFee.toLocaleString()}` : 'Free'}
+            </Text>
+          </View>
+          <View style={[styles.summaryRow, styles.totalRow]}>
+            <Text style={styles.totalLabel}>Total</Text>
+            <Text style={styles.totalValue}>₹{total.toLocaleString()}</Text>
+          </View>
+        </View>
+      </ScrollView>
+
+      <View style={styles.footer}>
+        <TouchableOpacity style={styles.checkoutButton} onPress={() => Alert.alert('Checkout', 'Payment logic goes here.')}>
+          <Text style={styles.checkoutButtonText}>Proceed to Payment</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -225,141 +281,171 @@ const CartScreen = ({ navigation }: any) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.white,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
+  container: { flex: 1, backgroundColor: COLORS.backgroundGray },
+  headerBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
+    padding: SPACING.md,
+    backgroundColor: COLORS.white,
+    ...SHADOWS.small,
   },
+  headerTitle: { fontSize: FONTS.h3, fontWeight: 'bold', color: COLORS.text },
+  scrollContent: { padding: SPACING.md, paddingBottom: 100 },
+  sectionTitle: {
+    fontSize: FONTS.h4,
+    fontWeight: 'bold',
+    color: COLORS.text,
+    marginVertical: SPACING.lg,
+  },
+  // Empty Cart Styles
   emptyContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: COLORS.white,
     padding: SPACING.xl,
   },
-  emptyEmoji: {
-    fontSize: 80,
-    marginBottom: SPACING.md,
-  },
   emptyTitle: {
-    fontSize: FONTS.h3,
+    fontSize: FONTS.h2,
     fontWeight: 'bold',
     color: COLORS.text,
-    marginBottom: SPACING.sm,
+    marginTop: SPACING.md,
   },
-  emptyText: {
+  emptySubtitle: {
     fontSize: FONTS.body,
     color: COLORS.textSecondary,
     textAlign: 'center',
-    marginBottom: SPACING.xl,
+    marginTop: SPACING.sm,
   },
   shopButton: {
+    marginTop: SPACING.lg,
     backgroundColor: COLORS.primary,
-    paddingHorizontal: SPACING.xl,
     paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.xl,
     borderRadius: SIZES.radius,
   },
   shopButtonText: {
+    color: COLORS.white,
     fontSize: FONTS.body,
     fontWeight: 'bold',
-    color: COLORS.white,
   },
-  listContent: {
-    padding: SPACING.md,
-  },
-  cartItem: {
+  // Cart Item Card
+  card: {
     flexDirection: 'row',
     backgroundColor: COLORS.white,
-    padding: SPACING.md,
-    marginBottom: SPACING.sm,
     borderRadius: SIZES.radius,
+    padding: SPACING.md,
+    marginBottom: SPACING.md,
     ...SHADOWS.small,
   },
   itemImage: {
     width: 80,
     height: 80,
     borderRadius: SIZES.radius,
-    backgroundColor: COLORS.backgroundGray,
+    marginRight: SPACING.md,
   },
-  itemInfo: {
-    flex: 1,
-    marginLeft: SPACING.md,
-    justifyContent: 'center',
+  itemDetails: { flex: 1, justifyContent: 'space-between' },
+  itemHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
   },
   itemName: {
     fontSize: FONTS.body,
-    fontWeight: '600',
+    fontWeight: 'bold',
     color: COLORS.text,
-    marginBottom: 4,
+    flex: 1,
   },
-  itemUnit: {
+  itemCategory: {
     fontSize: FONTS.small,
     color: COLORS.textSecondary,
-    marginBottom: 4,
+  },
+  itemFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: SPACING.sm,
   },
   itemPrice: {
     fontSize: FONTS.body,
     fontWeight: 'bold',
     color: COLORS.primary,
   },
-  itemActions: {
-    justifyContent: 'space-between',
-    alignItems: 'flex-end',
-  },
-  quantityContainer: {
+  quantityControl: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: COLORS.backgroundGray,
     borderRadius: SIZES.radius,
   },
   quantityButton: {
-    width: 28,
-    height: 28,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  quantity: {
-    fontSize: FONTS.body,
-    fontWeight: '600',
-    color: COLORS.text,
-    marginHorizontal: SPACING.sm,
-  },
-  removeButton: {
     padding: SPACING.xs,
   },
-  billDetails: {
-    backgroundColor: COLORS.backgroundGray,
-    padding: SPACING.md,
-    borderRadius: SIZES.radius,
-    marginTop: SPACING.md,
-  },
-  billTitle: {
-    fontSize: FONTS.h4,
+  quantityText: {
+    fontSize: FONTS.body,
     fontWeight: 'bold',
     color: COLORS.text,
-    marginBottom: SPACING.md,
+    paddingHorizontal: SPACING.md,
   },
-  billRow: {
+  itemTotalPrice: {
+    fontSize: FONTS.body,
+    fontWeight: 'bold',
+    color: COLORS.text,
+    minWidth: 60,
+    textAlign: 'right',
+  },
+  // Form
+  formCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: SIZES.radius,
+    padding: SPACING.md,
+    ...SHADOWS.small,
+  },
+  inputGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.backgroundGray,
+    borderRadius: SIZES.radius,
+    paddingHorizontal: SPACING.md,
+    marginBottom: SPACING.md,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  inputIcon: {
+    marginRight: SPACING.sm,
+  },
+  input: {
+    flex: 1,
+    height: SIZES.input,
+    fontSize: FONTS.body,
+    color: COLORS.text,
+  },
+  // Summary
+  summaryCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: SIZES.radius,
+    padding: SPACING.lg,
+    ...SHADOWS.small,
+  },
+  summaryRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: SPACING.sm,
   },
-  billLabel: {
+  summaryLabel: {
     fontSize: FONTS.body,
     color: COLORS.textSecondary,
   },
-  billValue: {
+  summaryValue: {
     fontSize: FONTS.body,
     fontWeight: '600',
     color: COLORS.text,
   },
-  divider: {
-    height: 1,
-    backgroundColor: COLORS.border,
-    marginVertical: SPACING.sm,
+  totalRow: {
+    borderTopWidth: 1,
+    borderTopColor: COLORS.divider,
+    paddingTop: SPACING.sm,
+    marginTop: SPACING.sm,
   },
   totalLabel: {
     fontSize: FONTS.h4,
@@ -371,52 +457,27 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: COLORS.primary,
   },
-  savingsNote: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: SPACING.sm,
-    padding: SPACING.sm,
-    backgroundColor: COLORS.info + '15',
-    borderRadius: SIZES.radius,
-  },
-  savingsText: {
-    fontSize: FONTS.small,
-    color: COLORS.info,
-    marginLeft: SPACING.xs,
-    flex: 1,
-  },
-  bottomBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+  // Footer
+  footer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
     padding: SPACING.md,
     backgroundColor: COLORS.white,
     borderTopWidth: 1,
     borderTopColor: COLORS.divider,
-    ...SHADOWS.medium,
-  },
-  totalText: {
-    fontSize: FONTS.small,
-    color: COLORS.textSecondary,
-  },
-  totalAmount: {
-    fontSize: FONTS.h3,
-    fontWeight: 'bold',
-    color: COLORS.text,
   },
   checkoutButton: {
-    flexDirection: 'row',
     backgroundColor: COLORS.primary,
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
+    padding: SPACING.md,
     borderRadius: SIZES.radius,
     alignItems: 'center',
   },
-  checkoutText: {
-    fontSize: FONTS.body,
-    fontWeight: 'bold',
+  checkoutButtonText: {
     color: COLORS.white,
-    marginRight: SPACING.xs,
+    fontSize: FONTS.h4,
+    fontWeight: 'bold',
   },
 });
 

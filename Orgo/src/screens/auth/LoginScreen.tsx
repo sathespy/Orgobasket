@@ -11,37 +11,57 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { COLORS, FONTS, SPACING, SIZES } from '../../theme';
-import apiClient from '../../api/apiClient';
+import { loginWithPassword } from '../../api/apiClient';
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
 
 const LoginScreen = ({ navigation }: any) => {
-  const [phoneNumber, setPhoneNumber] = useState('');
+  const [emailOrPhone, setEmailOrPhone] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleSendOTP = async () => {
-    if (!phoneNumber || phoneNumber.length < 10) {
-      Alert.alert('Error', 'Please enter a valid phone number');
-      return;
-    }
+  const handleLogin = async () => {
+  if (!emailOrPhone || !password) {
+    Alert.alert("Error", "Please enter your credentials.");
+    return;
+  }
 
-    setLoading(true);
-    try {
-      const formattedPhone = phoneNumber.startsWith('+91') 
-        ? phoneNumber 
-        : `+91${phoneNumber}`;
-      
-      const response = await apiClient.login(formattedPhone);
-      
-      if (response.success) {
-        navigation.navigate('OTPVerification', { phone: formattedPhone });
-      } else {
-        Alert.alert('Error', response.message);
-      }
-    } catch (error) {
-      Alert.alert('Error', 'Something went wrong. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
+  setLoading(true);
+  try {
+    const response = await loginWithPassword(emailOrPhone, password);
+
+    console.log("Login Response:", response);
+
+    // Validate response success
+    if (response && response.success && response.data) {
+  const user = response.data; // response.data contains userId, token, etc.
+
+  // Save User ID & Token for next API calls
+  await AsyncStorage.setItem("userId", user.userId.toString());
+
+  if (user.token) {
+    await AsyncStorage.setItem("token", user.token);
+  }
+
+  Alert.alert("Success", "Login successful!");
+
+  // Navigate after successful login
+  navigation.reset({
+    index: 0,
+    routes: [{ name: "Main" }],
+  });
+} else {
+  Alert.alert("Failed", response.message || "Invalid login credentials.");
+}
+
+
+  } catch (error: any) {
+    console.log("Login Error:", error);
+    Alert.alert("Error", error.message || "Something went wrong.");
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <KeyboardAvoidingView
@@ -54,47 +74,52 @@ const LoginScreen = ({ navigation }: any) => {
         <Text style={styles.subtitle}>
           Enter your phone number to get started
         </Text>
+        
+        <View style={styles.inputContainer}>
+          <Text style={styles.label}>Email or Phone</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Enter your email or phone"
+            placeholderTextColor={COLORS.textLight}
+            keyboardType="email-address"
+            value={emailOrPhone}
+            onChangeText={setEmailOrPhone}
+            autoCapitalize="none"
+          />
+        </View>
 
         <View style={styles.inputContainer}>
-          <Text style={styles.label}>Phone Number</Text>
-          <View style={styles.phoneInputContainer}>
-            <Text style={styles.countryCode}>+91</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Enter 10 digit number"
-              placeholderTextColor={COLORS.textLight}
-              keyboardType="phone-pad"
-              maxLength={10}
-              value={phoneNumber}
-              onChangeText={setPhoneNumber}
-            />
-          </View>
+          <Text style={styles.label}>Password</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Enter your password"
+            placeholderTextColor={COLORS.textLight}
+            secureTextEntry
+            value={password}
+            onChangeText={setPassword}
+          />
         </View>
 
         <TouchableOpacity
           style={[styles.button, loading && styles.buttonDisabled]}
-          onPress={handleSendOTP}
+          onPress={handleLogin}
           disabled={loading}
         >
           {loading ? (
             <ActivityIndicator color={COLORS.white} />
           ) : (
-            <Text style={styles.buttonText}>Send OTP</Text>
+            <Text style={styles.buttonText}>Login</Text>
           )}
         </TouchableOpacity>
 
-        <View style={styles.testInfo}>
-          <Text style={styles.testInfoText}>🧪 Test Mode</Text>
-          <Text style={styles.testInfoDesc}>
-            Use: 9999999999 or 1234567890
-          </Text>
-          <Text style={styles.testInfoDesc}>OTP: 123456</Text>
-        </View>
-
         <Text style={styles.terms}>
-          By continuing, you agree to our{'\n'}
-          <Text style={styles.link}>Terms of Service</Text> and{' '}
-          <Text style={styles.link}>Privacy Policy</Text>
+          Don't have an account?{' '}
+          <Text
+            style={styles.link}
+            onPress={() => navigation.navigate('Register')}
+          >
+            Create one now
+          </Text>
         </Text>
       </View>
     </KeyboardAvoidingView>
@@ -138,26 +163,15 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
     fontWeight: '600',
   },
-  phoneInputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  input: {
+    height: SIZES.input,
+    fontSize: FONTS.body,
+    color: COLORS.text,
+    backgroundColor: COLORS.backgroundGray,
     borderWidth: 1,
     borderColor: COLORS.border,
     borderRadius: SIZES.radius,
     paddingHorizontal: SPACING.md,
-    backgroundColor: COLORS.backgroundGray,
-  },
-  countryCode: {
-    fontSize: FONTS.body,
-    color: COLORS.text,
-    marginRight: SPACING.sm,
-    fontWeight: '600',
-  },
-  input: {
-    flex: 1,
-    height: SIZES.input,
-    fontSize: FONTS.body,
-    color: COLORS.text,
   },
   button: {
     backgroundColor: COLORS.primary,
@@ -174,24 +188,6 @@ const styles = StyleSheet.create({
     color: COLORS.white,
     fontSize: FONTS.body,
     fontWeight: 'bold',
-  },
-  testInfo: {
-    backgroundColor: COLORS.info + '15',
-    padding: SPACING.md,
-    borderRadius: SIZES.radius,
-    marginBottom: SPACING.lg,
-    borderLeftWidth: 3,
-    borderLeftColor: COLORS.info,
-  },
-  testInfoText: {
-    fontSize: FONTS.small,
-    fontWeight: 'bold',
-    color: COLORS.info,
-    marginBottom: SPACING.xs,
-  },
-  testInfoDesc: {
-    fontSize: FONTS.small,
-    color: COLORS.text,
   },
   terms: {
     fontSize: FONTS.small,

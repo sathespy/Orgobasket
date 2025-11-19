@@ -2,6 +2,8 @@
 // VARIANT TYPES (MOVE THIS TO TOP)
 // ============================================
 
+import { ReactNode } from "react";
+
 export interface Variant {
   id: number;
   variantName: string;
@@ -42,10 +44,12 @@ export interface Product {
   inStock: boolean;
   rating: number;
   reviews: number;
-  isFavorite?: boolean;
+  isFavorite?: boolean; // already mocked
+  isFeatured?: boolean; // add this if backend supports it
   tags?: string[];
   defaultVariant: Variant;     // ← IMPORTANT
   variants: Variant[];         // ← IMPORTANT
+  
 }
 
 // ============================================
@@ -118,6 +122,10 @@ export interface OrderItem {
 }
 
 export interface Order {
+  paymentStatus: string;
+  orderDate: string | number | Date;
+  totalAmount: ReactNode;
+  orderId: string;
   id: string;
   orderNumber: string;
   date: string;
