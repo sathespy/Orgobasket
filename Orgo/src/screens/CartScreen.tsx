@@ -103,7 +103,7 @@ const CartScreen = () => {
   const { cart, loading, userId, customerDetails } = state;
 
   const refreshCart = async (currentUserId: string) => {
-    dispatch({ type: 'SET_LOADING', payload: true });
+    if (!state.loading) dispatch({ type: 'SET_LOADING', payload: true });
     try {
       const cartData = await apiClient.getCart(); // Use the real API call
       const formattedCart = (cartData || []).map((item: any) => ({
@@ -128,19 +128,19 @@ const CartScreen = () => {
       const initialize = async () => {
         const userJson = await AsyncStorage.getItem('user');
         if (userJson) {
-          const user = JSON.parse(userJson);
-          const currentUserId = user?.id?.userId;
+          const user = await apiClient.getCurrentUser();
+          const currentUserId = user?.id;
           if (currentUserId) {
             dispatch({
               type: 'SET_USER',
               payload: {
-                userId: currentUserId,
-                name: user.id.name || '',
-                email: user.id.email || '',
-                phone: user.id.phone || '',
+                userId: String(currentUserId),
+                name: user.name || '',
+                email: user.email || '',
+                phone: user.phone || '',
               },
             });
-            refreshCart(currentUserId);
+            refreshCart(String(currentUserId));
           }
         } else {
           // Not logged in, show empty cart and prompt
@@ -155,7 +155,7 @@ const CartScreen = () => {
     const item = cart.find((i) => i.id === id);
     if (!item || !userId) return;
     const nextQty = Math.max(1, item.quantity - 1);
-    await apiClient.updateCartItem(id, nextQty);
+    await apiClient.updateCartItem(Number(id), nextQty);
     refreshCart(userId);
   };
 
@@ -163,13 +163,13 @@ const CartScreen = () => {
     const item = cart.find((i) => i.id === id);
     if (!item || !userId) return;
     const nextQty = item.quantity + 1;
-    await apiClient.updateCartItem(id, nextQty);
+    await apiClient.updateCartItem(Number(id), nextQty);
     refreshCart(userId);
   };
 
   const handleRemoveItem = async (id: string) => {
     if (!userId) return;
-    await apiClient.removeFromCart(id);
+    await apiClient.removeFromCart(Number(id));
     refreshCart(userId);
   };
 

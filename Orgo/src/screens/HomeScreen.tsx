@@ -9,18 +9,37 @@ import {
   FlatList,
   Dimensions,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
+import TextTicker from 'react-native-text-ticker'; // This import is correct
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, FONTS, SPACING, SIZES, SHADOWS } from '../theme';
-import apiClient from '../api/apiClient';
+import apiClient, { getActiveSpecialOffers } from '../api/apiClient'; // This import is correct
 import { Product, Category, Banner,User } from '../types';
 import axiosInstance, { BASE_URL } from "../api/axiosInstance";
 
+
+import FloatingCartButton from './FloatingCartButton';
 import { useFocusEffect } from '@react-navigation/native';
-import FloatingCartButton from '../screens/FloatingCartButton';
+import { Alert } from 'react-native';
+
+
+
+
 const { width } = Dimensions.get('window');
 const BANNER_WIDTH = width - SPACING.md * 2;
+
+// Type for Special Offer
+type SpecialOffer = {
+  id: number;
+  product: {
+    name: string;
+    image: string;
+  };
+  offerPrice: number;
+  actualPrice: number;
+  minCartValue: number;
+};
+
 
 const HomeScreen = ({ navigation }: any) => {
   const [loading, setLoading] = useState(true);
@@ -28,12 +47,17 @@ const HomeScreen = ({ navigation }: any) => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [user, setUser] = useState<any>(null);
+  const [offers, setOffers] = useState<SpecialOffer[]>([]);
 const [currentUser, setCurrentUser] = useState<User | null>(null);
+
+
 
 
   useEffect(() => {
     loadData();
   }, []);
+
+
 
 
   useFocusEffect(
@@ -55,11 +79,14 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
    const loadData = async () => {
     setLoading(true);
 
+
     let bannersData: Banner[] = [];
     let categoriesData: Category[] = [];
     let productsData: Product[] = [];
     let userData: User | null = null;
     let wishlistIds: number[] = [];
+    let offersData: SpecialOffer[] = [];
+
 
   try {
     bannersData = await apiClient.getBanners();
@@ -67,11 +94,13 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
     console.error("Failed to load banners:", err);
   }
 
+
   try {
     categoriesData = await apiClient.getCategories();
   } catch (err) {
     console.error("Failed to load categories:", err);
   }
+
 
   try {
     productsData = await apiClient.getFeaturedProducts();
@@ -79,16 +108,37 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
     console.error("Failed to load featured products:", err);
   }
 
+
   try {
     userData = await apiClient.getCurrentUser();
   } catch (err) {
     console.error("Failed to load current user:", err);
   }
 
+  try {
+    const rawOffers = await getActiveSpecialOffers();
+    const formattedOffers: SpecialOffer[] = rawOffers.map((item: any) => ({
+      id: item.id,
+      product: {
+        name: `${item.productName}${item.variantName ? ` (${item.variantName})` : ""}`,
+        image: item.imageUrl,
+      },
+      offerPrice: item.offerPrice,
+      actualPrice: item.actualPrice,
+      minCartValue: item.minCartValue,
+    }));
+    offersData = formattedOffers;
+  } catch (err) {
+    console.error("❌ Failed to fetch active offers:", err);
+  }
+
+
+
  try {
   const wishlistProducts: Product[] = await apiClient.getWishlist();
   const wishlistIds: number[] = wishlistProducts.map(p => Number(p.id)); // ✅ Extract IDs
   const wishSet = new Set(wishlistIds);
+
 
   setFeaturedProducts(prev =>
     prev.map(p => ({ ...p, isFavorite: wishSet.has(Number(p.id)) }))
@@ -98,9 +148,13 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
 }
 
 
+
+
   // Update state
   setBanners(bannersData);
   setCategories(categoriesData);
+  setOffers(offersData);
+
 
   const wishSet = new Set(wishlistIds.map(id => Number(id)));
   const productsWithFav = (productsData || []).map((p: Product) => ({
@@ -108,16 +162,43 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
     isFavorite: wishSet.has(Number(p.id)),
   }));
 
+
   setFeaturedProducts(productsWithFav);
   setUser(userData);
   setCurrentUser(userData);
 
+
   setLoading(false);
 };
+
+  const renderOfferTicker = () => {
+    if (offers.length === 0) return null;
+
+    const offerText = offers
+      .map(
+        (offer) =>
+          `🎉 Buy above ₹${offer.minCartValue} & get ${offer.product?.name || 'a special product'} for just ₹${offer.offerPrice} (MRP ₹${offer.actualPrice})`
+      )
+      .join('      |      ');
+
+    return (
+      <TouchableOpacity
+        style={styles.offerTickerContainer}
+        onPress={() => navigation.navigate('SpecialOffer')}
+        activeOpacity={0.8}
+      >
+        <TextTicker style={styles.offerTickerText} duration={20000} loop bounce>
+          {offerText}
+        </TextTicker>
+      </TouchableOpacity>
+    );
+  };
+
 
   const renderBanner = ({ item }: { item: Banner }) => {
     const baseUrl = axiosInstance.defaults.baseURL;
     const fileName = item.image.startsWith("/uploads/") ? item.image.replace("/uploads/", "") : item.image;
+
 
     return (
       <TouchableOpacity
@@ -143,6 +224,8 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
   };
 
 
+
+
   const renderCategory = ({ item }: { item: Category }) => {
     return (
       <TouchableOpacity
@@ -162,6 +245,7 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
           resizeMode="cover"
         />
 
+
         {/* Dark Overlay */}
         <View style={styles.categoryOverlay}>
           <Text style={styles.categoryEmoji}>{item.icon}</Text>
@@ -172,24 +256,32 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
     );
   };
 
-  
+
+ 
+
+
 
 
   const renderProduct = ({ item }: { item: Product }) => {
     const variant = item.defaultVariant;
+
 
     if (!variant) {
       console.log("❌ No defaultVariant found for product:", item);
       return null;
     }
 
+
     const baseUrl = axiosInstance.defaults.baseURL;
+
 
     // ---------- IMAGE FIX ----------
     let safeImage = "https://via.placeholder.com/400";
 
+
     if (variant.images?.length > 0) {
       let fileName = variant.images[0];
+
 
       // Full URL
       if (fileName.startsWith("http")) {
@@ -206,10 +298,12 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
       }
     }
 
+
     // ---------- DISCOUNT ----------
     const discount = variant.mrp
       ? Math.round(((variant.mrp - variant.price) / variant.mrp) * 100)
       : 0;
+
 
     return (
       <TouchableOpacity
@@ -225,6 +319,7 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
           onLoad={() => console.log("✔ Image loaded:", safeImage)}
         />
 
+
         {/* DISCOUNT BADGE */}
         {discount > 0 && (
           <View style={styles.discountBadge}>
@@ -232,6 +327,8 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
           </View>
         )}
 
+
+        {/* WISHLIST */}
         {/* WISHLIST */}
         <TouchableOpacity
           style={styles.favoriteButton}
@@ -244,8 +341,11 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
                 )
               );
 
+
               // Ensure we send number id
              await apiClient.toggleWishlist(String(item.id));
+
+
 
 
               // Optionally reload to ensure full sync (can be omitted for snappier UI)
@@ -272,11 +372,13 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
           />
         </TouchableOpacity>
 
+
         {/* PRODUCT INFO */}
         <View style={styles.productInfo}>
           <Text style={styles.productName} numberOfLines={2}>
             {item.name}
           </Text>
+
 
           {/* RATING */}
           <View style={styles.ratingContainer}>
@@ -284,14 +386,17 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
             <Text style={styles.rating}>{variant.rating || 0}</Text>
           </View>
 
+
           {/* PRICE */}
           <View style={styles.priceContainer}>
             <Text style={styles.price}>₹{variant.price}</Text>
             <Text style={styles.originalPrice}>₹{variant.mrp}</Text>
           </View>
 
+
           {/* UNIT */}
           <Text style={styles.unit}>{variant.variantName}</Text>
+
 
           {/* ADD TO CART */}
           <TouchableOpacity
@@ -303,11 +408,12 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
                   return;
                 }
 
-                const userId = Number(currentUser.id);
                 const productId = Number(item.id);
                 const variantId = Number(variant.id);
 
-                await apiClient.addToCart(userId, productId, variantId, 1);
+                // The new addToCart function gets the userId automatically
+                await apiClient.addToCart(productId, variantId, 1);
+
 
                 Alert.alert("Success", "Product added to cart");
                 navigation.navigate("Cart");
@@ -325,6 +431,8 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
   };
 
 
+
+
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
@@ -332,6 +440,7 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
       </View>
     );
   }
+
 
   return (
     <View style={styles.container}>
@@ -341,6 +450,7 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
            <Text style={{ fontSize: 20, fontWeight: 'bold' }}>
   Hello, {user && user.name ? user.name : 'Guest'}! 👋
 </Text>
+
 
           <Text style={styles.headerSubtitle}>What would you like today?</Text>
         </View>
@@ -360,6 +470,9 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
         </View>
       </View>
 
+      {/* Special Offer Ticker */}
+      {renderOfferTicker()}
+
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Banners */}
         <FlatList
@@ -373,6 +486,7 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
           contentContainerStyle={styles.bannersContainer}
         />
 
+
         {/* Categories */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
@@ -384,6 +498,7 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
             </TouchableOpacity>
           </View>
 
+
           <FlatList
             data={categories}
             renderItem={renderCategory}
@@ -392,6 +507,7 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
             contentContainerStyle={styles.categoriesContainer}
           />
         </View>
+
 
         {/* Featured Products */}
         <View style={styles.section}>
@@ -408,7 +524,9 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
               <Text style={styles.seeAll}>See All</Text>
             </TouchableOpacity>
 
+
           </View>
+
 
           <FlatList
             data={featuredProducts}
@@ -426,6 +544,7 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
           />
         </View>
 
+
         {/* Promotional Banner */}
         <View style={styles.promoBanner}>
           <Text style={styles.promoEmoji}>🎉</Text>
@@ -438,12 +557,15 @@ const [currentUser, setCurrentUser] = useState<User | null>(null);
           <TouchableOpacity style={styles.promoButton}>
             <Text style={styles.promoButtonText}>Shop Now</Text>
           </TouchableOpacity>
-          <FloatingCartButton/>
         </View>
       </ScrollView>
+
+      {/* Floating Cart Button */}
+      <FloatingCartButton />
     </View>
   );
 };
+
 
 const styles = StyleSheet.create({
   container: {
@@ -516,6 +638,16 @@ const styles = StyleSheet.create({
     fontSize: FONTS.small,
     color: COLORS.white,
     marginTop: 4,
+  },
+  offerTickerContainer: {
+    backgroundColor: COLORS.secondary,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+  },
+  offerTickerText: {
+    fontSize: FONTS.small,
+    color: COLORS.white,
+    fontWeight: '600',
   },
   section: {
     marginTop: SPACING.md,
@@ -711,5 +843,6 @@ const styles = StyleSheet.create({
     color: COLORS.white,
   },
 });
+
 
 export default HomeScreen;

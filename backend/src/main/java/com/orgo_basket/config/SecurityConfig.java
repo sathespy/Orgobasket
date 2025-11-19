@@ -31,7 +31,7 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         // ✅ Better: explicitly mention frontend URL instead of "*"
-        configuration.setAllowedOrigins(List.of("http://localhost:3000","https://orgobasket.com/"));
+        configuration.setAllowedOrigins(List.of("http://localhost:3000","https://orgobasket.com/","http://localhost:8081"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
