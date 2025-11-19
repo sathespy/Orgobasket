@@ -87,16 +87,16 @@ function AuthNavigator() {
 export default function AppNavigator() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
 
- useEffect(() => {
-  const checkAuth = async () => {
-    const status = await apiClient.isAuthenticated();
-    setIsAuthenticated(status);
-  };
+  useEffect(() => {
+    const checkAuth = async () => {
+      const status = await apiClient.isAuthenticated();
+      setIsAuthenticated(status);
+    };
 
-  const interval = setInterval(checkAuth, 500); // checks every 500ms
+    const interval = setInterval(checkAuth, 500); // checks every 500ms
 
-  return () => clearInterval(interval);
-}, []);
+    return () => clearInterval(interval);
+  }, []);
 
 
   if (isAuthenticated === null) {
@@ -153,8 +153,12 @@ export default function AppNavigator() {
               name="ProductList"
               component={ProductListScreen}
               options={({ route }: any) => ({
-                title: route.params?.categoryName || 'Products'
+                title: route.params?.categoryName || 'Products',
+                headerShown: true,           
+                headerTitleAlign: 'center', 
               })}
+
+
             />
             <Stack.Screen
               name="ProductDetail"
@@ -182,6 +186,7 @@ export default function AppNavigator() {
               options={{
                 title: "All Categories",
                 headerTitleAlign: "center",
+                headerShown: true,
               }}
             />
             <Stack.Screen

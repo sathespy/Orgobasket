@@ -10,34 +10,34 @@ const FloatingCartButton = () => {
   const navigation = useNavigation();
   const [itemCount, setItemCount] = useState(0);
 
-  const fetchCartCount = async () => {
-    try {
-      const isAuthenticated = await apiClient.isAuthenticated();
-      if (!isAuthenticated) {
-        setItemCount(0);
-        return;
-      }
-      const cartItems = await apiClient.getCart();
-      const totalCount = (cartItems || []).reduce(
-        (sum: number, item: any) => sum + item.quantity,
-        0
-      );
-      setItemCount(totalCount);
-    } catch (error) {
-      console.error('Error fetching cart count:', error);
-      setItemCount(0);
-    }
-  };
+  // const fetchCartCount = async () => {
+  //   try {
+  //     const isAuthenticated = await apiClient.isAuthenticated();
+  //     if (!isAuthenticated) {
+  //       setItemCount(0);
+  //       return;
+  //     }
+  //     const cartItems = await apiClient.getCart();
+  //     const totalCount = (cartItems || []).reduce(
+  //       (sum: number, item: any) => sum + item.quantity,
+  //       0
+  //     );
+  //     setItemCount(totalCount);
+  //   } catch (error) {
+  //     console.error('Error fetching cart count:', error);
+  //     setItemCount(0);
+  //   }
+  // };
 
-  // useFocusEffect is like useEffect but runs when the screen comes into focus
-  useFocusEffect(
-    React.useCallback(() => {
-      fetchCartCount();
-      // Optional: Set up an interval to periodically refresh the count
-      const interval = setInterval(fetchCartCount, 15000); // Refresh every 15 seconds
-      return () => clearInterval(interval);
-    }, [])
-  );
+  // // useFocusEffect is like useEffect but runs when the screen comes into focus
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     fetchCartCount();
+  //     // Optional: Set up an interval to periodically refresh the count
+  //     const interval = setInterval(fetchCartCount, 15000); // Refresh every 15 seconds
+  //     return () => clearInterval(interval);
+  //   }, [])
+  // );
 
   if (itemCount === 0) {
     return null; // Don't show the button if the cart is empty

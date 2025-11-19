@@ -44,17 +44,17 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
     }
   };
 
-  const handleAddToCart = async () => {
-    try {
-      await apiClient.addToCart(productId, quantity);
-      Alert.alert('Success', 'Product added to cart', [
-        { text: 'Continue Shopping', style: 'cancel' },
-        { text: 'View Cart', onPress: () => navigation.navigate('Cart') },
-      ]);
-    } catch (error) {
-      Alert.alert('Error', 'Failed to add product to cart');
-    }
-  };
+  // const handleAddToCart = async () => {
+  //   try {
+  //     await apiClient.addToCart(productId, quantity);
+  //     Alert.alert('Success', 'Product added to cart', [
+  //       { text: 'Continue Shopping', style: 'cancel' },
+  //       { text: 'View Cart', onPress: () => navigation.navigate('Cart') },
+  //     ]);
+  //   } catch (error) {
+  //     Alert.alert('Error', 'Failed to add product to cart');
+  //   }
+  // };
 
   const handleToggleFavorite = async () => {
     try {

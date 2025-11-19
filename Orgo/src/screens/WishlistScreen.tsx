@@ -25,23 +25,34 @@ const WishlistScreen = ({ navigation }: any) => {
     loadWishlist();
   }, []);
 
-  const loadWishlist = async () => {
-    try {
-      const ids = await apiClient.getWishlist(); // returns: number[]
-      setWishlistIds(ids);
+ const loadWishlist = async () => {
+  setLoading(true);
+  try {
+    // Fetch wishlist products (Product[])
+    const wishlistProducts: Product[] = await apiClient.getWishlist();
 
-      // Fetch full product details
-      const products = await Promise.all(
-        ids.map(id => apiClient.getProductById(id))
-      );
+    // Extract IDs from the products
+    const ids: number[] = wishlistProducts.map(p => Number(p.id));
+    setWishlistIds(ids); // ✅ now number[]
 
-      setProducts(products); // now Product[]
-    } catch (error) {
-      console.error("Error loading wishlist:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    // If you need full product details separately
+    // (optional if getWishlist already returns full details)
+    // const products = await Promise.all(
+    //   ids.map(id => apiClient.getProductById(id))
+    // );
+    // setProducts(products);
+
+    // If getWishlist already returns full Product objects:
+    setProducts(wishlistProducts); // ✅ Product[]
+
+  } catch (error) {
+    console.error("Error loading wishlist:", error);
+    setProducts([]);
+    setWishlistIds([]);
+  } finally {
+    setLoading(false);
+  }
+};
 
 
   const renderProduct = ({ item }: { item: Product }) => {
@@ -88,7 +99,7 @@ const WishlistScreen = ({ navigation }: any) => {
       <TouchableOpacity
         style={styles.favoriteButton}
         onPress={async () => {
-          await apiClient.toggleWishlist(Number(item.id));
+          await apiClient.toggleWishlist(String(item.id));
           loadWishlist(); // reload updated list
         }}
       >

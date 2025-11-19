@@ -187,7 +187,7 @@ const toggleWishlist = async (productId: number) => {
           <Text style={styles.unit}>{variant.variantName}</Text>
 
           {/* Add Button */}
-          {/* <TouchableOpacity
+          <TouchableOpacity
             style={styles.addButton}
             onPress={async () => {
               try {
@@ -199,7 +199,7 @@ const toggleWishlist = async (productId: number) => {
           >
             <Icon name="cart-outline" size={16} color={COLORS.white} />
             <Text style={styles.addButtonText}>Add</Text>
-          </TouchableOpacity> */}
+          </TouchableOpacity>
         </View>
       </TouchableOpacity>
     );
