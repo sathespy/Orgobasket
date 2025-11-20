@@ -296,11 +296,10 @@ async getWishlist(): Promise<Product[]> {
     const data = response.data;
     console.log("Raw wishlist data:", data);
 
-    // Only include items with valid productId
     const wishlistProducts: Product[] = data
-      .filter((w: any) => w.productId != null)  // skip invalid entries
+      .filter((w: any) => w.productId != null)
       .map((w: any) => ({
-        id: String(w.productId),
+        id: Number(w.productId), // FIXED (convert to number)
         name: w.productName || "Unknown Product",
         imageUrl: w.imageUrl || "https://via.placeholder.com/150",
         defaultVariant: null,
@@ -316,13 +315,12 @@ async getWishlist(): Promise<Product[]> {
   }
 },
 
-// Check if a product is in wishlist
-async isInWishlist(productId: string): Promise<boolean> {
+async isInWishlist(productId: string | number): Promise<boolean> {
   try {
-    const wishlist = await this.getWishlist(); // fetch wishlist
+    const wishlist = await this.getWishlist();
     console.log("Wishlist in isInWishlist():", wishlist);
 
-    const exists = wishlist.some((p: Product) => p.id === productId);
+    const exists = wishlist.some((p: Product) => p.id == productId); // FIXED
     console.log(`Product ${productId} in wishlist?`, exists);
 
     return exists;
@@ -331,6 +329,7 @@ async isInWishlist(productId: string): Promise<boolean> {
     return false;
   }
 },
+
 
 
 
