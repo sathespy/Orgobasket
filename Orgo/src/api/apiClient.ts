@@ -207,7 +207,7 @@ async getFeaturedProducts(): Promise<Product[]> {
   //   return response.data.data;
   // },
 
-  async addToCart(userId: number, productId: number, variantId: number, quantity: number = 1): Promise<void> {
+   async addToCart(userId: number, productId: number, variantId: number, quantity: number = 1): Promise<void> {
 
   const payload = {
     userId,

@@ -45,27 +45,36 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
     }
   };
 
- const handleAddToCart = async () => {
-  if (!product) return;  // FIX
+const handleAddToCart = async () => {
+  console.log("Add to Cart button clicked!"); // ← This will confirm the click
+
+  if (!product) return;
 
   try {
     const currentUser = await apiClient.getCurrentUser();
+    console.log("Current User:", currentUser); // check user info
+
     if (!currentUser) {
-      Alert.alert("Please login first");
+      Alert.alert("Login Required", "Please login to add items to cart.");
       return;
     }
 
     const userId = Number(currentUser.id);
-    const variantId = selectedVariant?.id ?? product.defaultVariant.id;
-    const qty = quantity ?? 1;
+    const productId = Number(product.id);
+    const variantId = Number(selectedVariant?.id ?? product.defaultVariant.id);
 
-    await apiClient.addToCart(userId, productId, variantId, qty);
+    console.log("Adding to cart:", { userId, productId, variantId, quantity }); // check payload
 
-    Alert.alert("Success", "Product added to cart");
+    await apiClient.addToCart(userId, productId, variantId, quantity);
+
+    Alert.alert("Success", "Product added to cart successfully!");
   } catch (error) {
-    Alert.alert("Error", "Failed to add product to cart");
+    console.log("ADD CART ERROR:", error);
+    Alert.alert("Error", "Failed to add product to cart.");
   }
 };
+
+
 
 
 
@@ -295,7 +304,7 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
         <TouchableOpacity
           style={styles.addToCartButton}
           onPress={handleAddToCart}
-          disabled={!product.inStock}
+          // disabled={!product.inStock}
         >
           <Icon name="cart-outline" size={20} color={COLORS.white} />
           <Text style={styles.addToCartText}>

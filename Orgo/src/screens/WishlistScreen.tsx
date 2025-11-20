@@ -37,10 +37,10 @@ const WishlistScreen = ({ navigation }: any) => {
 
     // If you need full product details separately
     // (optional if getWishlist already returns full details)
-    // const products = await Promise.all(
-    //   ids.map(id => apiClient.getProductById(id))
-    // );
-    // setProducts(products);
+    const products = await Promise.all(
+      ids.map(id => apiClient.getProductById(String (id)))
+    );
+    setProducts(products);
 
     // If getWishlist already returns full Product objects:
     setProducts(wishlistProducts); // ✅ Product[]
