@@ -27,6 +27,7 @@ const apiClient = {
       console.log('--- Sending Registration Data to Backend ---', JSON.stringify(formData, null, 2));
       const response = await axiosInstance.post('/api/auth/register', formData);
       console.log('--- Received Registration Response from Backend ---', JSON.stringify(response.data, null, 2));
+      console.log('--- Received Registration Response from Backend ---', JSON.stringify(response.data, null, 2));
       return response.data;
     } catch (error: any) {
       console.error('--- Registration API Error ---', error.response?.data || error.message);
