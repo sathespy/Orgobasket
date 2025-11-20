@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   Image,
   TouchableOpacity,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, FONTS, SPACING, SIZES, SHADOWS } from '../theme';
@@ -14,6 +15,7 @@ import apiClient from '../api/apiClient';
 import { Product } from '../types';
 import axiosInstance, { BASE_URL } from "../api/axiosInstance";
 
+import { useFocusEffect } from '@react-navigation/native';
 
 const WishlistScreen = ({ navigation }: any) => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -21,39 +23,25 @@ const WishlistScreen = ({ navigation }: any) => {
   const [wishlistIds, setWishlistIds] = useState<number[]>([]);
 
 
-  useEffect(() => {
-    loadWishlist();
+  const loadWishlist = useCallback(async () => {
+    setLoading(true);
+    try {
+      // The getWishlist endpoint should return the full product objects.
+      const wishlistProducts: Product[] = await apiClient.getWishlist();
+      setProducts(wishlistProducts || []);
+    } catch (error) {
+      console.error("Error loading wishlist:", error);
+      setProducts([]);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
- const loadWishlist = async () => {
-  setLoading(true);
-  try {
-    // Fetch wishlist products (Product[])
-    const wishlistProducts: Product[] = await apiClient.getWishlist();
-
-    // Extract IDs from the products
-    const ids: number[] = wishlistProducts.map(p => Number(p.id));
-    setWishlistIds(ids); // ✅ now number[]
-
-    // If you need full product details separately
-    // (optional if getWishlist already returns full details)
-    const products = await Promise.all(
-      ids.map(id => apiClient.getProductById(String (id)))
-    );
-    setProducts(products);
-
-    // If getWishlist already returns full Product objects:
-    setProducts(wishlistProducts); // ✅ Product[]
-
-  } catch (error) {
-    console.error("Error loading wishlist:", error);
-    setProducts([]);
-    setWishlistIds([]);
-  } finally {
-    setLoading(false);
-  }
-};
-
+  useFocusEffect(
+    useCallback(() => {
+      loadWishlist();
+    }, [loadWishlist])
+  );
 
   const renderProduct = ({ item }: { item: Product }) => {
   const variant = item.defaultVariant;
@@ -130,7 +118,22 @@ const WishlistScreen = ({ navigation }: any) => {
 
         <TouchableOpacity
           style={styles.addButton}
-          onPress={() => apiClient.addToCart(item.id)}
+          onPress={async () => {
+            if (!variant) return;
+            try {
+              const currentUser = await apiClient.getCurrentUser();
+              if (!currentUser) {
+                Alert.alert("Please login first");
+                return;
+              }
+              // Use the more specific addToCart function
+              await apiClient.addToCart(Number(item.id), Number(variant.id), 1);
+              Alert.alert("Success", "Product added to cart!");
+            } catch (err) {
+              console.error("Failed to add to cart from wishlist:", err);
+              Alert.alert("Error", "Could not add product to cart.");
+            }
+          }}
         >
           <Icon name="cart-outline" size={16} color={COLORS.white} />
           <Text style={styles.addButtonText}>Add to Cart</Text>
