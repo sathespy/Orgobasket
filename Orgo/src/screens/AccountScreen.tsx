@@ -21,7 +21,7 @@ import apiClient, {
   saveAddress,
   updateProfile,
 } from '../api/apiClient';
-import { Address, Order, User } from '../types';
+import { Address, Order, Product, User } from '../types';
 import RazorpayCheckout from 'react-native-razorpay';
 
 const AccountScreen = ({ navigation }: any) => {
@@ -29,11 +29,12 @@ const AccountScreen = ({ navigation }: any) => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [invoices, setInvoices] = useState<Order[]>([]);
+  const [wishlist, setWishlist] = useState<Product[]>([]);
   const [walletBalance, setWalletBalance] = useState(0);
 
   // UI states
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('Invoices'); // Default to Invoices
+  const [activeTab, setActiveTab] = useState('Orders'); // Default to Orders
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [editedUser, setEditedUser] = useState<Partial<User>>({});
 
@@ -57,22 +58,24 @@ const AccountScreen = ({ navigation }: any) => {
       if (userData) {
         setUser(userData);
         setEditedUser(userData);
-        // setWalletBalance(userData.walletBalance ?? 0);
+        setWalletBalance(userData.walletBalance ?? 0);
       } else {
-        // If no user, maybe navigate away or show an error
+        Alert.alert("Session Expired", "Please login again to view your account.");
         navigation.replace('Auth');
         return;
       }
 
       // Fetch other data
-      const [ordersData, addressesData] = await Promise.all([
+      const [ordersData, addressesData, wishlistData] = await Promise.all([
         apiClient.getOrders(),
         apiClient.getAddresses(),
+        apiClient.getWishlist(),
       ]);
       setOrders(ordersData || []);
-      setAddresses(addressesData);
+      setAddresses(addressesData || []);
+      setWishlist(wishlistData || []);
       // Filter paid orders for invoices
-      const paidInvoices = ordersData.filter((order: Order) => order.status === 'delivered' || order.paymentStatus === 'PAID');
+      const paidInvoices = (ordersData || []).filter((order: Order) => order.status === 'delivered' || order.paymentStatus === 'PAID');
       setInvoices(paidInvoices);
     } catch (error) {
       console.error('Failed to load account data:', error);
@@ -314,7 +317,7 @@ const AccountScreen = ({ navigation }: any) => {
 
   const renderTabs = () => (
     <View style={styles.tabsContainer}>
-      {['Invoices', 'Addresses', 'Orders'].map((tab) => (
+      {['Orders', 'Addresses', 'Invoices', 'Wishlist'].map((tab) => (
         <TouchableOpacity
           key={tab}
           style={[styles.tab, activeTab === tab && styles.activeTab]}
@@ -334,7 +337,7 @@ const AccountScreen = ({ navigation }: any) => {
         orders.map((order) => (
           <View key={order.id} style={styles.listItem}>
             <View style={styles.listItemContent}>
-              <Text style={styles.listItemTitle}>Order #{order.orderId || order.id}</Text>
+              <Text style={styles.listItemTitle}>Order #{order.orderId || order.id} - {order.status?.toUpperCase() || 'UNKNOWN'}</Text>
               <Text>Total: ₹{order.totalAmount}</Text>
               <Text style={styles.listItemSub}>Date: {new Date(order.orderDate).toLocaleDateString()}</Text>
             </View>
@@ -362,7 +365,7 @@ const AccountScreen = ({ navigation }: any) => {
       {addresses.map((addr, index) => (
         <View key={addr.id || index} style={styles.listItem}>
           <View style={styles.listItemContent}>
-            <Text style={styles.listItemTitle}>{addr.name} ({addr.type})</Text>
+            <Text style={styles.listItemTitle}>{addr.type || 'Address'}</Text>
             <Text>{addr.address}, {addr.city}</Text>
             <Text>{addr.state} - {addr.pincode}</Text>
           </View>
@@ -370,7 +373,7 @@ const AccountScreen = ({ navigation }: any) => {
             <TouchableOpacity style={styles.iconButton} onPress={() => setEditingAddress(addr)}>
               <Icon name="pencil" size={20} color={COLORS.info} />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.iconButton} onPress={() => handleDeleteAddress(addr.id)}>
+            <TouchableOpacity style={styles.iconButton} onPress={() => handleDeleteAddress(String(addr.id))}>
               <Icon name="delete" size={20} color={COLORS.error} />
             </TouchableOpacity>
           </View>
@@ -379,6 +382,24 @@ const AccountScreen = ({ navigation }: any) => {
     </View>
   );
 
+  const renderWishlist = () => (
+    <View>
+      {wishlist.length === 0 ? (
+        <Text style={styles.emptyText}>Your wishlist is empty.</Text>
+      ) : (
+        wishlist.map((item) => (
+          <TouchableOpacity
+            key={item.id}
+            style={styles.listItem}
+            onPress={() => navigation.navigate("ProductDetail", { productId: item.id })}
+          >
+            <Text style={styles.listItemTitle}>{item.name}</Text>
+            <Icon name="chevron-right" size={24} color={COLORS.textSecondary} />
+          </TouchableOpacity>
+        ))
+      )}
+    </View>
+  );
   const renderInvoices = () => {
     return (
       <View>
@@ -415,7 +436,7 @@ const AccountScreen = ({ navigation }: any) => {
           <TextInput
             style={styles.input}
             placeholder="Address Line"
-            value={editingAddress?.address as string}
+            value={editingAddress?.address || ''}
             onChangeText={(text) => setEditingAddress({ ...editingAddress, address: text })}
           />
           <TextInput
@@ -443,8 +464,8 @@ const AccountScreen = ({ navigation }: any) => {
             style={styles.input}
             placeholder="Address Type (Home, Work)"
             autoCapitalize="words"
-            value={editingAddress?.type as string || ''}
-            // onChangeText={(text) => setEditingAddress({ ...editingAddress, type: text })}
+            value={editingAddress?.type || ''} // Ensure type is a string for TextInput
+            onChangeText={(text) => setEditingAddress({ ...editingAddress, type: text as 'Home' | 'Work' | 'Other' })}
           />
           <View style={styles.buttonRow}>
             <TouchableOpacity style={[styles.actionButton, styles.saveButton]} onPress={handleSaveAddress}>
@@ -505,9 +526,10 @@ const AccountScreen = ({ navigation }: any) => {
         {renderProfileCard()}
         {renderTabs()}
         <View style={styles.tabContent}>
-          {activeTab === 'Invoices' && renderInvoices()}
           {activeTab === 'Orders' && renderOrders()}
           {activeTab === 'Addresses' && renderAddresses()}
+          {activeTab === 'Invoices' && renderInvoices()}
+          {activeTab === 'Wishlist' && renderWishlist()}
         </View>
       </ScrollView>
       {renderAddressModal()}
@@ -572,6 +594,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: COLORS.white,
     borderRadius: SIZES.radius,
+    overflow: 'hidden',
     ...SHADOWS.small,
     marginBottom: SPACING.lg,
   },

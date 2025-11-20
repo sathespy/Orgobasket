@@ -26,6 +26,7 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [isFavorite, setIsFavorite] = useState(false);
+  const [selectedVariant, setSelectedVariant] = useState<any>(null);
 
   useEffect(() => {
     loadProduct();
@@ -44,17 +45,39 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
     }
   };
 
-  // const handleAddToCart = async () => {
-  //   try {
-  //     await apiClient.addToCart(productId, quantity);
-  //     Alert.alert('Success', 'Product added to cart', [
-  //       { text: 'Continue Shopping', style: 'cancel' },
-  //       { text: 'View Cart', onPress: () => navigation.navigate('Cart') },
-  //     ]);
-  //   } catch (error) {
-  //     Alert.alert('Error', 'Failed to add product to cart');
-  //   }
-  // };
+const handleAddToCart = async () => {
+  console.log("Add to Cart button clicked!"); // ← This will confirm the click
+
+  if (!product) return;
+
+  try {
+    const currentUser = await apiClient.getCurrentUser();
+    console.log("Current User:", currentUser); // check user info
+
+    if (!currentUser) {
+      Alert.alert("Login Required", "Please login to add items to cart.");
+      return;
+    }
+
+    const userId = Number(currentUser.id);
+    const productId = Number(product.id);
+    const variantId = Number(selectedVariant?.id ?? product.defaultVariant.id);
+
+    console.log("Adding to cart:", { userId, productId, variantId, quantity }); // check payload
+
+    await apiClient.addToCart(userId, productId, variantId, quantity);
+
+    Alert.alert("Success", "Product added to cart successfully!");
+  } catch (error) {
+    console.log("ADD CART ERROR:", error);
+    Alert.alert("Error", "Failed to add product to cart.");
+  }
+};
+
+
+
+
+
 
   const handleToggleFavorite = async () => {
     try {
@@ -203,13 +226,14 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
                     v.id === product.defaultVariant.id && styles.variantItemActive,
                   ]}
                   onPress={() => {
-                    // Update the selected variant on click
+                    setSelectedVariant(v);     // <-- Store selected variant
                     setProduct({
                       ...product,
                       defaultVariant: v,
                     });
-                    setSelectedImage(0); // reset image to first
+                    setSelectedImage(0);
                   }}
+
                 >
                   <View style={{ flex: 1 }}>
                     <Text style={styles.variantName}>{v.variantName}</Text>
@@ -280,7 +304,7 @@ const ProductDetailScreen = ({ route, navigation }: any) => {
         <TouchableOpacity
           style={styles.addToCartButton}
           onPress={handleAddToCart}
-          disabled={!product.inStock}
+          // disabled={!product.inStock}
         >
           <Icon name="cart-outline" size={20} color={COLORS.white} />
           <Text style={styles.addToCartText}>

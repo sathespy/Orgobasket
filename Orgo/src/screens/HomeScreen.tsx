@@ -9,18 +9,37 @@ import {
   FlatList,
   Dimensions,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
+import TextTicker from 'react-native-text-ticker'; // This import is correct
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, FONTS, SPACING, SIZES, SHADOWS } from '../theme';
 import apiClient from '../api/apiClient';
 import { Product, Category, Banner, User } from '../types';
 import axiosInstance, { BASE_URL } from "../api/axiosInstance";
 
+
+import FloatingCartButton from './FloatingCartButton';
 import { useFocusEffect } from '@react-navigation/native';
-import FloatingCartButton from '../screens/FloatingCartButton';
+import { Alert } from 'react-native';
+
+
+
+
 const { width } = Dimensions.get('window');
 const BANNER_WIDTH = width - SPACING.md * 2;
+
+// Type for Special Offer
+type SpecialOffer = {
+  id: number;
+  product: {
+    name: string;
+    image: string;
+  };
+  offerPrice: number;
+  actualPrice: number;
+  minCartValue: number;
+};
+
 
 const HomeScreen = ({ navigation }: any) => {
   const [loading, setLoading] = useState(true);
@@ -29,6 +48,8 @@ const HomeScreen = ({ navigation }: any) => {
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [user, setUser] = useState<any>(null);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+
+
 
 
   useEffect(() => {
@@ -115,6 +136,7 @@ const HomeScreen = ({ navigation }: any) => {
   setUser(userData);
   setCurrentUser(userData);
 
+
   setLoading(false);
 };
 
@@ -144,6 +166,7 @@ const HomeScreen = ({ navigation }: any) => {
       }
     }
 
+
     return (
       <TouchableOpacity
         style={styles.bannerContainer}
@@ -170,6 +193,8 @@ const HomeScreen = ({ navigation }: any) => {
   };
 
 
+
+
   const renderCategory = ({ item }: { item: Category }) => {
     return (
       <TouchableOpacity
@@ -189,6 +214,7 @@ const HomeScreen = ({ navigation }: any) => {
           resizeMode="cover"
         />
 
+
         {/* Dark Overlay */}
         <View style={styles.categoryOverlay}>
           <Text style={styles.categoryEmoji}>{item.icon}</Text>
@@ -205,18 +231,23 @@ const HomeScreen = ({ navigation }: any) => {
   const renderProduct = ({ item }: { item: Product }) => {
     const variant = item.defaultVariant;
 
+
     if (!variant) {
       console.log("❌ No defaultVariant found for product:", item);
       return null;
     }
 
+
     const baseUrl = axiosInstance.defaults.baseURL;
+
 
     // ---------- IMAGE FIX ----------
     let safeImage = "https://via.placeholder.com/400";
 
+
     if (variant.images?.length > 0) {
       let fileName = variant.images[0];
+
 
       // Full URL
       if (fileName.startsWith("http")) {
@@ -233,10 +264,12 @@ const HomeScreen = ({ navigation }: any) => {
       }
     }
 
+
     // ---------- DISCOUNT ----------
     const discount = variant.mrp
       ? Math.round(((variant.mrp - variant.price) / variant.mrp) * 100)
       : 0;
+
 
     return (
       <TouchableOpacity
@@ -252,6 +285,7 @@ const HomeScreen = ({ navigation }: any) => {
           onLoad={() => console.log("✔ Image loaded:", safeImage)}
         />
 
+
         {/* DISCOUNT BADGE */}
         {discount > 0 && (
           <View style={styles.discountBadge}>
@@ -259,6 +293,8 @@ const HomeScreen = ({ navigation }: any) => {
           </View>
         )}
 
+
+        {/* WISHLIST */}
         {/* WISHLIST */}
         <TouchableOpacity
   style={styles.favoriteButton}
@@ -295,11 +331,13 @@ const HomeScreen = ({ navigation }: any) => {
           />
         </TouchableOpacity>
 
+
         {/* PRODUCT INFO */}
         <View style={styles.productInfo}>
           <Text style={styles.productName} numberOfLines={2}>
             {item.name}
           </Text>
+
 
           {/* RATING */}
           <View style={styles.ratingContainer}>
@@ -307,14 +345,17 @@ const HomeScreen = ({ navigation }: any) => {
             <Text style={styles.rating}>{variant.rating || 0}</Text>
           </View>
 
+
           {/* PRICE */}
           <View style={styles.priceContainer}>
             <Text style={styles.price}>₹{variant.price}</Text>
             <Text style={styles.originalPrice}>₹{variant.mrp}</Text>
           </View>
 
+
           {/* UNIT */}
           <Text style={styles.unit}>{variant.variantName}</Text>
+
 
           {/* ADD TO CART */}
           <TouchableOpacity
@@ -326,11 +367,12 @@ const HomeScreen = ({ navigation }: any) => {
                   return;
                 }
 
-                const userId = Number(currentUser.id);
                 const productId = Number(item.id);
                 const variantId = Number(variant.id);
 
-                await apiClient.addToCart(userId, productId, variantId, 1);
+                // The new addToCart function gets the userId automatically
+                await apiClient.addToCart(productId, variantId, 1);
+
 
                 Alert.alert("Success", "Product added to cart");
                 navigation.navigate("Cart");
@@ -348,6 +390,8 @@ const HomeScreen = ({ navigation }: any) => {
   };
 
 
+
+
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
@@ -355,6 +399,7 @@ const HomeScreen = ({ navigation }: any) => {
       </View>
     );
   }
+
 
   return (
     <View style={styles.container}>
@@ -364,6 +409,7 @@ const HomeScreen = ({ navigation }: any) => {
           <Text style={{ fontSize: 20, fontWeight: 'bold' }}>
             Hello, {user && user.name ? user.name : 'Guest'}! 👋
           </Text>
+
 
           <Text style={styles.headerSubtitle}>What would you like today?</Text>
         </View>
@@ -383,6 +429,7 @@ const HomeScreen = ({ navigation }: any) => {
         </View>
       </View>
 
+
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Banners */}
         <FlatList
@@ -396,6 +443,7 @@ const HomeScreen = ({ navigation }: any) => {
           contentContainerStyle={styles.bannersContainer}
         />
 
+
         {/* Categories */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
@@ -407,6 +455,7 @@ const HomeScreen = ({ navigation }: any) => {
             </TouchableOpacity>
           </View>
 
+
           <FlatList
             data={categories}
             renderItem={renderCategory}
@@ -415,6 +464,7 @@ const HomeScreen = ({ navigation }: any) => {
             contentContainerStyle={styles.categoriesContainer}
           />
         </View>
+
 
         {/* Featured Products */}
         <View style={styles.section}>
@@ -431,7 +481,9 @@ const HomeScreen = ({ navigation }: any) => {
               <Text style={styles.seeAll}>See All</Text>
             </TouchableOpacity>
 
+
           </View>
+
 
           <FlatList
             data={featuredProducts}
@@ -449,6 +501,7 @@ const HomeScreen = ({ navigation }: any) => {
           />
         </View>
 
+
         {/* Promotional Banner */}
         <View style={styles.promoBanner}>
           <Text style={styles.promoEmoji}>🎉</Text>
@@ -464,9 +517,13 @@ const HomeScreen = ({ navigation }: any) => {
           <FloatingCartButton />
         </View>
       </ScrollView>
+
+      {/* Floating Cart Button */}
+      <FloatingCartButton />
     </View>
   );
 };
+
 
 const styles = StyleSheet.create({
   container: {
@@ -539,6 +596,16 @@ const styles = StyleSheet.create({
     fontSize: FONTS.small,
     color: COLORS.white,
     marginTop: 4,
+  },
+  offerTickerContainer: {
+    backgroundColor: COLORS.secondary,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+  },
+  offerTickerText: {
+    fontSize: FONTS.small,
+    color: COLORS.white,
+    fontWeight: '600',
   },
   section: {
     marginTop: SPACING.md,
@@ -734,5 +801,6 @@ const styles = StyleSheet.create({
     color: COLORS.white,
   },
 });
+
 
 export default HomeScreen;

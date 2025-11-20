@@ -20,6 +20,7 @@ export interface Variant {
 // ============================================
 
 export interface User {
+  walletBalance: number;
   id: string;
   name: string;
   email: string;

@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState ,useCallback } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -10,54 +10,71 @@ const FloatingCartButton = () => {
   const navigation = useNavigation();
   const [itemCount, setItemCount] = useState(0);
 
-  // const fetchCartCount = async () => {
-  //   try {
-  //     const isAuthenticated = await apiClient.isAuthenticated();
-  //     if (!isAuthenticated) {
-  //       setItemCount(0);
-  //       return;
-  //     }
-  //     const cartItems = await apiClient.getCart();
-  //     const totalCount = (cartItems || []).reduce(
-  //       (sum: number, item: any) => sum + item.quantity,
-  //       0
-  //     );
-  //     setItemCount(totalCount);
-  //   } catch (error) {
-  //     console.error('Error fetching cart count:', error);
-  //     setItemCount(0);
-  //   }
-  // };
+    // 1️⃣ Hook-safe function (ALWAYS declared)
+  const fetchCartCount = useCallback(async () => {
+    try {
+      const isAuthenticated = await apiClient.isAuthenticated();
+      if (!isAuthenticated) {
+        setItemCount(0);
+        return;
+      }
 
-  // // useFocusEffect is like useEffect but runs when the screen comes into focus
-  // useFocusEffect(
-  //   React.useCallback(() => {
-  //     fetchCartCount();
-  //     // Optional: Set up an interval to periodically refresh the count
-  //     const interval = setInterval(fetchCartCount, 15000); // Refresh every 15 seconds
-  //     return () => clearInterval(interval);
-  //   }, [])
-  // );
+      const cartItems = await apiClient.getCart();
+      const totalCount = (cartItems || []).reduce(
+        (sum: number, item: any) => sum + item.quantity,
+        0
+      );
 
+      setItemCount(totalCount);
+    } catch (error) {
+      console.error('Error fetching cart count:', error);
+      setItemCount(0);
+    }
+  }, []);
+
+  // 2️⃣ Always executed (never removed)
+  useFocusEffect(
+    useCallback(() => {
+      fetchCartCount();
+      const interval = setInterval(fetchCartCount, 10000);
+      return () => clearInterval(interval);
+    }, [fetchCartCount])
+  );
+
+  // 3️⃣ Safe conditional rendering AFTER all hooks
   if (itemCount === 0) {
-    return null; // Don't show the button if the cart is empty
+    return null;
   }
 
   return (
     <View style={styles.container}>
       <TouchableOpacity
-        style={styles.button}
-        onPress={() => (navigation as any).navigate('Cart')}>
-        <View style={styles.iconContainer}>
-          <Icon name="cart" size={24} color={COLORS.white} />
-          {itemCount > 0 && (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{itemCount}</Text>
-            </View>
-          )}
-        </View>
-        <Text style={styles.buttonText}>View Cart</Text>
-      </TouchableOpacity>
+  style={styles.button}
+  onPress={() => {
+    console.log("🛒 View Cart Button Clicked!");
+
+    console.log("📦 itemCount value:", itemCount);
+
+    try {
+      console.log("➡ Navigating to Cart screen...");
+      (navigation as any).navigate('Cart');
+      console.log("✅ Navigation triggered successfully.");
+    } catch (error) {
+      console.log("❌ Navigation Error:", error);
+    }
+  }}
+>
+  <View style={styles.iconContainer}>
+    <Icon name="cart" size={24} color={COLORS.white} />
+    {itemCount > 0 && (
+      <View style={styles.badge}>
+        <Text style={styles.badgeText}>{itemCount}</Text>
+      </View>
+    )}
+  </View>
+  <Text style={styles.buttonText}>View Cart</Text>
+</TouchableOpacity>
+
     </View>
   );
 };
