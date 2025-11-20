@@ -4,7 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 // ⚠ Android emulator: http://10.0.2.2:PORT
 // ⚠ Real device on hotspot: Use your PC's IPv4 address from the hotspot network.
 
-const BASE_URL = "http://10.102.25.22:50013/backend";  // replace only if backend path differs
+const BASE_URL = "http://192.168.1.3:50013/backend";  // replace only if backend path differs
 
 const axiosInstance = axios.create({
   baseURL: BASE_URL,

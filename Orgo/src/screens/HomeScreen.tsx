@@ -359,31 +359,38 @@ const HomeScreen = ({ navigation }: any) => {
 
           {/* ADD TO CART */}
           <TouchableOpacity
-            style={styles.addButton}
-            onPress={async () => {
-              try {
-                if (!currentUser) {
-                  Alert.alert("Please login to add to cart");
-                  return;
-                }
+  style={styles.addButton}
+  onPress={async () => {
+    try {
+      if (!currentUser) {
+        Alert.alert("Please login to add to cart");
+        return;
+      }
 
-                const productId = Number(item.id);
-                const variantId = Number(variant.id);
+      const userId = Number(currentUser.id);
+      const productId = Number(item.id);
+      const variantId = Number(variant.id);
 
-                // The new addToCart function gets the userId automatically
-                await apiClient.addToCart(productId, variantId, 1);
+      console.log("📦 Add to Cart Payload:", {
+        userId,
+        productId,
+        variantId,
+        quantity: 1
+      });
 
+      await apiClient.addToCart(userId, productId, variantId, 1);
 
-                Alert.alert("Success", "Product added to cart");
-                navigation.navigate("Cart");
-              } catch (err) {
-                console.error("Add to cart failed:", err);
-                Alert.alert("Error", "Failed to add product to cart");
-              }
-            }}
-          >
-            <Text style={styles.addButtonText}>Add to Cart</Text>
-          </TouchableOpacity>
+      Alert.alert("Success", "Product added to cart");
+      navigation.navigate("Cart");
+    } catch (err) {
+      console.error("Add to cart failed:", err);
+      Alert.alert("Error", "Failed to add product to cart");
+    }
+  }}
+>
+  <Text style={styles.addButtonText}>Add to Cart</Text>
+</TouchableOpacity>
+
         </View>
       </TouchableOpacity>
     );
@@ -514,7 +521,7 @@ const HomeScreen = ({ navigation }: any) => {
           <TouchableOpacity style={styles.promoButton}>
             <Text style={styles.promoButtonText}>Shop Now</Text>
           </TouchableOpacity>
-          <FloatingCartButton />
+          {/* <FloatingCartButton /> */}
         </View>
       </ScrollView>
 

@@ -304,7 +304,7 @@ const handleAddToCart = async () => {
         <TouchableOpacity
           style={styles.addToCartButton}
           onPress={handleAddToCart}
-          // disabled={!product.inStock}
+           disabled={product.defaultVariant.stockQty <= 0}
         >
           <Icon name="cart-outline" size={20} color={COLORS.white} />
           <Text style={styles.addToCartText}>

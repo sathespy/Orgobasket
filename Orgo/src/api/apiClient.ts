@@ -56,19 +56,38 @@ const apiClient = {
 
 
   // --- User ---
-    async getCurrentUser(): Promise<User | null> {
-    console.log('🚀 Calling API: getCurrentUser (FORCED USER ID 1 FOR TESTING)');
-    try {
-      // Hardcoding user ID to 1 for testing purposes as requested.
-      const userId = 1;
-      const response = await axiosInstance.get(`/api/auth/userdata/${userId}`);
-      console.log('✅ API Response: getCurrentUser', response.data);
-      return response.data.user || response.data.data?.user || response.data;
-    } catch (error) {
-      console.error('Failed to get current user (FORCED USER ID 1)', error);
-      return null;
-    }
-  },
+// async getCurrentUser(): Promise<User | null> {
+//     console.log('🚀 Calling API: getCurrentUser (FORCED USER ID 1 FOR TESTING)');
+//     try {
+//       // Hardcoding user ID to 1 for testing purposes as requested.
+//       // const userId = 1;
+//       const response = await axiosInstance.get(`/api/auth/userdata/${userId}`);
+//       console.log('✅ API Response: getCurrentUser', response.data);
+//       return response.data.user || response.data.data?.user || response.data;
+//     } catch (error) {
+//       console.error('Failed to get current user (FORCED USER ID 1)', error);
+//       return null;
+//     }
+//   },    
+
+async getCurrentUser(): Promise<User | null> {
+  try {
+    const storedUserId = await AsyncStorage.getItem("userId");
+    const token = await AsyncStorage.getItem("token");
+
+    if (!storedUserId || !token) return null;
+
+    const response = await axiosInstance.get(
+      `/api/auth/userdata/${storedUserId}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+
+    return response.data.user || response.data;
+  } catch (error) {
+    console.error('Failed to get current user', error);
+    return null;
+  }
+},
 
 
   async addWalletBonus(userId: string): Promise<any> {
@@ -245,7 +264,13 @@ async getFeaturedProducts(): Promise<Product[]> {
   };
 
   // Backend endpoint (correct)
-  await axiosInstance.post('/api/cart', payload);
+try {
+  const response = await axiosInstance.post('/api/cart', payload);
+  console.log("🛒 Add to cart success:", response.data);
+} catch (error: any) {
+  console.error("🛒 Add to cart failed:", error.response?.data || error.message);
+}
+
 },
 
  async toggleWishlist(productId: string): Promise<void> {
