@@ -124,7 +124,7 @@ const CartScreen = () => {
   const { cart, loading, userId, customerDetails } = state;
 
   const refreshCart = async (currentUserId: string) => {
-    dispatch({ type: 'SET_LOADING', payload: true });
+    if (!state.loading) dispatch({ type: 'SET_LOADING', payload: true });
     try {
       const cartData = await apiClient.getCart(); // Use the real API call
       const formattedCart = (cartData || []).map((item: any) => ({
@@ -187,7 +187,7 @@ const CartScreen = () => {
     const item = cart.find((i) => i.id === id);
     if (!item || !userId) return;
     const nextQty = Math.max(1, item.quantity - 1);
-    await apiClient.updateCartItem(id, nextQty);
+    await apiClient.updateCartItem(String(id), nextQty);
     refreshCart(userId);
   };
 
@@ -195,13 +195,13 @@ const CartScreen = () => {
     const item = cart.find((i) => i.id === id);
     if (!item || !userId) return;
     const nextQty = item.quantity + 1;
-    await apiClient.updateCartItem(id, nextQty);
+    await apiClient.updateCartItem(String(id), nextQty);
     refreshCart(userId);
   };
 
   const handleRemoveItem = async (id: string) => {
     if (!userId) return;
-    await apiClient.removeFromCart(id);
+    await apiClient.removeFromCart(String(id));
     refreshCart(userId);
   };
 
