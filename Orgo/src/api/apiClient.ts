@@ -35,6 +35,7 @@ const apiClient = {
       console.log('--- Sending Registration Data to Backend ---', JSON.stringify(formData, null, 2));
       const response = await axiosInstance.post('/api/auth/register', formData);
       console.log('--- Received Registration Response from Backend ---', JSON.stringify(response.data, null, 2));
+      console.log('--- Received Registration Response from Backend ---', JSON.stringify(response.data, null, 2));
       return response.data;
     } catch (error: any) {
       console.error('--- Registration API Error ---', error.response?.data || error.message);
@@ -203,7 +204,47 @@ async getFeaturedProducts(): Promise<Product[]> {
     await axiosInstance.post(`/api/products/variant/${variantId}/reduce-stock?quantity=${quantity}`);
   },
 
-  async addToCart(userId: number, productId: number, variantId: number, quantity: number = 1): Promise<void> {
+
+
+
+  // ============================================
+// SHOPPING CART (Real Backend)
+// ============================================
+
+// async getCart(userId: number): Promise<CartItem[]> {
+//   const res = await axiosInstance.get(`/cart/${userId}`);
+//   return res.data; // assuming backend returns List<AddToCartDto>
+// },
+
+// async addToCart(userId: number, productId: number, variantId: number, quantity: number = 1): Promise<CartItem[]> {
+//   const payload = { userId, productId, variantId, quantity };
+//   await axiosInstance.post('/cart', payload);
+//   return this.getCart(userId);
+// },
+
+// async updateCartItem(itemId: number, quantity: number, userId: number): Promise<CartItem[]> {
+//   await axiosInstance.put(`/cart/${itemId}?quantity=${quantity}`);
+//   return this.getCart(userId);
+// },
+
+// async removeFromCart(itemId: number, userId: number): Promise<CartItem[]> {
+//   await axiosInstance.delete(`/cart/${itemId}`);
+//   return this.getCart(userId);
+// },
+
+// async clearCart(userId: number): Promise<void> {
+//   await axiosInstance.delete(`/cart/clear/${userId}`);
+// },
+
+  //   return response.data.data;
+  // },
+
+  // async searchProducts(query: string): Promise<Product[]> {
+  //   const response = await axiosInstance.get(`/api/products/search?q=${query}`);
+  //   return response.data.data;
+  // },
+
+   async addToCart(userId: number, productId: number, variantId: number, quantity: number = 1): Promise<void> {
 
   const payload = {
     userId,
@@ -213,7 +254,13 @@ async getFeaturedProducts(): Promise<Product[]> {
   };
 
   // Backend endpoint (correct)
-  await axiosInstance.post('/api/cart', payload);
+try {
+  const response = await axiosInstance.post('/api/cart', payload);
+  console.log("🛒 Add to cart success:", response.data);
+} catch (error: any) {
+  console.error("🛒 Add to cart failed:", error.response?.data || error.message);
+}
+
 },
 
  async toggleWishlist(productId: string): Promise<void> {
@@ -238,11 +285,10 @@ async getWishlist(): Promise<Product[]> {
     const data = response.data;
     console.log("Raw wishlist data:", data);
 
-    // Only include items with valid productId
     const wishlistProducts: Product[] = data
-      .filter((w: any) => w.productId != null)  // skip invalid entries
+      .filter((w: any) => w.productId != null)
       .map((w: any) => ({
-        id: String(w.productId),
+        id: Number(w.productId), // FIXED (convert to number)
         name: w.productName || "Unknown Product",
         imageUrl: w.imageUrl || "https://via.placeholder.com/150",
         defaultVariant: null,
@@ -258,13 +304,12 @@ async getWishlist(): Promise<Product[]> {
   }
 },
 
-// Check if a product is in wishlist
-async isInWishlist(productId: string): Promise<boolean> {
+async isInWishlist(productId: string | number): Promise<boolean> {
   try {
-    const wishlist = await this.getWishlist(); // fetch wishlist
+    const wishlist = await this.getWishlist();
     console.log("Wishlist in isInWishlist():", wishlist);
 
-    const exists = wishlist.some((p: Product) => p.id === productId);
+    const exists = wishlist.some((p: Product) => p.id == productId); // FIXED
     console.log(`Product ${productId} in wishlist?`, exists);
 
     return exists;
@@ -273,6 +318,7 @@ async isInWishlist(productId: string): Promise<boolean> {
     return false;
   }
 },
+
 
 
 

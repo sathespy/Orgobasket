@@ -27,23 +27,20 @@ const WishlistScreen = ({ navigation }: any) => {
 
  const loadWishlist = async () => {
   setLoading(true);
+
   try {
-    // Fetch wishlist products (Product[])
+    // Step 1: Get wishlist from backend
     const wishlistProducts: Product[] = await apiClient.getWishlist();
-
-    // Extract IDs from the products
     const ids: number[] = wishlistProducts.map(p => Number(p.id));
-    setWishlistIds(ids); // ✅ now number[]
 
-    // If you need full product details separately
-    // (optional if getWishlist already returns full details)
-    // const products = await Promise.all(
-    //   ids.map(id => apiClient.getProductById(id))
-    // );
-    // setProducts(products);
+    setWishlistIds(ids);
 
-    // If getWishlist already returns full Product objects:
-    setProducts(wishlistProducts); // ✅ Product[]
+    // Step 2: Fetch full product details for each wishlist item
+    const fullProducts = await Promise.all(
+     ids.map(id => apiClient.getProductById(id.toString()))
+    );
+
+    setProducts(fullProducts); // ✅ Use full product data only
 
   } catch (error) {
     console.error("Error loading wishlist:", error);
@@ -53,6 +50,7 @@ const WishlistScreen = ({ navigation }: any) => {
     setLoading(false);
   }
 };
+
 
 
   const renderProduct = ({ item }: { item: Product }) => {
