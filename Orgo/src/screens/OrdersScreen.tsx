@@ -51,67 +51,48 @@ const OrdersScreen = ({ navigation }: any) => {
     }
   };
 
-  const renderOrder = ({ item }: { item: Order }) => (
-    <TouchableOpacity
-      style={styles.orderCard}
-      onPress={() => navigation.navigate('OrderDetail', { orderId: item.id })}
-    >
-      <View style={styles.orderHeader}>
-        <View style={styles.orderNumberContainer}>
-          <Icon name="receipt" size={18} color={COLORS.primary} />
-          <Text style={styles.orderNumber}>#{item.orderNumber}</Text>
-        </View>
-        <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) + '20' }]}>
-          <Icon name={getStatusIcon(item.status)} size={14} color={getStatusColor(item.status)} />
-          <Text style={[styles.statusText, { color: getStatusColor(item.status) }]}>
-            {item.status.toUpperCase()}
-          </Text>
-        </View>
-      </View>
-      
-      <View style={styles.orderInfo}>
-        <View style={styles.dateContainer}>
-          <Icon name="calendar" size={14} color={COLORS.textSecondary} />
-          <Text style={styles.orderDate}>
-            {new Date(item.date).toLocaleDateString('en-IN', {
-              day: 'numeric',
-              month: 'short',
-              year: 'numeric',
-            })}
-          </Text>
-        </View>
-        
-        {item.estimatedDelivery && item.status !== 'delivered' && (
-          <View style={styles.estimatedContainer}>
-            <Icon name="truck-fast" size={14} color={COLORS.info} />
-            <Text style={styles.estimatedText}>
-              Expected by {new Date(item.estimatedDelivery).toLocaleDateString('en-IN', {
-                day: 'numeric',
-                month: 'short',
-              })}
-            </Text>
+  const renderOrder = ({ item }: { item: Order }) => {
+    const statusColor = getStatusColor(item.paymentStatus);
+    return (
+      <TouchableOpacity
+        style={styles.orderCard}
+        onPress={() => navigation.navigate('OrderDetail', { orderId: item.id })}
+      >
+        <View style={[styles.accentBar, { backgroundColor: statusColor }]} />
+        <View style={styles.orderContent}>
+          <View style={styles.orderHeader}>
+            <View>
+              <Text style={styles.orderId}>Order #{item.orderId || item.id}</Text>
+              <Text style={styles.orderDate}>{new Date(item.orderDate).toLocaleDateString()}</Text>
+            </View>
+            <View style={styles.headerActions}>
+              <View style={[styles.statusBadge, { backgroundColor: statusColor + '20' }]}>
+                <Text style={[styles.statusText, { color: statusColor }]}>
+                  {item.paymentStatus || 'PENDING'}
+                </Text>
+              </View>
+            </View>
           </View>
-        )}
-      </View>
 
-      <View style={styles.divider} />
-      
-      <View style={styles.orderFooter}>
-        <View style={styles.itemsContainer}>
-          <Icon name="package-variant" size={16} color={COLORS.textSecondary} />
-          <Text style={styles.itemsText}>
-            {item.items.length} item{item.items.length > 1 ? 's' : ''}
-          </Text>
+          <View style={styles.orderBody}>
+            <View style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Total Amount:</Text>
+              <Text style={styles.totalAmount}>₹{item.totalAmount}</Text>
+            </View>
+            <View style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Payment Method:</Text>
+              <Text style={styles.detailValue}>{item.paymentMethod}</Text>
+            </View>
+          </View>
+
+          <View style={styles.viewDetailsContainer}>
+            <Text style={styles.viewDetailsText}>View Details</Text>
+            <Icon name="chevron-right" size={20} color={COLORS.primary} />
+          </View>
         </View>
-        <Text style={styles.orderTotal}>₹{item.total}</Text>
-      </View>
-
-      <View style={styles.viewDetailsContainer}>
-        <Text style={styles.viewDetailsText}>View Details</Text>
-        <Icon name="chevron-right" size={20} color={COLORS.primary} />
-      </View>
-    </TouchableOpacity>
-  );
+      </TouchableOpacity>
+    );
+  };
 
   if (loading) {
     return (
@@ -126,7 +107,7 @@ const OrdersScreen = ({ navigation }: any) => {
       <FlatList
         data={orders}
         renderItem={renderOrder}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item) => String(item.id)}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
@@ -163,90 +144,73 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
   },
   orderCard: {
+    flexDirection: 'row',
     backgroundColor: COLORS.white,
     borderRadius: SIZES.radiusMedium,
-    padding: SPACING.md,
     marginBottom: SPACING.md,
     ...SHADOWS.medium,
+    overflow: 'hidden',
+  },
+  accentBar: {
+    width: 5,
+  },
+  orderContent: {
+    flex: 1,
+    padding: SPACING.md,
   },
   orderHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: SPACING.sm,
+    marginBottom: SPACING.md,
   },
-  orderNumberContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  orderNumber: {
+  orderId: {
     fontSize: FONTS.body,
     fontWeight: 'bold',
     color: COLORS.text,
-    marginLeft: SPACING.xs,
   },
-  statusBadge: {
+  orderDate: {
+    fontSize: FONTS.small,
+    color: COLORS.textSecondary,
+    marginTop: 2,
+  },
+  headerActions: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  statusBadge: {
     paddingHorizontal: SPACING.sm,
     paddingVertical: 4,
     borderRadius: SIZES.radius,
   },
   statusText: {
     fontSize: FONTS.tiny,
-    fontWeight: 'bold',
-    marginLeft: 4,
+    fontWeight: '700',
+    textTransform: 'uppercase',
   },
-  orderInfo: {
-    marginBottom: SPACING.sm,
+  orderBody: {
+    marginBottom: SPACING.md,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.divider,
+    paddingTop: SPACING.md,
   },
-  dateContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  orderDate: {
-    fontSize: FONTS.small,
-    color: COLORS.textSecondary,
-    marginLeft: 4,
-  },
-  estimatedContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.info + '15',
-    paddingHorizontal: SPACING.xs,
-    paddingVertical: 4,
-    borderRadius: 4,
-    alignSelf: 'flex-start',
-  },
-  estimatedText: {
-    fontSize: FONTS.tiny,
-    color: COLORS.info,
-    fontWeight: '600',
-    marginLeft: 4,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: COLORS.divider,
-    marginVertical: SPACING.sm,
-  },
-  orderFooter: {
+  detailRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: SPACING.xs,
   },
-  itemsContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  itemsText: {
+  detailLabel: {
     fontSize: FONTS.small,
     color: COLORS.textSecondary,
-    marginLeft: 4,
   },
-  orderTotal: {
-    fontSize: FONTS.h4,
+  detailValue: {
+    fontSize: FONTS.small,
+    fontWeight: '500',
+    color: COLORS.text,
+  },
+  totalAmount: {
+    fontSize: FONTS.body,
     fontWeight: 'bold',
     color: COLORS.primary,
   },
@@ -254,12 +218,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingTop: SPACING.xs,
+    paddingTop: SPACING.sm,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.divider,
   },
   viewDetailsText: {
     fontSize: FONTS.small,
     color: COLORS.primary,
     fontWeight: '600',
+    marginRight: SPACING.xs,
   },
   emptyContainer: {
     flex: 1,

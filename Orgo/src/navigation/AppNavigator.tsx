@@ -24,6 +24,8 @@ import RegisterScreen from '../screens/auth/RegisterScreen';
 import OTPVerificationScreen from '../screens/auth/OTPVerificationScreen';
 import apiClient from '../api/apiClient';
 import OnboardingScreen from '../screens/auth/OnboardingScreen';
+import AccountSettingsScreen from '../screens/AccountSettingsScreen';
+import PrivacyPolicyScreen from '../screens/PrivacyPolicyScreen';
 
 
 const Stack = createStackNavigator();
@@ -198,6 +200,16 @@ export default function AppNavigator() {
               name="Address"
               component={AddressScreen}
               options={{ title: 'Manage Addresses' }}
+            />
+            <Stack.Screen
+              name="AccountSettings"
+              component={AccountSettingsScreen}
+              options={{ title: 'Account Settings', headerShown: true }}
+            />
+            <Stack.Screen
+              name="PrivacyPolicy"
+              component={PrivacyPolicyScreen}
+              options={{ title: 'Privacy Policy', headerShown: true }}
             />
           </>
         )}

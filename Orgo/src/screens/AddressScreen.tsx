@@ -6,21 +6,29 @@ import {
   FlatList,
   TouchableOpacity,
   ActivityIndicator,
+  Alert,
+  Modal,
+  TextInput,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, FONTS, SPACING, SIZES, SHADOWS } from '../theme';
-import apiClient from '../api/apiClient';
+import apiClient, { deleteAddress, saveAddress } from '../api/apiClient';
 import { Address } from '../types';
 
 const AddressScreen = () => {
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [loading, setLoading] = useState(true);
+  const [editingAddress, setEditingAddress] = useState<Partial<Address> | null>(null);
+  const [isAdding, setIsAdding] = useState(false);
 
   useEffect(() => {
     loadAddresses();
   }, []);
 
   const loadAddresses = async () => {
+    setLoading(true);
     try {
       const data = await apiClient.getAddresses();
       setAddresses(data);
@@ -29,6 +37,44 @@ const AddressScreen = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSave = async () => {
+    if (!editingAddress) return;
+    try {
+      const user = await apiClient.getCurrentUser();
+      if (!user) throw new Error("User not found");
+      await saveAddress(user.id, editingAddress as Address);
+      Alert.alert('Success', 'Address saved successfully!');
+      setEditingAddress(null);
+      setIsAdding(false);
+      loadAddresses();
+    } catch (error) {
+      console.error('Save address error:', error);
+      Alert.alert('Error', 'Failed to save address.');
+    }
+  };
+
+  const handleDelete = (addressId: string) => {
+    Alert.alert('Delete Address', 'Are you sure you want to delete this address?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            const user = await apiClient.getCurrentUser();
+            if (!user) throw new Error("User not found");
+            await deleteAddress(user.id, addressId);
+            Alert.alert('Success', 'Address deleted.');
+            loadAddresses();
+          } catch (error) {
+            console.error('Delete address error:', error);
+            Alert.alert('Error', 'Failed to delete address.');
+          }
+        },
+      },
+    ]);
   };
 
   const getTypeIcon = (type: string) => {
@@ -61,13 +107,17 @@ const AddressScreen = () => {
             </View>
           )}
         </View>
-        <TouchableOpacity style={styles.editButton}>
+        <TouchableOpacity
+          style={styles.editButton}
+          onPress={() => setEditingAddress(item)}
+        >
           <Icon name="pencil" size={18} color={COLORS.primary} />
         </TouchableOpacity>
       </View>
 
       <Text style={styles.addressName}>{item.name}</Text>
       <Text style={styles.addressText}>{item.address}</Text>
+      <Text style={styles.addressText}>{item.addressLine}</Text>
       {item.landmark && (
         <Text style={styles.landmarkText}>Landmark: {item.landmark}</Text>
       )}
@@ -81,13 +131,19 @@ const AddressScreen = () => {
       </View>
 
       <View style={styles.addressActions}>
-        <TouchableOpacity style={styles.actionButton}>
+        <TouchableOpacity
+          style={styles.actionButton}
+          onPress={() => handleDelete(String(item.id))}
+        >
           <Icon name="delete-outline" size={18} color={COLORS.error} />
           <Text style={styles.deleteText}>Delete</Text>
         </TouchableOpacity>
         
         {!item.isDefault && (
-          <TouchableOpacity style={styles.actionButton}>
+          <TouchableOpacity
+            style={styles.actionButton}
+            onPress={() => Alert.alert('Set Default', 'This functionality is coming soon!')}
+          >
             <Icon name="check-circle-outline" size={18} color={COLORS.success} />
             <Text style={styles.defaultButtonText}>Set as Default</Text>
           </TouchableOpacity>
@@ -112,8 +168,13 @@ const AddressScreen = () => {
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
+        onRefresh={loadAddresses}
+        refreshing={loading}
         ListHeaderComponent={
-          <TouchableOpacity style={styles.addAddressButton}>
+          <TouchableOpacity style={styles.addAddressButton} onPress={() => {
+            setIsAdding(true);
+            setEditingAddress({ address: '', city: '', state: '', pincode: '', type: 'Home' });
+          }}>
             <Icon name="plus-circle" size={24} color={COLORS.primary} />
             <Text style={styles.addAddressText}>Add New Address</Text>
           </TouchableOpacity>
@@ -126,6 +187,58 @@ const AddressScreen = () => {
           </View>
         }
       />
+
+      <Modal
+        visible={!!editingAddress}
+        animationType="fade"
+        transparent={true}
+        onRequestClose={() => setEditingAddress(null)}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.modalContainer}
+        >
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>{isAdding ? 'Add New Address' : 'Edit Address'}</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Address Line"
+              value={editingAddress?.addressLine || ''}
+              onChangeText={(text) => setEditingAddress({ ...editingAddress, addressLine: text })}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="City"
+              value={editingAddress?.city}
+              onChangeText={(text) => setEditingAddress({ ...editingAddress, city: text })}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="State"
+              value={editingAddress?.state}
+              onChangeText={(text) => setEditingAddress({ ...editingAddress, state: text })}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Pincode"
+              keyboardType="numeric"
+              value={editingAddress?.pincode}
+              onChangeText={(text) => setEditingAddress({ ...editingAddress, pincode: text })}
+            />
+            <View style={styles.modalActions}>
+              <TouchableOpacity style={[styles.modalButton, styles.cancelButton]} onPress={() => {
+                setEditingAddress(null);
+                setIsAdding(false);
+              }}>
+                <Text style={[styles.modalButtonText, { color: COLORS.text }]}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.modalButton, styles.saveButton]} onPress={handleSave}>
+                <Text style={styles.modalButtonText}>Save</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </View>
   );
 };
@@ -284,6 +397,58 @@ const styles = StyleSheet.create({
     fontSize: FONTS.body,
     color: COLORS.textSecondary,
     textAlign: 'center',
+  },
+  // Modal Styles
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+  modalContent: {
+    width: '90%',
+    backgroundColor: COLORS.white,
+    borderRadius: SIZES.radius,
+    padding: SPACING.lg,
+    ...SHADOWS.large,
+  },
+  modalTitle: {
+    fontSize: FONTS.h3,
+    fontWeight: 'bold',
+    marginBottom: SPACING.lg,
+    textAlign: 'center',
+  },
+  input: {
+    height: SIZES.input,
+    backgroundColor: COLORS.backgroundGray,
+    borderRadius: SIZES.radius,
+    paddingHorizontal: SPACING.md,
+    marginBottom: SPACING.md,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  modalActions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: SPACING.md,
+  },
+  modalButton: {
+    flex: 1,
+    padding: SPACING.md,
+    borderRadius: SIZES.radius,
+    alignItems: 'center',
+  },
+  saveButton: {
+    backgroundColor: COLORS.primary,
+    marginLeft: SPACING.sm,
+  },
+  cancelButton: {
+    backgroundColor: COLORS.divider,
+    marginRight: SPACING.sm,
+  },
+  modalButtonText: {
+    color: COLORS.white,
+    fontWeight: 'bold',
   },
 });
 
