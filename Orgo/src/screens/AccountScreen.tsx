@@ -75,7 +75,7 @@ const AccountScreen = ({ navigation }: any) => {
       setAddresses(addressesData || []);
       setWishlist(wishlistData || []);
       // Filter paid orders for invoices
-      const paidInvoices = (ordersData || []).filter((order: Order) => order.status === 'delivered' || order.paymentStatus === 'PAID');
+      const paidInvoices = (ordersData || []).filter((order: Order) => order.paymentStatus === 'PAID');
       setInvoices(paidInvoices);
     } catch (error) {
       console.error('Failed to load account data:', error);
@@ -201,7 +201,12 @@ const AccountScreen = ({ navigation }: any) => {
             })
             .catch((error: any) => {
               // Handle failure
-              Alert.alert('Payment Failed', error.description || 'Your payment was not completed.');
+              // error.code --- 0: Network error, 1: Initialization failure, 2: Payment cancelled by user
+              if (error.code === 2) {
+                Alert.alert('Payment Cancelled', 'You cancelled the payment process.');
+              } else {
+                Alert.alert('Payment Failed', error.description || 'Your payment was not completed.');
+              }
             });
         } catch (error) {
           console.error('Razorpay Error:', error);
@@ -227,7 +232,7 @@ const AccountScreen = ({ navigation }: any) => {
           'Change Password',
           'Enter your new password:',
           async (text) => {
-            newPassword = text;
+            newPassword = text.trim();
             if (!user || !oldPassword || !newPassword) {
               Alert.alert('Error', 'All fields are required.');
               return;
@@ -337,11 +342,11 @@ const AccountScreen = ({ navigation }: any) => {
         orders.map((order) => (
           <View key={order.id} style={styles.listItem}>
             <View style={styles.listItemContent}>
-              <Text style={styles.listItemTitle}>Order #{order.orderId || order.id} - {order.status?.toUpperCase() || 'UNKNOWN'}</Text>
-              <Text>Total: ₹{order.totalAmount}</Text>
-              <Text style={styles.listItemSub}>Date: {new Date(order.orderDate).toLocaleDateString()}</Text>
+              <Text style={styles.listItemTitle}>Order #{order.orderNumber || order.id} - {order.status?.toUpperCase() || 'UNKNOWN'}</Text>
+              <Text>Total: ₹{order.total}</Text>
+              <Text style={styles.listItemSub}>Date: {new Date(order.date).toLocaleDateString()}</Text>
             </View>
-            <TouchableOpacity style={styles.viewButton} onPress={() => setSelectedOrder(order)}>
+            <TouchableOpacity style={styles.viewButton} onPress={() => navigation.navigate('OrderDetail', { orderId: order.id })}>
               <Icon name="eye" size={20} color={COLORS.primary} />
             </TouchableOpacity>
           </View>
@@ -349,7 +354,7 @@ const AccountScreen = ({ navigation }: any) => {
       )}
     </View>
   );
-
+  
   const renderAddresses = () => (
     <View>
       {!addingAddress && !editingAddress && (
@@ -409,11 +414,11 @@ const AccountScreen = ({ navigation }: any) => {
           invoices.map((inv, index) => (
             <View key={inv.id || index} style={styles.listItem}>
               <View style={styles.listItemContent}>
-                <Text style={styles.listItemTitle}>Invoice #{inv.orderId || inv.id}</Text>
-                <Text>Total: ₹{inv.totalAmount}</Text>
-                <Text style={styles.listItemSub}>Date: {new Date(inv.orderDate).toLocaleDateString()}</Text>
+                <Text style={styles.listItemTitle}>Invoice #{inv.orderNumber || inv.id}</Text>
+                <Text>Total: ₹{inv.total}</Text>
+                <Text style={styles.listItemSub}>Date: {new Date(inv.date).toLocaleDateString()}</Text>
               </View>
-              <TouchableOpacity style={styles.viewButton} onPress={() => setSelectedInvoice(inv)}>
+              <TouchableOpacity style={styles.viewButton} onPress={() => navigation.navigate('OrderDetail', { orderId: inv.id })}>
                 <Icon name="eye" size={20} color={COLORS.primary} />
               </TouchableOpacity>
             </View>
@@ -422,7 +427,7 @@ const AccountScreen = ({ navigation }: any) => {
       </View>
     );
   };
-
+  
   const renderAddressModal = () => (
     <Modal
       visible={!!editingAddress}
@@ -483,30 +488,6 @@ const AccountScreen = ({ navigation }: any) => {
     </Modal>
   );
 
-  const renderDetailModal = (order: Order | null, title: string, onClose: () => void) => (
-    <Modal visible={!!order} animationType="slide" transparent={false} onRequestClose={onClose}>
-      <View style={styles.detailModalContainer}>
-        <Text style={styles.modalTitle}>{title}</Text>
-        <ScrollView>
-          {order && Object.entries(order).map(([key, value]) => {
-            if (typeof value === 'object' && value !== null) {
-              return null; // Skip objects for this simple view
-            }
-            return (
-              <View key={key} style={styles.detailRow}>
-                <Text style={styles.detailKey}>{key.replace(/([A-Z])/g, ' $1').toUpperCase()}</Text>
-                <Text style={styles.detailValue}>{String(value)}</Text>
-              </View>
-            );
-          })}
-        </ScrollView>
-        <TouchableOpacity style={[styles.actionButton, styles.saveButton]} onPress={onClose}>
-          <Text style={styles.actionButtonText}>Close</Text>
-        </TouchableOpacity>
-      </View>
-    </Modal>
-  );
-
   if (loading) {
     return <ActivityIndicator style={{ flex: 1 }} size="large" color={COLORS.primary} />;
   }
@@ -533,8 +514,6 @@ const AccountScreen = ({ navigation }: any) => {
         </View>
       </ScrollView>
       {renderAddressModal()}
-      {renderDetailModal(selectedOrder, 'Order Details', () => setSelectedOrder(null))}
-      {renderDetailModal(selectedInvoice, 'Invoice Details', () => setSelectedInvoice(null))}
     </View>
   );
 };
@@ -670,30 +649,6 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     marginBottom: SPACING.lg,
     textAlign: 'center',
-  },
-  detailModalContainer: {
-    flex: 1,
-    padding: SPACING.md,
-    backgroundColor: COLORS.white,
-  },
-  detailRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: SPACING.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.divider,
-  },
-  detailKey: {
-    fontSize: FONTS.small,
-    color: COLORS.textSecondary,
-    fontWeight: '600',
-  },
-  detailValue: {
-    fontSize: FONTS.body,
-    color: COLORS.text,
-    fontWeight: '500',
-    flex: 1,
-    textAlign: 'right',
   },
 });
 

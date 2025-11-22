@@ -88,6 +88,7 @@ export interface Cart {
 // ============================================
 
 export interface Address {
+  addressLine: ReactNode;
   id: string;
   type: 'Home' | 'Work' | 'Other';
   name: string;
@@ -123,6 +124,10 @@ export interface OrderItem {
 }
 
 export interface Order {
+  customerName: ReactNode;
+  address: ReactNode;
+  city: ReactNode;
+  zipCode: ReactNode;
   paymentStatus: string;
   orderDate: string | number | Date;
   // totalAmount: ReactNode;

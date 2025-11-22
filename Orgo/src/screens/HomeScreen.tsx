@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import {
+import { 
   View,
   Text,
   StyleSheet,
@@ -9,6 +9,7 @@ import {
   FlatList,
   Dimensions,
   ActivityIndicator,
+  Modal,
 } from 'react-native';
 import TextTicker from 'react-native-text-ticker'; // This import is correct
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -32,13 +33,14 @@ const BANNER_WIDTH = width - SPACING.md * 2;
 type SpecialOffer = {
   id: number;
   product: {
-    name: string;
+    name: string; // This will be the formatted name
     image: string;
   };
   offerPrice: number;
   actualPrice: number;
   minCartValue: number;
 };
+
 
 
 const HomeScreen = ({ navigation }: any) => {
@@ -48,6 +50,8 @@ const HomeScreen = ({ navigation }: any) => {
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [user, setUser] = useState<any>(null);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [offers, setOffers] = useState<SpecialOffer[]>([]);
+  const [selectedOffer, setSelectedOffer] = useState<SpecialOffer | null>(null);
 
 
 
@@ -56,23 +60,6 @@ const HomeScreen = ({ navigation }: any) => {
     loadData();
   }, []);
 
-
-  // useFocusEffect(
-  //   useCallback(() => {
-  //     const refreshWishlist = async () => {
-  //       try {
-  //         const wishlistIds = await apiClient.getWishlist();
-  //         const wishSet = new Set(wishlistIds.map(id => Number(id)));
-  //         setFeaturedProducts(prev =>
-  //           prev.map(p => ({ ...p, isFavorite: wishSet.has(Number(p.id)) }))
-  //         );
-  //       } catch (err) {
-  //         console.error("Failed to refresh wishlist:", err);
-  //       }
-  //     };
-  //     refreshWishlist();
-  //   }, [])
-  // );
   const loadData = async () => {
   setLoading(true);
 
@@ -81,6 +68,7 @@ const HomeScreen = ({ navigation }: any) => {
   let productsData: Product[] = [];
   let userData: User | null = null;
   let wishlistIds: number[] = []; // 👈 only once
+  let formattedOffers: SpecialOffer[] = [];
 
   // Load banners
   try {
@@ -129,12 +117,34 @@ const HomeScreen = ({ navigation }: any) => {
     isFavorite: wishSet.has(Number(p.id)), // heart toggle
   }));
 
+  // ✅ Load active offers
+  try {
+    const res = await apiClient.getActiveSpecialOffers();
+    console.log("✅ Offer API Response:", res);
+
+    // 🧠 Map backend structure → frontend structure
+    formattedOffers = res.map((item: any) => ({
+      id: item.id,
+      product: {
+        name: `${item.productName}${item.variantName ? ` (${item.variantName})` : ""}`,
+        image: item.imageUrl,
+      },
+      offerPrice: item.offerPrice,
+      actualPrice: item.actualPrice,
+      minCartValue: item.minCartValue,
+    }));
+
+  } catch (err) {
+    console.error("❌ Failed to fetch active offers:", err);
+  }
+
   // Update all states
   setBanners(bannersData);
   setCategories(categoriesData);
   setFeaturedProducts(productsWithFav);
   setUser(userData);
   setCurrentUser(userData);
+  setOffers(formattedOffers);
 
 
   setLoading(false);
@@ -437,6 +447,31 @@ const HomeScreen = ({ navigation }: any) => {
       </View>
 
 
+      {/* ✅ Animated Offer Scroller */}
+      {offers.length > 0 && (
+        <View style={styles.offerTickerContainer}>
+          <TextTicker
+            style={styles.offerTickerText}
+            duration={15000} // Adjust speed
+            loop
+            bounce={false}
+            repeatSpacer={50}
+            marqueeDelay={1000}
+          >
+            {offers.map((offer) => (
+              <Text key={offer.id} onPress={() => setSelectedOffer(offer)} style={styles.offerTextSpan}>
+                <Text style={styles.offerEmoji}> 🎉 </Text>
+                Buy above ₹{offer.minCartValue} & get{' '}
+                <Text style={styles.offerProductText}>{offer.product.name}</Text>
+                {' '}for{' '}
+                <Text style={styles.offerPriceText}>₹{offer.offerPrice}</Text>
+                {' '}(MRP ₹{offer.actualPrice})
+              </Text>
+            ))}
+          </TextTicker>
+        </View>
+      )}
+
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Banners */}
         <FlatList
@@ -509,6 +544,8 @@ const HomeScreen = ({ navigation }: any) => {
         </View>
 
 
+<<<<<<< HEAD
+=======
         {/* Promotional Banner */}
         <View style={styles.promoBanner}>
           <Text style={styles.promoEmoji}>🎉</Text>
@@ -523,10 +560,56 @@ const HomeScreen = ({ navigation }: any) => {
           </TouchableOpacity>
           {/* <FloatingCartButton /> */}
         </View>
+>>>>>>> 500d4dc1b1347b6a4c54346c41d309e989bbbe6d
       </ScrollView>
 
       {/* Floating Cart Button */}
       <FloatingCartButton />
+
+      {/* ✅ Offer Detail Popup */}
+      {selectedOffer && (
+        <Modal
+          visible={!!selectedOffer}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={() => setSelectedOffer(null)}
+        >
+          <View style={styles.modalContainer}>
+            <View style={styles.modalContent}>
+              <TouchableOpacity style={styles.closeButton} onPress={() => setSelectedOffer(null)}>
+                <Icon name="close-circle" size={28} color={COLORS.textLight} />
+              </TouchableOpacity>
+              <Text style={styles.modalTitle}>🎉 Special Offer Details</Text>
+              <Text style={styles.modalDescription}>
+                Get exclusive product deals when you shop above the minimum cart value!
+              </Text>
+
+              <View style={styles.modalOfferDetails}>
+                <Image
+                  source={{ 
+                    uri: `${BASE_URL}/file/download/${
+                      selectedOffer.product.image.startsWith('/uploads/') ? selectedOffer.product.image.replace('/uploads/', '') : selectedOffer.product.image
+                    }` 
+                  }}
+                  style={styles.modalImage}
+                />
+                <View style={styles.modalTextContainer}>
+                  <Text style={styles.modalProductName}>{selectedOffer.product.name}</Text>
+                  <Text style={styles.modalOriginalPrice}>
+                    Original Price: <Text style={{ textDecorationLine: 'line-through' }}>₹{selectedOffer.actualPrice}</Text>
+                  </Text>
+                  <Text style={styles.modalOfferPrice}>
+                    Offer Price: ₹{selectedOffer.offerPrice}
+                  </Text>
+                  <Text style={styles.modalMinCart}>
+                    *Minimum cart value required: ₹{selectedOffer.minCartValue}
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </View>
+        </Modal>
+      )}
     </View>
   );
 };
@@ -605,14 +688,29 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   offerTickerContainer: {
-    backgroundColor: COLORS.secondary,
+    backgroundColor: COLORS.primary, // Changed to match web
     paddingVertical: SPACING.sm,
-    paddingHorizontal: SPACING.md,
   },
   offerTickerText: {
     fontSize: FONTS.small,
     color: COLORS.white,
-    fontWeight: '600',
+  },
+  offerTextSpan: {
+    marginHorizontal: 20, // Spacing between offers
+    color: COLORS.white,
+    fontSize: FONTS.small,
+  },
+  offerEmoji: {
+    color: '#FFD700', // Gold color for the emoji
+  },
+  offerProductText: {
+    fontWeight: 'bold',
+    textDecorationLine: 'underline',
+    color: '#FFD700',
+  },
+  offerPriceText: {
+    fontWeight: 'bold',
+    color: '#FFD700',
   },
   section: {
     marginTop: SPACING.md,
@@ -769,45 +867,80 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: COLORS.white,
   },
-  promoBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.secondary + '20',
-    margin: SPACING.md,
-    padding: SPACING.md,
-    borderRadius: SIZES.radius,
-    borderLeftWidth: 4,
-    borderLeftColor: COLORS.secondary,
-  },
-  promoEmoji: {
-    fontSize: 32,
-    marginRight: SPACING.sm,
-  },
-  promoContent: {
+  // Modal Styles
+  modalContainer: {
     flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.6)',
   },
-  promoTitle: {
-    fontSize: FONTS.body,
+  modalContent: {
+    width: '90%',
+    backgroundColor: COLORS.white,
+    borderRadius: SIZES.radius,
+    padding: SPACING.lg,
+    alignItems: 'center',
+    ...SHADOWS.large,
+  },
+  closeButton: {
+    position: 'absolute',
+    top: SPACING.sm,
+    right: SPACING.sm,
+  },
+  modalTitle: {
+    fontSize: FONTS.h3,
     fontWeight: 'bold',
-    color: COLORS.text,
+    color: COLORS.primary,
+    marginBottom: SPACING.xs,
   },
-  promoText: {
+  modalDescription: {
     fontSize: FONTS.small,
     color: COLORS.textSecondary,
-    marginTop: 2,
+    textAlign: 'center',
+    marginBottom: SPACING.lg,
   },
-  promoButton: {
-    backgroundColor: COLORS.secondary,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
+  modalOfferDetails: {
+    alignItems: 'center',
+  },
+  modalImage: {
+    width: 120,
+    height: 120,
     borderRadius: SIZES.radius,
+    marginBottom: SPACING.md,
+    borderWidth: 2,
+    borderColor: COLORS.primary + '30',
   },
-  promoButtonText: {
-    fontSize: FONTS.small,
+  modalTextContainer: {
+    alignItems: 'center',
+  },
+  modalProductName: {
+    fontSize: FONTS.h3,
     fontWeight: 'bold',
-    color: COLORS.white,
+    color: COLORS.text,
+    marginBottom: SPACING.xs,
+  },
+  modalOriginalPrice: {
+    fontSize: FONTS.body,
+    color: COLORS.textSecondary,
+  },
+  modalOfferPrice: {
+    fontSize: FONTS.h2,
+    fontWeight: 'bold',
+    color: COLORS.warning,
+    marginVertical: SPACING.xs,
+  },
+  modalMinCart: {
+    fontSize: FONTS.small,
+    color: COLORS.textLight,
+    fontStyle: 'italic',
   },
 });
 
-
 export default HomeScreen;
+
+
+declare module '../api/apiClient' {
+  interface ApiClient {
+    getSpecialOffers(): Promise<any[]>;
+  }
+}
