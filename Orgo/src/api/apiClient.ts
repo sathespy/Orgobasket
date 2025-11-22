@@ -35,7 +35,6 @@ const apiClient = {
       console.log('--- Sending Registration Data to Backend ---', JSON.stringify(formData, null, 2));
       const response = await axiosInstance.post('/api/auth/register', formData);
       console.log('--- Received Registration Response from Backend ---', JSON.stringify(response.data, null, 2));
-      console.log('--- Received Registration Response from Backend ---', JSON.stringify(response.data, null, 2));
       return response.data;
     } catch (error: any) {
       console.error('--- Registration API Error ---', error.response?.data || error.message);
@@ -99,12 +98,24 @@ async getCurrentUser(): Promise<User | null> {
   },
 
 
+  // async createRazorpayOrder(amount: number): Promise<any> {
+  //   console.log('🚀 Calling API: createRazorpayOrder', { amount });
+  //   const response = await axiosInstance.post(`/api/payment/razorpay-order?amount=${amount}`);
+  //   console.log('✅ API Response: createRazorpayOrder', response.data);
+  //   return response.data;
+  // },
   async createRazorpayOrder(amount: number): Promise<any> {
-    console.log('🚀 Calling API: createRazorpayOrder', { amount });
-    const response = await axiosInstance.post(`/api/payment/razorpay-order?amount=${amount}`);
-    console.log('✅ API Response: createRazorpayOrder', response.data);
-    return response.data;
-  },
+  console.log("🚀 Calling API: createRazorpayOrder", { amount });
+
+  const response = await axiosInstance.post(
+    "/api/payment/razorpay-order",
+    null,
+    { params: { amount } }
+  );
+
+  console.log("✅ API Response: createRazorpayOrder", response.data);
+  return response.data;
+},
 
 
   // --- Data Fetching ---
@@ -265,13 +276,7 @@ async getFeaturedProducts(): Promise<Product[]> {
   };
 
   // Backend endpoint (correct)
-try {
-  const response = await axiosInstance.post('/api/cart', payload);
-  console.log("🛒 Add to cart success:", response.data);
-} catch (error: any) {
-  console.error("🛒 Add to cart failed:", error.response?.data || error.message);
-}
-
+  await axiosInstance.post('/api/cart', payload);
 },
 
  async toggleWishlist(productId: string): Promise<void> {

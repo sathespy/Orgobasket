@@ -125,7 +125,8 @@ export interface OrderItem {
 export interface Order {
   paymentStatus: string;
   orderDate: string | number | Date;
-  totalAmount: ReactNode;
+  // totalAmount: ReactNode;
+   totalAmount: number;  // FIXED
   orderId: string;
   id: string;
   orderNumber: string;
@@ -172,6 +173,8 @@ export type RootStackParamList = {
   OrderDetail: { orderId: string };
   Address: undefined;
   Wishlist: undefined;
+   // ✅ ADD THIS
+  OrderSuccess: { amount: number; paymentId: string };
 };
 
 export type TabParamList = {
