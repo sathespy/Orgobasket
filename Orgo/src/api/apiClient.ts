@@ -400,6 +400,17 @@ async isInWishlist(productId: string | number): Promise<boolean> {
     const response = await axiosInstance.get('/api/special-offers/active/light');
     return response.data;
   },
+
+  async getSpecialOffers(): Promise<any[]> {
+  console.log('🚀 Calling API: getSpecialOffers');
+  return await this.getActiveSpecialOffers();
+},
+
+async claimSpecialOffer(offerId: string): Promise<any> {
+  console.log('🚀 Calling API: claimSpecialOffer', offerId);
+  const response = await axiosInstance.post(`/api/special-offers/claim/${offerId}`);
+  return response.data;
+}, 
 };
 
 

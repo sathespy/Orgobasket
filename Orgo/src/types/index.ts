@@ -71,9 +71,14 @@ export interface Category {
 
 export interface CartItem {
   id: string;
-  product: Product;
+  product?: Product;       // optional
   quantity: number;
+  name?: string;           // for offers
+  price?: number;          // for offers
+  isSpecialOffer?: boolean;
+  image?: string;
 }
+
 
 export interface Cart {
   items: CartItem[];

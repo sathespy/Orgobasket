@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useReducer } from 'react';
+import React, { useState,useEffect, useMemo, useReducer } from 'react';
 import {
   View,
   Text,
@@ -30,6 +30,17 @@ type State = {
     email: string;
     phone: string;
   };
+};
+
+// Offer type used for special offers
+type Offer = {
+  id: number;
+  productName: string;
+  variantName?: string;
+  actualPrice: number;
+  offerPrice: number;
+  minCartValue: number;
+  imageUrl?: string;
 };
 
 type Action =
@@ -67,7 +78,8 @@ function cartReducer(state: State, action: Action): State {
 
 const baseUrl = axiosInstance.defaults.baseURL;
 
-const getImageUrl = (img: string) => {
+const getImageUrl = (img?: string): string => {
+
   if (!img) return "https://via.placeholder.com/400";
 
   // Already full URL
@@ -123,6 +135,11 @@ const CartScreen = () => {
   const [state, dispatch] = useReducer(cartReducer, initialState);
   const { cart, loading, userId, customerDetails } = state;
 
+   // New: offers state
+  const [offers, setOffers] = useState<Offer[]>([]);
+  const [offersLoading, setOffersLoading] = useState(false);
+
+
   const refreshCart = async (currentUserId: string) => {
     if (!state.loading) dispatch({ type: 'SET_LOADING', payload: true });
     try {
@@ -148,6 +165,39 @@ const CartScreen = () => {
       dispatch({ type: 'SET_LOADING', payload: false });
     }
   };
+
+// fetch offers
+ const fetchOffers = async () => {
+  console.log("🚀 Fetching special offers...");
+  setOffersLoading(true);
+
+  try {
+    const data = await apiClient.getSpecialOffers();
+    console.log("📦 Raw Special Offers API Response:", data);
+
+    const normalized = (data || []).map((o: any) => {
+      console.log("🔍 Normalizing offer:", o);
+
+      return {
+        id: o.id,
+        productName: o.productName || o.product?.name || 'Offer Product',
+        variantName: o.variantName || (o.variant ? o.variant.variantName : '') || '',
+        actualPrice: Number(o.actualPrice ?? o.mrp ?? 0),
+        offerPrice: Number(o.offerPrice ?? o.price ?? 0),
+        minCartValue: Number(o.minCartValue ?? o.minCart ?? 0),
+        imageUrl: o.imageUrl || o.image || (o.variant?.images?.[0] ?? null),
+      };
+    });
+
+    console.log("✅ Normalized Offers:", normalized);
+
+    setOffers(normalized);
+  } catch (err) {
+    console.error("❌ Failed to load offers:", err);
+  } finally {
+    setOffersLoading(false);
+  }
+};
 
 
 
@@ -177,6 +227,7 @@ const CartScreen = () => {
         } else {
           dispatch({ type: 'SET_LOADING', payload: false });
         }
+         fetchOffers();
       };
 
       initialize();
@@ -203,6 +254,27 @@ const CartScreen = () => {
     if (!userId) return;
     await apiClient.removeFromCart(String(id));
     refreshCart(userId);
+  };
+
+   // claim offer
+  const claimOffer = async (offer: Offer) => {
+    if (!userId) {
+      Alert.alert('Login required', 'Please login to claim offers.');
+      return;
+    }
+    try {
+      // call api to claim
+      await apiClient.claimSpecialOffer(String(offer.id));
+
+      Alert.alert('Offer Claimed', `You've claimed ${offer.productName} for ₹${offer.offerPrice}`);
+      // refresh both cart and offers
+      await Promise.all([refreshCart(userId), fetchOffers()]);
+      // optional: navigate to cart screen or show success
+    } catch (err: any) {
+      console.error('Claim offer failed:', err);
+      const msg = err?.response?.data?.message || err?.message || 'Could not claim the offer.';
+      Alert.alert('Error', msg);
+    }
   };
 
   const RAZORPAY_TEST_KEY = "rzp_test_RDVjVVK8kGrJzO";
@@ -318,6 +390,55 @@ const startPayment = async () => {
             onRemove={handleRemoveItem}
           />
         ))}
+
+         {/* ===== Special Offers Section ===== */}
+        <View style={{ marginTop: SPACING.lg }}>
+          <Text style={[styles.sectionTitle, { marginBottom: SPACING.sm }]}>Special Offers</Text>
+
+          {offersLoading ? (
+            <ActivityIndicator size="small" style={{ marginVertical: SPACING.md }} />
+          ) : offers.length === 0 ? (
+            <Text style={{ color: COLORS.textSecondary, marginBottom: SPACING.md }}>No special offers available.</Text>
+          ) : (
+            offers.map((offer) => {
+               console.log("🔍 Offer Item:", {
+    id: offer.id,
+    productName: offer.productName,
+    variantName: offer.variantName,
+    imageUrl: offer.imageUrl,
+    offerPrice: offer.offerPrice,
+    actualPrice: offer.actualPrice,
+    minCartValue: offer.minCartValue,
+    eligible: subtotal >= offer.minCartValue
+  });
+
+              const eligible = subtotal >= offer.minCartValue;
+              return (
+                <View key={offer.id} style={styles.offerCard}>
+                 <Image source={{ uri: getImageUrl(offer.imageUrl ?? '') }} style={styles.offerImage} />
+
+                  <View style={styles.offerDetails}>
+                    <Text style={styles.offerProductName}>{offer.productName}</Text>
+                    {offer.variantName ? <Text style={styles.offerVariantName}>{offer.variantName}</Text> : null}
+                    <View style={styles.priceContainer}>
+                      <Text style={styles.offerPrice}>₹{offer.offerPrice}</Text>
+                      <Text style={styles.actualPrice}>₹{offer.actualPrice}</Text>
+                    </View>
+                    <Text style={styles.minCartText}>Min cart: ₹{offer.minCartValue}</Text>
+
+                    {eligible ? (
+                      <TouchableOpacity style={styles.claimButton} onPress={() => claimOffer(offer)}>
+                        <Text style={styles.claimButtonText}>Claim Offer</Text>
+                      </TouchableOpacity>
+                    ) : (
+                      <Text style={styles.unlockText}>Add ₹{Math.max(0, offer.minCartValue - subtotal)} to unlock</Text>
+                    )}
+                  </View>
+                </View>
+              );
+            })
+          )}
+        </View>
 
         <Text style={styles.sectionTitle}>Delivery Details</Text>
         <View style={styles.formCard}>
@@ -495,6 +616,75 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     minWidth: 60,
     textAlign: 'right',
+  },
+  // Offers
+  offerCard: {
+    flexDirection: 'row',
+    backgroundColor: COLORS.white,
+    borderRadius: SIZES.radius,
+    padding: SPACING.md,
+    marginBottom: SPACING.md,
+    ...SHADOWS.small,
+    overflow: 'hidden',
+  },
+  offerImage: {
+    width: 100,
+    height: 100,
+    borderRadius: SIZES.radius,
+    marginRight: SPACING.md,
+  },
+  offerDetails: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  offerProductName: {
+    fontSize: FONTS.body,
+    fontWeight: 'bold',
+    color: COLORS.text,
+  },
+  offerVariantName: {
+    fontSize: FONTS.small,
+    color: COLORS.textSecondary,
+    marginBottom: SPACING.xs,
+  },
+  priceContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: SPACING.xs,
+  },
+  offerPrice: {
+    fontSize: FONTS.body,
+    fontWeight: 'bold',
+    color: COLORS.success,
+    marginRight: SPACING.sm,
+  },
+  actualPrice: {
+    fontSize: FONTS.small,
+    color: COLORS.textLight,
+    textDecorationLine: 'line-through',
+  },
+  minCartText: {
+    fontSize: FONTS.tiny,
+    color: COLORS.textSecondary,
+    marginBottom: SPACING.sm,
+  },
+  claimButton: {
+    backgroundColor: COLORS.success,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.lg,
+    borderRadius: SIZES.radius,
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+  },
+  claimButtonText: {
+    color: COLORS.white,
+    fontWeight: 'bold',
+  },
+  unlockText: {
+    fontSize: FONTS.small,
+    color: COLORS.warning,
+    fontWeight: '600',
+    marginTop: SPACING.sm,
   },
   // Form
   formCard: {

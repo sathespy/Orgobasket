@@ -544,23 +544,6 @@ const HomeScreen = ({ navigation }: any) => {
         </View>
 
 
-<<<<<<< HEAD
-=======
-        {/* Promotional Banner */}
-        <View style={styles.promoBanner}>
-          <Text style={styles.promoEmoji}>🎉</Text>
-          <View style={styles.promoContent}>
-            <Text style={styles.promoTitle}>Special Offer!</Text>
-            <Text style={styles.promoText}>
-              Get 20% off on your first order
-            </Text>
-          </View>
-          <TouchableOpacity style={styles.promoButton}>
-            <Text style={styles.promoButtonText}>Shop Now</Text>
-          </TouchableOpacity>
-          {/* <FloatingCartButton /> */}
-        </View>
->>>>>>> 500d4dc1b1347b6a4c54346c41d309e989bbbe6d
       </ScrollView>
 
       {/* Floating Cart Button */}
