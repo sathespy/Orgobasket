@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { 
+import {
   View,
   Text,
   StyleSheet,
@@ -16,6 +16,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, FONTS, SPACING, SIZES, SHADOWS } from '../theme';
 import apiClient from '../api/apiClient';
 import { Product, Category, Banner, User } from '../types';
+import ChatBot from '../screens/ChatBot';
 import axiosInstance, { BASE_URL } from "../api/axiosInstance";
 
 
@@ -61,94 +62,94 @@ const HomeScreen = ({ navigation }: any) => {
   }, []);
 
   const loadData = async () => {
-  setLoading(true);
+    setLoading(true);
 
-  let bannersData: Banner[] = [];
-  let categoriesData: Category[] = [];
-  let productsData: Product[] = [];
-  let userData: User | null = null;
-  let wishlistIds: number[] = []; // 👈 only once
-  let formattedOffers: SpecialOffer[] = [];
+    let bannersData: Banner[] = [];
+    let categoriesData: Category[] = [];
+    let productsData: Product[] = [];
+    let userData: User | null = null;
+    let wishlistIds: number[] = []; // 👈 only once
+    let formattedOffers: SpecialOffer[] = [];
 
-  // Load banners
-  try {
-    bannersData = await apiClient.getBanners();
-    console.log("🔥 Banners from API:", bannersData);
-  } catch (err) {
-    console.error("Failed to load banners:", err);
-  }
+    // Load banners
+    try {
+      bannersData = await apiClient.getBanners();
+      console.log("🔥 Banners from API:", bannersData);
+    } catch (err) {
+      console.error("Failed to load banners:", err);
+    }
 
-  // Load categories
-  try {
-    categoriesData = await apiClient.getCategories();
-  } catch (err) {
-    console.error("Failed to load categories:", err);
-  }
+    // Load categories
+    try {
+      categoriesData = await apiClient.getCategories();
+    } catch (err) {
+      console.error("Failed to load categories:", err);
+    }
 
-  // Load featured products
-  try {
-    productsData = await apiClient.getFeaturedProducts();
-  } catch (err) {
-    console.error("Failed to load featured products:", err);
-  }
+    // Load featured products
+    try {
+      productsData = await apiClient.getFeaturedProducts();
+    } catch (err) {
+      console.error("Failed to load featured products:", err);
+    }
 
-  // Load current user
-  try {
-    userData = await apiClient.getCurrentUser();
-  } catch (err) {
-    console.error("Failed to load current user:", err);
-  }
+    // Load current user
+    try {
+      userData = await apiClient.getCurrentUser();
+    } catch (err) {
+      console.error("Failed to load current user:", err);
+    }
 
-  // Load wishlist (Product[] from backend)
-  try {
-    const wishlistProducts: Product[] = await apiClient.getWishlist(); // Product[]
-    wishlistIds = wishlistProducts.map(p => Number(p.id)); // ✅ assign to outer variable
-    console.log("Wishlist IDs:", wishlistIds);
-  } catch (err) {
-    console.error("Failed to load wishlist:", err);
-  }
+    // Load wishlist (Product[] from backend)
+    try {
+      const wishlistProducts: Product[] = await apiClient.getWishlist(); // Product[]
+      wishlistIds = wishlistProducts.map(p => Number(p.id)); // ✅ assign to outer variable
+      console.log("Wishlist IDs:", wishlistIds);
+    } catch (err) {
+      console.error("Failed to load wishlist:", err);
+    }
 
-  // Convert wishlist IDs to Set for quick lookup
-  const wishSet = new Set(wishlistIds);
+    // Convert wishlist IDs to Set for quick lookup
+    const wishSet = new Set(wishlistIds);
 
-  // Mark featured products as favorite
-  const productsWithFav = (productsData || []).map((p: Product) => ({
-    ...p,
-    isFavorite: wishSet.has(Number(p.id)), // heart toggle
-  }));
-
-  // ✅ Load active offers
-  try {
-    const res = await apiClient.getActiveSpecialOffers();
-    console.log("✅ Offer API Response:", res);
-
-    // 🧠 Map backend structure → frontend structure
-    formattedOffers = res.map((item: any) => ({
-      id: item.id,
-      product: {
-        name: `${item.productName}${item.variantName ? ` (${item.variantName})` : ""}`,
-        image: item.imageUrl,
-      },
-      offerPrice: item.offerPrice,
-      actualPrice: item.actualPrice,
-      minCartValue: item.minCartValue,
+    // Mark featured products as favorite
+    const productsWithFav = (productsData || []).map((p: Product) => ({
+      ...p,
+      isFavorite: wishSet.has(Number(p.id)), // heart toggle
     }));
 
-  } catch (err) {
-    console.error("❌ Failed to fetch active offers:", err);
-  }
+    // ✅ Load active offers
+    try {
+      const res = await apiClient.getActiveSpecialOffers();
+      console.log("✅ Offer API Response:", res);
 
-  // Update all states
-  setBanners(bannersData);
-  setCategories(categoriesData);
-  setFeaturedProducts(productsWithFav);
-  setUser(userData);
-  setCurrentUser(userData);
-  setOffers(formattedOffers);
+      // 🧠 Map backend structure → frontend structure
+      formattedOffers = res.map((item: any) => ({
+        id: item.id,
+        product: {
+          name: `${item.productName}${item.variantName ? ` (${item.variantName})` : ""}`,
+          image: item.imageUrl,
+        },
+        offerPrice: item.offerPrice,
+        actualPrice: item.actualPrice,
+        minCartValue: item.minCartValue,
+      }));
+
+    } catch (err) {
+      console.error("❌ Failed to fetch active offers:", err);
+    }
+
+    // Update all states
+    setBanners(bannersData);
+    setCategories(categoriesData);
+    setFeaturedProducts(productsWithFav);
+    setUser(userData);
+    setCurrentUser(userData);
+    setOffers(formattedOffers);
 
 
-  setLoading(false);
-};
+    setLoading(false);
+  };
 
 
 
@@ -307,32 +308,32 @@ const HomeScreen = ({ navigation }: any) => {
         {/* WISHLIST */}
         {/* WISHLIST */}
         <TouchableOpacity
-  style={styles.favoriteButton}
-  onPress={async () => {
-    try {
-      // 1️⃣ Optimistic update
-      setFeaturedProducts(prev =>
-        prev.map(p =>
-          p.id === item.id ? { ...p, isFavorite: !p.isFavorite } : p
-        )
-      );
+          style={styles.favoriteButton}
+          onPress={async () => {
+            try {
+              // 1️⃣ Optimistic update
+              setFeaturedProducts(prev =>
+                prev.map(p =>
+                  p.id === item.id ? { ...p, isFavorite: !p.isFavorite } : p
+                )
+              );
 
-      // 2️⃣ Backend toggle
-      await apiClient.toggleWishlist(String(item.id));
+              // 2️⃣ Backend toggle
+              await apiClient.toggleWishlist(String(item.id));
 
-      // ✅ No need to fetch wishlist again
-    } catch (err) {
-      console.error("Wishlist toggle failed:", err);
+              // ✅ No need to fetch wishlist again
+            } catch (err) {
+              console.error("Wishlist toggle failed:", err);
 
-      // Revert if error
-      setFeaturedProducts(prev =>
-        prev.map(p =>
-          p.id === item.id ? { ...p, isFavorite: !p.isFavorite } : p
-        )
-      );
-    }
-  }}
->
+              // Revert if error
+              setFeaturedProducts(prev =>
+                prev.map(p =>
+                  p.id === item.id ? { ...p, isFavorite: !p.isFavorite } : p
+                )
+              );
+            }
+          }}
+        >
 
           <Icon
             name={item.isFavorite ? "heart" : "heart-outline"}
@@ -369,37 +370,37 @@ const HomeScreen = ({ navigation }: any) => {
 
           {/* ADD TO CART */}
           <TouchableOpacity
-  style={styles.addButton}
-  onPress={async () => {
-    try {
-      if (!currentUser) {
-        Alert.alert("Please login to add to cart");
-        return;
-      }
+            style={styles.addButton}
+            onPress={async () => {
+              try {
+                if (!currentUser) {
+                  Alert.alert("Please login to add to cart");
+                  return;
+                }
 
-      const userId = Number(currentUser.id);
-      const productId = Number(item.id);
-      const variantId = Number(variant.id);
+                const userId = Number(currentUser.id);
+                const productId = Number(item.id);
+                const variantId = Number(variant.id);
 
-      console.log("📦 Add to Cart Payload:", {
-        userId,
-        productId,
-        variantId,
-        quantity: 1
-      });
+                console.log("📦 Add to Cart Payload:", {
+                  userId,
+                  productId,
+                  variantId,
+                  quantity: 1
+                });
 
-      await apiClient.addToCart(userId, productId, variantId, 1);
+                await apiClient.addToCart(userId, productId, variantId, 1);
 
-      Alert.alert("Success", "Product added to cart");
-      navigation.navigate("Cart");
-    } catch (err) {
-      console.error("Add to cart failed:", err);
-      Alert.alert("Error", "Failed to add product to cart");
-    }
-  }}
->
-  <Text style={styles.addButtonText}>Add to Cart</Text>
-</TouchableOpacity>
+                Alert.alert("Success", "Product added to cart");
+                navigation.navigate("Cart");
+              } catch (err) {
+                console.error("Add to cart failed:", err);
+                Alert.alert("Error", "Failed to add product to cart");
+              }
+            }}
+          >
+            <Text style={styles.addButtonText}>Add to Cart</Text>
+          </TouchableOpacity>
 
         </View>
       </TouchableOpacity>
@@ -548,7 +549,7 @@ const HomeScreen = ({ navigation }: any) => {
 
       {/* Floating Cart Button */}
       <FloatingCartButton />
-
+      <ChatBot />
       {/* ✅ Offer Detail Popup */}
       {selectedOffer && (
         <Modal
@@ -569,10 +570,9 @@ const HomeScreen = ({ navigation }: any) => {
 
               <View style={styles.modalOfferDetails}>
                 <Image
-                  source={{ 
-                    uri: `${BASE_URL}/file/download/${
-                      selectedOffer.product.image.startsWith('/uploads/') ? selectedOffer.product.image.replace('/uploads/', '') : selectedOffer.product.image
-                    }` 
+                  source={{
+                    uri: `${BASE_URL}/file/download/${selectedOffer.product.image.startsWith('/uploads/') ? selectedOffer.product.image.replace('/uploads/', '') : selectedOffer.product.image
+                      }`
                   }}
                   style={styles.modalImage}
                 />
@@ -595,6 +595,8 @@ const HomeScreen = ({ navigation }: any) => {
       )}
     </View>
   );
+
+
 };
 
 

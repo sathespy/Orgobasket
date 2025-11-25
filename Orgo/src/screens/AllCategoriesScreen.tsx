@@ -1,10 +1,27 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, FlatList, Image, TouchableOpacity, StyleSheet } from "react-native";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import { COLORS, SPACING, FONTS, SIZES, SHADOWS } from "../theme";
+import apiClient from "../api/apiClient";
 
-const AllCategoriesScreen = ({ route, navigation }: any) => {
-  const { categories } = route.params || { categories: [] };
+const AllCategoriesScreen = ({ navigation }: any) => {
+  const [categories, setCategories] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadCategories();
+  }, []);
+
+  const loadCategories = async () => {
+    try {
+      const data = await apiClient.getCategories(); // ← Direct API call
+      setCategories(data);
+    } catch (e) {
+      console.log("❌ Error loading categories:", e);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const renderCategory = ({ item }: any) => {
     return (
@@ -29,6 +46,14 @@ const AllCategoriesScreen = ({ route, navigation }: any) => {
       </TouchableOpacity>
     );
   };
+
+  if (loading) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <Text>Loading categories...</Text>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>

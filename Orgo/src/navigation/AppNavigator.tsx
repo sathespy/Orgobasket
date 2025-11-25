@@ -67,7 +67,18 @@ function TabNavigator() {
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Categories" component={ProductListScreen} />
+      <Tab.Screen
+        name="Categories"
+        component={AllCategoriesScreen}
+        options={{
+          headerShown: true,
+          title: "All Categories",
+          headerStyle: { backgroundColor: COLORS.primary },
+          headerTintColor: "#fff",
+          headerTitleStyle: { fontWeight: "600" },
+        }}
+      />
+
       <Tab.Screen name="Orders" component={OrdersScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
@@ -112,7 +123,7 @@ export default function AppNavigator() {
           headerStyle: { backgroundColor: COLORS.primary },
           headerTintColor: COLORS.white,
           headerTitleStyle: { fontWeight: 'bold' },
-          headerShown: false, // Hide header by default for top-level stacks
+          headerShown: true, // Hide header by default for top-level stacks
         }}
         initialRouteName={isAuthenticated ? 'Main' : 'Auth'}
       >
@@ -156,8 +167,8 @@ export default function AppNavigator() {
               component={ProductListScreen}
               options={({ route }: any) => ({
                 title: route.params?.categoryName || 'Products',
-                headerShown: true,           
-                headerTitleAlign: 'center', 
+                headerShown: true,
+                headerTitleAlign: 'center',
               })}
 
 
