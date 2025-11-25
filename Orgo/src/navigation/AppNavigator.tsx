@@ -85,17 +85,6 @@ function TabNavigator() {
   );
 }
 
-// Auth Stack Navigator
-function AuthNavigator() {
-  return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="Login" component={LoginScreen} />
-      <Stack.Screen name="Register" component={RegisterScreen} />
-      <Stack.Screen name="OTPVerification" component={OTPVerificationScreen} />
-    </Stack.Navigator>
-  );
-}
-
 // Main App Navigator
 export default function AppNavigator() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
@@ -125,7 +114,7 @@ export default function AppNavigator() {
           headerTitleStyle: { fontWeight: 'bold' },
           headerShown: true, // Hide header by default for top-level stacks
         }}
-        initialRouteName={isAuthenticated ? 'Main' : 'Auth'}
+        initialRouteName={isAuthenticated ? 'Main' : 'Onboarding'}
       >
         {!isAuthenticated ? (
           // Auth Stack
@@ -138,6 +127,11 @@ export default function AppNavigator() {
             <Stack.Screen
               name="Login"
               component={LoginScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="RegisterScreen"
+              component={RegisterScreen}
               options={{ headerShown: false }}
             />
             <Stack.Screen

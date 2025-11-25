@@ -41,8 +41,10 @@ const RegisterScreen = ({ navigation }: any) => {
     }
 
     setLoading(true);
+    console.log('--- Sending Registration Data to Backend ---', form);
     try {
       const response = await apiClient.register(form);
+      console.log('--- Registration API Response ---', response);
 
       if (response.success) {
         const { otp, userId } = response.data || {};
@@ -52,6 +54,7 @@ const RegisterScreen = ({ navigation }: any) => {
             identifier: form.email || form.phone,
             userId: userId,
             isRegistering: true,
+            demoOtp: otp, // Pass OTP for demo purposes
           });
         } else {
           throw new Error('OTP or UserID not received from server.');
@@ -60,6 +63,7 @@ const RegisterScreen = ({ navigation }: any) => {
         Alert.alert('Registration Failed', response.message || 'Could not create account.');
       }
     } catch (error: any) {
+      console.log('--- Registration API Error ---', error.message);
       Alert.alert(
         'Error',
         error.response?.data?.message || 'An unexpected error occurred.'
@@ -126,7 +130,7 @@ const RegisterScreen = ({ navigation }: any) => {
           )}
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={() => navigation.navigate('Login')}>
+        <TouchableOpacity onPress={() => navigation.navigate('LoginScreen')}>
           <Text style={styles.loginLink}>
             Already have an account? <Text style={styles.loginLinkText}>Sign In</Text>
           </Text>

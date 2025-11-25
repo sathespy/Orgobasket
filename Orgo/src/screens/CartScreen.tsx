@@ -1,4 +1,4 @@
-import React, { useState,useEffect, useMemo, useReducer } from 'react';
+import React, { useState, useEffect, useMemo, useReducer } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,10 @@ import {
   ActivityIndicator,
   Alert,
   TextInput,
+  Modal,
+  KeyboardAvoidingView,
+  FlatList,
+  Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
@@ -16,8 +20,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import RazorpayCheckout from 'react-native-razorpay';
 
 import { COLORS, FONTS, SIZES, SPACING, SHADOWS } from '../theme';
-import { CartItem, User } from '../types';
-import apiClient from '../api/apiClient'; // Assuming you have cart functions here
+import { Address, CartItem, User } from '../types';
+import apiClient, { saveAddress } from '../api/apiClient'; // Assuming you have cart functions here
 import axiosInstance from '../api/axiosInstance';
 
 // State Management with useReducer (similar to your web code)
@@ -30,6 +34,8 @@ type State = {
     email: string;
     phone: string;
   };
+  addresses: Address[];
+  selectedAddress: Address | null;
 };
 
 // Offer type used for special offers
@@ -48,13 +54,17 @@ type Offer = {
 type Action =
   | { type: 'SET_CART'; payload: any[] }
   | { type: 'SET_LOADING'; payload: boolean }
-  | { type: 'SET_USER'; payload: { userId: string | null; name: string; email: string; phone: string } };
+  | { type: 'SET_USER'; payload: { userId: string | null; name: string; email: string; phone: string } }
+  | { type: 'SET_ADDRESSES'; payload: Address[] }
+  | { type: 'SET_SELECTED_ADDRESS'; payload: Address | null };
 
 const initialState: State = {
   cart: [],
   loading: true,
   userId: null,
   customerDetails: { name: '', email: '', phone: '' },
+  addresses: [],
+  selectedAddress: null,
 };
 
 function cartReducer(state: State, action: Action): State {
@@ -73,6 +83,10 @@ function cartReducer(state: State, action: Action): State {
           phone: action.payload.phone,
         },
       };
+    case 'SET_ADDRESSES':
+      return { ...state, addresses: action.payload };
+    case 'SET_SELECTED_ADDRESS':
+      return { ...state, selectedAddress: action.payload };
     default:
       return state;
   }
@@ -132,11 +146,18 @@ const CartItemCard = ({ item, onDecrease, onIncrease, onRemove }: any) => {
 const CartScreen = () => {
   const navigation = useNavigation();
   const [state, dispatch] = useReducer(cartReducer, initialState);
-  const { cart, loading, userId, customerDetails } = state;
+  const { cart, loading, userId, customerDetails, addresses, selectedAddress } = state;
 
    // New: offers state
   const [offers, setOffers] = useState<Offer[]>([]);
   const [offersLoading, setOffersLoading] = useState(false);
+
+  // State for address modals
+  const [isAddressListVisible, setIsAddressListVisible] = useState(false);
+  const [isAddressFormVisible, setIsAddressFormVisible] = useState(false);
+  const [editingAddress, setEditingAddress] = useState<Partial<Address> | null>(null);
+
+
 
 
   const refreshCart = async (currentUserId: string) => {
@@ -162,6 +183,22 @@ const CartScreen = () => {
       Alert.alert('Error', 'Could not load your cart.');
     } finally {
       dispatch({ type: 'SET_LOADING', payload: false });
+    }
+  };
+
+  const refreshAddresses = async (currentUserId: string) => {
+    try {
+      const addressesData = await apiClient.getAddresses();
+      dispatch({ type: 'SET_ADDRESSES', payload: addressesData });
+
+      // Auto-select an address if none is selected
+      if (!selectedAddress && addressesData.length > 0) {
+        const defaultAddress = addressesData.find(a => a.isDefault) || addressesData[0];
+        dispatch({ type: 'SET_SELECTED_ADDRESS', payload: defaultAddress });
+      }
+    } catch (error) {
+      console.error('Failed to refresh addresses:', error);
+      Alert.alert('Error', 'Could not load your addresses.');
     }
   };
 
@@ -224,7 +261,8 @@ const CartScreen = () => {
               },
             });
 
-            refreshCart(currentUserId); // ✅ now loads correct user cart
+            refreshCart(currentUserId);
+            refreshAddresses(currentUserId);
           }
         } else {
           dispatch({ type: 'SET_LOADING', payload: false });
@@ -330,10 +368,7 @@ const startPayment = async () => {
     console.log("🚀 Calling API: createRazorpayOrder", { amount: totalAmount });
 
     // 1️⃣ Create order on backend
-    // The backend expects the amount inside an object, not as a raw number.
-    const order = await apiClient.createRazorpayOrder({
-      amount: totalAmount
-    });
+    const order = await apiClient.createRazorpayOrder(totalAmount);
     console.log("ORDER CREATED:", order);
 
     const options = {
@@ -365,7 +400,7 @@ const startPayment = async () => {
           totalAmount: total,
           paymentMethod: 'online',
           paymentStatus: 'PAID',
-          addressId: null, // You might want to add address selection logic
+          addressId: selectedAddress?.id, // Use the selected address ID
           razorpayDetails: {
             orderId: paymentData.razorpay_order_id,
             paymentId: paymentData.razorpay_payment_id,
@@ -374,9 +409,11 @@ const startPayment = async () => {
         };
 
         // This new API endpoint will handle order creation after successful payment
-        await apiClient.createOrder(orderPayload);
+        await apiClient.createOrder(orderPayload); // Changed from placeOrder to createOrder
 
-        Alert.alert("Order Placed!", "Your order has been successfully placed.");
+        Alert.alert("Order Placed!", "Your order has been successfully placed.", [
+ { text: 'View My Orders', onPress: () => navigation.navigate('Orders' as never) }
+        ]);
 
         refreshCart(userId); 
       })
@@ -392,6 +429,22 @@ const startPayment = async () => {
     Alert.alert("Error", "Something went wrong starting payment");
   }
 };
+
+  const handleSaveAddress = async () => {
+    if (!userId || !editingAddress) return;
+    try {
+      await saveAddress(userId, editingAddress as Address);
+      Alert.alert('Success', 'Address saved successfully.');
+      setIsAddressFormVisible(false);
+      setEditingAddress(null);
+      // Refresh addresses and auto-select the new one
+      await refreshAddresses(userId);
+      setIsAddressListVisible(false); // Close the list modal too
+    } catch (error) {
+      console.error('Save address error:', error);
+      Alert.alert('Error', 'Failed to save address.');
+    }
+  };
 
   const subtotal = useMemo(() => cart.reduce((sum, item) => sum + item.price * item.quantity, 0), [cart]);
   const deliveryFee = 0; // Or calculate based on logic
@@ -488,38 +541,183 @@ const startPayment = async () => {
         </View>
 
         <Text style={styles.sectionTitle}>Delivery Details</Text>
-        <View style={styles.formCard}>
-          <View style={styles.inputGroup}>
-            <Icon name="account-outline" size={20} color={COLORS.primary} style={styles.inputIcon} />
-            <TextInput
-              style={styles.input}
-              value={customerDetails.name}
-              placeholder="Full Name"
-            // onChangeText={(text) => ...}
-            />
+        {selectedAddress ? (
+          <View style={styles.addressCard}>
+            <View style={styles.addressHeader}>
+              <Text style={styles.addressType}>{selectedAddress.type || 'Home'}</Text>
+              <TouchableOpacity onPress={() => setIsAddressListVisible(true)}>
+                <Text style={styles.changeText}>Change</Text>
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.addressLine}>{selectedAddress.addressLine}</Text>
+            <Text style={styles.addressLine}>
+              {selectedAddress.city}, {selectedAddress.state} - {selectedAddress.pincode}
+            </Text>
           </View>
-          <View style={styles.inputGroup}>
-            <Icon name="email-outline" size={20} color={COLORS.primary} style={styles.inputIcon} />
-            <TextInput
-              style={styles.input}
-              value={customerDetails.email}
-              placeholder="Email Address"
-              keyboardType="email-address"
-            // onChangeText={(text) => ...}
-            />
+        ) : (
+          <TouchableOpacity style={styles.addAddressButton} onPress={() => {
+            setEditingAddress({});
+            setIsAddressFormVisible(true);
+          }}>
+            <Icon name="plus-circle-outline" size={22} color={COLORS.primary} />
+            <Text style={styles.addAddressText}>Add a Delivery Address</Text>
+          </TouchableOpacity>
+        )}
+
+        {/* Address List Modal */}
+        <Modal
+          visible={isAddressListVisible}
+          transparent={true}
+          animationType="slide"
+          onRequestClose={() => setIsAddressListVisible(false)}
+        >
+          <View style={styles.modalContainer}>
+            <View style={styles.modalContent}>
+              <Text style={styles.modalTitle}>Select an Address</Text>
+              <FlatList
+                data={addresses}
+                keyExtractor={(item) => item.id.toString()}
+                renderItem={({ item }) => (
+                  <TouchableOpacity
+                    style={[
+                      styles.modalAddressItem,
+                      selectedAddress?.id === item.id && styles.modalAddressItemSelected
+                    ]}
+                    onPress={() => {
+                      dispatch({ type: 'SET_SELECTED_ADDRESS', payload: item });
+                      setIsAddressListVisible(false);
+                    }}
+                  >
+                    <Text style={styles.modalAddressType}>{item.type}</Text>
+                    <Text style={styles.modalAddressLine}>{item.addressLine}</Text>
+                    <Text style={styles.modalAddressLine}>{item.city}, {item.pincode}</Text>
+                  </TouchableOpacity>
+                )}
+              />
+              <TouchableOpacity
+                style={styles.modalAddNewButton}
+                onPress={() => {
+                  setIsAddressListVisible(false);
+                  setEditingAddress({});
+                  setIsAddressFormVisible(true);
+                }}
+              >
+                <Icon name="plus" size={20} color={COLORS.white} />
+                <Text style={styles.modalAddNewButtonText}>Add New Address</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.modalCloseButton} onPress={() => setIsAddressListVisible(false)}>
+                <Text style={styles.modalCloseButtonText}>Cancel</Text>
+              </TouchableOpacity>
+            </View>
           </View>
-          <View style={styles.inputGroup}>
-            <Icon name="phone-outline" size={20} color={COLORS.primary} style={styles.inputIcon} />
-            <TextInput
-              style={styles.input}
-              value={customerDetails.phone}
-              placeholder="Phone Number"
-              keyboardType="phone-pad"
-            // onChangeText={(text) => ...}
-            />
-          </View>
-          {/* Add Address fields and map logic here */}
-        </View>
+        </Modal>
+
+        {/* Add/Edit Address Form Modal */}
+        <Modal
+          visible={isAddressFormVisible}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={() => setIsAddressFormVisible(false)}
+        >
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={styles.modalContainer}
+          >
+            <View style={styles.modalContent}>
+              <Text style={styles.modalTitle}>
+                {editingAddress?.id ? 'Edit Address' : 'Add New Address'}
+              </Text>
+              <View style={styles.inputGroup}>
+                <Icon name="account-outline" size={20} color={COLORS.textSecondary} style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Full Name"
+                  value={editingAddress?.name || customerDetails.name}
+                  onChangeText={(text) => setEditingAddress({ ...editingAddress, name: text })}
+                />
+              </View>
+              <View style={styles.inputGroup}>
+                <Icon name="phone-outline" size={20} color={COLORS.textSecondary} style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Phone Number"
+                  value={editingAddress?.phone || customerDetails.phone}
+                  onChangeText={(text) => setEditingAddress({ ...editingAddress, phone: text })}
+                  keyboardType="phone-pad"
+                />
+              </View>
+              <View style={styles.inputGroup}>
+                <Icon name="map-marker-outline" size={20} color={COLORS.textSecondary} style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Address Line (House No, Street)"
+                  value={editingAddress?.addressLine || ''}
+                  onChangeText={(text) => setEditingAddress({ ...editingAddress, addressLine: text })}
+                />
+              </View>
+              <View style={styles.inputGroup}>
+                <Icon name="map-marker-radius-outline" size={20} color={COLORS.textSecondary} style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="City"
+                  value={editingAddress?.city || ''}
+                  onChangeText={(text) => setEditingAddress({ ...editingAddress, city: text })}
+                />
+              </View>
+              <View style={{ flexDirection: 'row', gap: SPACING.md }}>
+                <View style={[styles.inputGroup, { flex: 1, marginBottom: 0 }]}>
+                  <Icon name="map" size={20} color={COLORS.textSecondary} style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="State"
+                    value={editingAddress?.state || ''}
+                    onChangeText={(text) => setEditingAddress({ ...editingAddress, state: text })}
+                  />
+                </View>
+                <View style={[styles.inputGroup, { flex: 1, marginBottom: 0 }]}>
+                  <Icon name="pound" size={20} color={COLORS.textSecondary} style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Pincode"
+                    value={editingAddress?.pincode || ''}
+                    onChangeText={(text) => setEditingAddress({ ...editingAddress, pincode: text })}
+                    keyboardType="numeric"
+                  />
+                </View>
+              </View>
+
+              <View style={styles.addressTypeContainer}>
+                {['Home', 'Work', 'Other'].map((type) => (
+                  <TouchableOpacity
+                    key={type}
+                    style={[
+                      styles.addressTypeButton,
+                      editingAddress?.type === type && styles.addressTypeButtonActive,
+                    ]}
+                    onPress={() => setEditingAddress({ ...editingAddress, type: type as any })}
+                  >
+                    <Text style={[styles.addressTypeButtonText, editingAddress?.type === type && { color: COLORS.white }]}>{type}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+
+              <View style={styles.modalActions}>
+                <TouchableOpacity
+                  style={[styles.modalButton, styles.cancelButton]}
+                  onPress={() => setIsAddressFormVisible(false)}
+                >
+                  <Text style={[styles.modalButtonText, { color: COLORS.text }]}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.modalButton, styles.saveButton]}
+                  onPress={handleSaveAddress}
+                >
+                  <Text style={styles.modalButtonText}>Save</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </KeyboardAvoidingView>
+        </Modal>
 
         <Text style={styles.sectionTitle}>Order Summary</Text>
         <View style={styles.summaryCard}>
@@ -816,6 +1014,154 @@ const styles = StyleSheet.create({
   checkoutButtonText: {
     color: COLORS.white,
     fontSize: FONTS.h4,
+    fontWeight: 'bold',
+  },
+  // Address Styles
+  addressCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: SIZES.radius,
+    padding: SPACING.md,
+    ...SHADOWS.small,
+    borderLeftWidth: 4,
+    borderLeftColor: COLORS.primary,
+  },
+  addressHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: SPACING.sm,
+  },
+  addressType: {
+    fontSize: FONTS.body,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+  },
+  changeText: {
+    fontSize: FONTS.small,
+    color: COLORS.primary,
+    fontWeight: '600',
+  },
+  addressLine: {
+    fontSize: FONTS.body,
+    color: COLORS.textSecondary,
+    lineHeight: 22,
+  },
+  addAddressButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: SPACING.md,
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+    borderStyle: 'dashed',
+    borderRadius: SIZES.radius,
+  },
+  addAddressText: {
+    color: COLORS.primary,
+    fontWeight: '600',
+    marginLeft: SPACING.sm,
+  },
+  // Modal Styles
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+  modalContent: {
+    backgroundColor: COLORS.white,
+    padding: SPACING.lg,
+    borderTopLeftRadius: SIZES.radius * 2,
+    borderTopRightRadius: SIZES.radius * 2,
+  },
+  modalTitle: {
+    fontSize: FONTS.h3,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginBottom: SPACING.lg,
+  },
+  modalAddressItem: {
+    padding: SPACING.md,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: SIZES.radius,
+    marginBottom: SPACING.sm,
+  },
+  modalAddressItemSelected: {
+    borderColor: COLORS.primary,
+    backgroundColor: COLORS.primary + '10',
+  },
+  modalAddressType: {
+    fontSize: FONTS.body,
+    fontWeight: 'bold',
+  },
+  modalAddressLine: {
+    fontSize: FONTS.small,
+    color: COLORS.textSecondary,
+  },
+  modalAddNewButton: {
+    flexDirection: 'row',
+    backgroundColor: COLORS.primary,
+    padding: SPACING.md,
+    borderRadius: SIZES.radius,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: SPACING.md,
+  },
+  modalAddNewButtonText: {
+    color: COLORS.white,
+    fontWeight: 'bold',
+    marginLeft: SPACING.sm,
+  },
+  addressTypeContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginVertical: SPACING.lg,
+  },
+  addressTypeButton: {
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.lg,
+    borderRadius: SIZES.radius,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  addressTypeButtonActive: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+  },
+  addressTypeButtonText: {
+    fontSize: FONTS.body,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+  },
+  modalCloseButton: {
+    padding: SPACING.md,
+    alignItems: 'center',
+  },
+  modalCloseButtonText: {
+    color: COLORS.textSecondary,
+    fontWeight: '600',
+  },
+  modalActions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: SPACING.md,
+  },
+  modalButton: {
+    flex: 1,
+    padding: SPACING.md,
+    borderRadius: SIZES.radius,
+    alignItems: 'center',
+  },
+  saveButton: {
+    backgroundColor: COLORS.primary,
+    marginLeft: SPACING.sm,
+  },
+  cancelButton: {
+    backgroundColor: COLORS.divider,
+    marginRight: SPACING.sm,
+  },
+  modalButtonText: {
+    color: COLORS.white,
     fontWeight: 'bold',
   },
 });

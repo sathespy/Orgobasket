@@ -15,7 +15,7 @@ import apiClient from '../../api/apiClient';
 
 const OTPVerificationScreen = ({ route, navigation }: any) => {
   // identifier can be email or phone
-  const { identifier, userId, isRegistering } = route.params;
+  const { identifier, userId, isRegistering, demoOtp } = route.params;
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
   const [timer, setTimer] = useState(30);
@@ -64,8 +64,7 @@ const OTPVerificationScreen = ({ route, navigation }: any) => {
       
       if (response.success) {
         if (isRegistering && userId) {
-          // Add wallet bonus after successful registration OTP
-          await apiClient.addWalletBonus(userId);
+          await apiClient.addWalletBonus(userId, 100);
           Alert.alert(
             'Welcome! 🎉',
             'Your account is verified and a ₹100 bonus has been added to your wallet!',
@@ -93,7 +92,8 @@ const OTPVerificationScreen = ({ route, navigation }: any) => {
   const handleResend = async () => {
     setTimer(30);
     try {
-      // You might need a different API for resending OTP during registration
+      // Re-use the login/send-otp endpoint to resend the code
+      await apiClient.login(identifier);
       Alert.alert('Success', 'OTP resent successfully');
     } catch (error) {
       Alert.alert('Error', 'Failed to resend OTP');
@@ -110,6 +110,12 @@ const OTPVerificationScreen = ({ route, navigation }: any) => {
           <Text style={styles.phone}>{identifier}</Text>
         </Text>
 
+        {/* Display Demo OTP if available */}
+        {demoOtp && (
+          <Text style={styles.demoOtpText}>
+            (For Demo) Your OTP is: {demoOtp}
+          </Text>
+        )}
         <View style={styles.otpContainer}>
           {otp.map((digit, index) => (
         <TextInput
@@ -194,6 +200,13 @@ const styles = StyleSheet.create({
   phone: {
     fontWeight: 'bold',
     color: COLORS.text,
+  },
+  demoOtpText: {
+    textAlign: 'center',
+    color: COLORS.primary,
+    fontSize: FONTS.body,
+    marginBottom: SPACING.md,
+    fontWeight: 'bold',
   },
   otpContainer: {
     flexDirection: 'row',

@@ -116,7 +116,7 @@ const LoginScreen = ({ navigation }: any) => {
           Don't have an account?{' '}
           <Text
             style={styles.link}
-            onPress={() => navigation.navigate('Register')}
+            onPress={() => navigation.navigate('RegisterScreen')}
           >
             Create one now
           </Text>
