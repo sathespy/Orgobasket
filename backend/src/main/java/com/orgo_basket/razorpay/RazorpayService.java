@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 import com.razorpay.Order;
 import com.razorpay.RazorpayClient;
 
+import jakarta.annotation.PostConstruct;
+
 @Service
 public class RazorpayService {
 
@@ -16,6 +18,11 @@ public class RazorpayService {
     @Value("${razorpay.key.secret}")
     private String secret;
 
+    @PostConstruct
+    public void init() {
+        System.out.println("🚀 RZP KEY LOADED = " + key);
+        System.out.println("🔐 RZP SECRET LOADED = " + secret);
+    }
     public Order createRazorpayOrder(Double amount) throws Exception {
         // Initialize Razorpay Client with your credentials
         RazorpayClient client = new RazorpayClient(key, secret);

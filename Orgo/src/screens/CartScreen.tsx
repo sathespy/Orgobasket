@@ -34,6 +34,8 @@ type State = {
 
 // Offer type used for special offers
 type Offer = {
+  variantId: any;
+  productId: any;
   id: number;
   productName: string;
   variantName?: string;
@@ -84,11 +86,8 @@ const getImageUrl = (img?: string): string => {
 
   // Already full URL
   if (img.startsWith("http")) return img;
-
-  // Starts with /uploads/
   if (img.startsWith("/uploads/")) {
-    const fileName = img.replace("/uploads/", "");
-    return `${baseUrl}/file/download/${fileName}`;
+    return `${baseUrl}${img}`;
   }
 
   // fallback
@@ -178,7 +177,7 @@ const CartScreen = () => {
     const normalized = (data || []).map((o: any) => {
       console.log("🔍 Normalizing offer:", o);
 
-      return {
+      const offer: Offer = {
         id: o.id,
         productName: o.productName || o.product?.name || 'Offer Product',
         variantName: o.variantName || (o.variant ? o.variant.variantName : '') || '',
@@ -186,7 +185,10 @@ const CartScreen = () => {
         offerPrice: Number(o.offerPrice ?? o.price ?? 0),
         minCartValue: Number(o.minCartValue ?? o.minCart ?? 0),
         imageUrl: o.imageUrl || o.image || (o.variant?.images?.[0] ?? null),
+        productId: o.productId || o.product?.id,
+        variantId: o.variantId || o.variant?.id,
       };
+      return offer;
     });
 
     console.log("✅ Normalized Offers:", normalized);
@@ -262,11 +264,43 @@ const CartScreen = () => {
       Alert.alert('Login required', 'Please login to claim offers.');
       return;
     }
-    try {
-      // call api to claim
-      await apiClient.claimSpecialOffer(String(offer.id));
 
-      Alert.alert('Offer Claimed', `You've claimed ${offer.productName} for ₹${offer.offerPrice}`);
+    // Check if an offer has already been claimed
+    const offerProductIds = new Set(offers.map(o => o.productId));
+    const hasClaimedOffer = cart.some(cartItem => offerProductIds.has(cartItem.productId));
+
+    if (hasClaimedOffer) {
+      Alert.alert(
+        'Offer Limit Reached',
+        'You can only claim one special offer at a time. Please remove the existing offer from your cart to claim a new one.'
+      );
+      return;
+    }
+
+    // Validate if cart value is sufficient for the offer
+    if (subtotal < offer.minCartValue) {
+      Alert.alert(
+        'Cart Value Too Low',
+        `Your cart total is ₹${subtotal}, but you need ₹${offer.minCartValue} to claim this offer. Add more items to unlock!`
+      );
+      return;
+    }
+    try {
+      // Instead of a separate claim endpoint, we add the offer product directly to the cart.
+      // The backend will handle applying the special offer price during checkout.
+      const offerProductId = offer.productId;
+      const offerVariantId = offer.variantId;
+      const offerQuantity = 1; // Offers are typically for a single quantity
+
+      if (!offerProductId || !offerVariantId) {
+        throw new Error("Offer product details are missing.");
+      }
+      await apiClient.addToCart(Number(userId), offerProductId, offerVariantId, offerQuantity);
+
+      Alert.alert(
+        'Yay! Offer Claimed!',
+        `You've successfully claimed ${offer.productName}. Continue shopping or proceed to checkout.`
+      );
       // refresh both cart and offers
       await Promise.all([refreshCart(userId), fetchOffers()]);
       // optional: navigate to cart screen or show success
@@ -277,7 +311,7 @@ const CartScreen = () => {
     }
   };
 
-  const RAZORPAY_TEST_KEY = "rzp_test_RDVjVVK8kGrJzO";
+  const RAZORPAY_TEST_KEY = "rzp_test_RjtG746cbceziJ";
 
 const startPayment = async () => {
   try {
@@ -296,7 +330,10 @@ const startPayment = async () => {
     console.log("🚀 Calling API: createRazorpayOrder", { amount: totalAmount });
 
     // 1️⃣ Create order on backend
-    const order = await apiClient.createRazorpayOrder(totalAmount);
+    // The backend expects the amount inside an object, not as a raw number.
+    const order = await apiClient.createRazorpayOrder({
+      amount: totalAmount
+    });
     console.log("ORDER CREATED:", order);
 
     const options = {
@@ -320,18 +357,28 @@ const startPayment = async () => {
       .then(async (paymentData) => {
         console.log("PAYMENT SUCCESS:", paymentData);
         Alert.alert("Success", "Payment Successful!");
-
-        // 3️⃣ Add to wallet
-        await axiosInstance.post("/api/payment/wallet/add", {
+        
+        // 3️⃣ Verify payment and place the final order on your backend
+        const orderPayload = {
           userId,
-          amount: totalAmount,
-          razorpay_payment_id: paymentData.razorpay_payment_id,
-          razorpay_order_id: paymentData.razorpay_order_id,
-          razorpay_signature: paymentData.razorpay_signature,
-        });
+          cartItems: cart,
+          totalAmount: total,
+          paymentMethod: 'online',
+          paymentStatus: 'PAID',
+          addressId: null, // You might want to add address selection logic
+          razorpayDetails: {
+            orderId: paymentData.razorpay_order_id,
+            paymentId: paymentData.razorpay_payment_id,
+            signature: paymentData.razorpay_signature,
+          },
+        };
 
-        Alert.alert("Wallet Updated", "Amount added to wallet!");
-        refreshCart(userId);
+        // This new API endpoint will handle order creation after successful payment
+        await apiClient.createOrder(orderPayload);
+
+        Alert.alert("Order Placed!", "Your order has been successfully placed.");
+
+        refreshCart(userId); 
       })
       .catch((error: any) => {
         console.log("PAYMENT FAILED:", error);
