@@ -82,7 +82,7 @@ const ProfileScreen = ({ navigation }: any) => {
   };
 
   const menuItems = [
-    { icon: 'account-cog-outline', title: 'Account Settings', screen: 'Account', color: COLORS.primary }, // Navigate to the new Account screen
+    { icon: 'account-cog-outline', title: 'Account Settings', screen: 'AccountSettings', color: COLORS.primary }, // Navigate to the new Account screen
     { icon: 'map-marker-outline', title: 'My Addresses', screen: 'Address', color: COLORS.secondary },
     { icon: 'heart-outline', title: 'My Wishlist', screen: 'Wishlist', color: COLORS.error },
     { icon: 'package-variant-closed', title: 'My Orders', screen: 'Orders', color: COLORS.info },

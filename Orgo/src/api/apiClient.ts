@@ -35,7 +35,6 @@ const apiClient = {
       console.log('--- Sending Registration Data to Backend ---', JSON.stringify(formData, null, 2));
       const response = await axiosInstance.post('/api/auth/register', formData);
       console.log('--- Received Registration Response from Backend ---', JSON.stringify(response.data, null, 2));
-      console.log('--- Received Registration Response from Backend ---', JSON.stringify(response.data, null, 2));
       return response.data;
     } catch (error: any) {
       console.error('--- Registration API Error ---', error.response?.data || error.message);
@@ -57,38 +56,30 @@ const apiClient = {
 
 
   // --- User ---
-// async getCurrentUser(): Promise<User | null> {
-//     console.log('🚀 Calling API: getCurrentUser (FORCED USER ID 1 FOR TESTING)');
-//     try {
-//       // Hardcoding user ID to 1 for testing purposes as requested.
-//       // const userId = 1;
-//       const response = await axiosInstance.get(`/api/auth/userdata/${userId}`);
-//       console.log('✅ API Response: getCurrentUser', response.data);
-//       return response.data.user || response.data.data?.user || response.data;
-//     } catch (error) {
-//       console.error('Failed to get current user (FORCED USER ID 1)', error);
-//       return null;
-//     }
-//   },    
+    async getCurrentUser(): Promise<User | null> {
+    console.log('🚀 Calling API: getCurrentUser');
+    try {
+      const userString = await AsyncStorage.getItem('user');
+      if (!userString) {
+        console.log('No user found in storage. User is not authenticated.');
+        return null;
+      }
+      const storedUser = JSON.parse(userString);
+      const userId = storedUser?.id;
 
-async getCurrentUser(): Promise<User | null> {
-  try {
-    const storedUserId = await AsyncStorage.getItem("userId");
-    const token = await AsyncStorage.getItem("token");
+      if (!userId) {
+        console.error('User ID not found in stored user data.');
+        return null;
+      }
 
-    if (!storedUserId || !token) return null;
-
-    const response = await axiosInstance.get(
-      `/api/auth/userdata/${storedUserId}`,
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
-
-    return response.data.user || response.data;
-  } catch (error) {
-    console.error('Failed to get current user', error);
-    return null;
-  }
-},
+      const response = await axiosInstance.get(`/api/auth/userdata/${userId}`);
+      console.log('✅ API Response: getCurrentUser', response.data);
+      return response.data.user || response.data.data?.user || response.data;
+    } catch (error) {
+      console.error('Failed to get current user', error);
+      return null;
+    }
+  },
 
 
   async addWalletBonus(userId: string): Promise<any> {
@@ -99,12 +90,24 @@ async getCurrentUser(): Promise<User | null> {
   },
 
 
+  // async createRazorpayOrder(amount: number): Promise<any> {
+  //   console.log('🚀 Calling API: createRazorpayOrder', { amount });
+  //   const response = await axiosInstance.post(`/api/payment/razorpay-order?amount=${amount}`);
+  //   console.log('✅ API Response: createRazorpayOrder', response.data);
+  //   return response.data;
+  // },
   async createRazorpayOrder(amount: number): Promise<any> {
-    console.log('🚀 Calling API: createRazorpayOrder', { amount });
-    const response = await axiosInstance.post(`/api/payment/razorpay-order?amount=${amount}`);
-    console.log('✅ API Response: createRazorpayOrder', response.data);
-    return response.data;
-  },
+  console.log("🚀 Calling API: createRazorpayOrder", { amount });
+
+  const response = await axiosInstance.post(
+    "/api/payment/razorpay-order",
+    null,
+    { params: { amount } }
+  );
+
+  console.log("✅ API Response: createRazorpayOrder", response.data);
+  return response.data;
+},
 
 
   // --- Data Fetching ---
@@ -244,9 +247,6 @@ async getFeaturedProducts(): Promise<Product[]> {
 //   await axiosInstance.delete(`/cart/clear/${userId}`);
 // },
 
-
-  // async getProductById(id: string): Promise<Product> {
-  //   const response = await axiosInstance.get(`/api/products/${id}`);
   //   return response.data.data;
   // },
 
@@ -265,13 +265,7 @@ async getFeaturedProducts(): Promise<Product[]> {
   };
 
   // Backend endpoint (correct)
-try {
-  const response = await axiosInstance.post('/api/cart', payload);
-  console.log("🛒 Add to cart success:", response.data);
-} catch (error: any) {
-  console.error("🛒 Add to cart failed:", error.response?.data || error.message);
-}
-
+  await axiosInstance.post('/api/cart', payload);
 },
 
  async toggleWishlist(productId: string): Promise<void> {
@@ -399,6 +393,13 @@ async isInWishlist(productId: string | number): Promise<boolean> {
     const response = await axiosInstance.get(`/api/user/${user.id}/addresses`);
     return response.data || [];
   },
+
+  // --- Special Offers ---
+  async getActiveSpecialOffers(): Promise<any[]> {
+    console.log('🚀 Calling API: getActiveSpecialOffers');
+    const response = await axiosInstance.get('/api/special-offers/active/light');
+    return response.data;
+  },
 };
 
 
@@ -455,33 +456,29 @@ export const changePassword = async (userId: string, oldPassword: string, newPas
 };
 
 
-export const saveAddress = async (userId: string, addressData: Address) => {
-  // Use POST for new address (no ID), PUT for existing (with ID)
+export const saveAddress = async (userId: string, addressData: Partial<Address>) => {
   console.log('🚀 Calling API: saveAddress', { userId, addressData });
-  const method = addressData.id ? 'put' : 'post';
-  const url = addressData.id ? `/api/user/${userId}/address/${addressData.id}` : `/api/user/${userId}/address`; // Corrected URL
-  const response = await axiosInstance[method](url, addressData);
-  console.log('✅ API Response: saveAddress', response.data);
-  return response.data;
+  try {
+    // The backend expects the full address object as JSON.
+    // Axios sends objects as JSON by default, so no special headers are needed.
+    const response = await axiosInstance.put(`/api/user/${userId}/address`, addressData);
+    console.log('✅ API Response: saveAddress', response.data);
+    return response.data;
+  } catch (error) {
+    console.error("Save address API error:", error);
+    throw error;
+  }
 };
 
+export const addMoneyToWallet = async (verificationPayload: any) => {
+  console.log('🚀 Calling API: addMoneyToWallet', verificationPayload);
+  const response = await axiosInstance.post(`/api/payment/wallet/add`, verificationPayload);
+  console.log('✅ API Response: addMoneyToWallet', response.data);
+  return response.data;
+};
 
 export const deleteAddress = async (userId: string, addressId: string) => {
   console.log('🚀 Calling API: deleteAddress', { userId, addressId });
   const response = await axiosInstance.delete(`/api/user/${userId}/address/${addressId}`);
-  return response.data;
-};
-
-
-export const addMoneyToWallet = async (verificationPayload: any) => {
-  const response = await axiosInstance.post(`/api/payment/wallet/add`, verificationPayload);
-  console.log('🚀 Calling API: addMoneyToWallet', verificationPayload);
-  console.log('✅ API Response: addMoneyToWallet', response.data);
-  return response.data;
-};
-export const getActiveSpecialOffers = async () => {
-  console.log('🚀 Calling API: getActiveSpecialOffers');
-  const response = await axiosInstance.get('/api/special-offers/active/light');
-  console.log('✅ API Response: getActiveSpecialOffers', response.data);
   return response.data;
 };

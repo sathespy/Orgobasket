@@ -56,11 +56,11 @@ const OrderDetailScreen = ({ route }: any) => {
       <View style={styles.header}>
         <View style={styles.orderIdContainer}>
           <Text style={styles.orderLabel}>Order ID</Text>
-          <Text style={styles.orderNumber}>#{order.orderNumber}</Text>
+          <Text style={styles.orderNumber}>#{order.orderId || order.id}</Text>
         </View>
-        <View style={[styles.statusBadge, { backgroundColor: getStatusColor(order.status) + '20' }]}>
-          <Text style={[styles.statusText, { color: getStatusColor(order.status) }]}>
-            {order.status.toUpperCase()}
+        <View style={[styles.statusBadge, { backgroundColor: getStatusColor(order.paymentStatus) + '20' }]}>
+          <Text style={[styles.statusText, { color: getStatusColor(order.paymentStatus) }]}>
+            {order.paymentStatus?.toUpperCase() || 'UNKNOWN'}
           </Text>
         </View>
       </View>
@@ -68,7 +68,7 @@ const OrderDetailScreen = ({ route }: any) => {
       <View style={styles.dateContainer}>
         <Icon name="calendar" size={16} color={COLORS.textSecondary} />
         <Text style={styles.dateText}>
-          Placed on {new Date(order.date).toLocaleDateString('en-IN', {
+          Placed on {new Date(order.orderDate).toLocaleDateString('en-IN', {
             day: 'numeric',
             month: 'long',
             year: 'numeric',
@@ -81,12 +81,12 @@ const OrderDetailScreen = ({ route }: any) => {
         <Text style={styles.sectionTitle}>📦 Order Items</Text>
         {order.items.map((item, index) => (
           <View key={item.id} style={styles.itemCard}>
-            <Image source={{ uri: item.image }} style={styles.itemImage} />
+            <Image source={{ uri: item.image || 'https://via.placeholder.com/150' }} style={styles.itemImage} />
             <View style={styles.itemInfo}>
               <Text style={styles.itemName} numberOfLines={2}>
                 {item.name}
               </Text>
-              <Text style={styles.itemUnit}>{item.unit}</Text>
+              <Text style={styles.itemUnit}>{item.name || item.unit}</Text>
               <View style={styles.itemPriceRow}>
                 <Text style={styles.itemPrice}>₹{item.price}</Text>
                 <Text style={styles.itemQty}>Qty: {item.quantity}</Text>
@@ -103,20 +103,20 @@ const OrderDetailScreen = ({ route }: any) => {
         <View style={styles.billCard}>
           <View style={styles.billRow}>
             <Text style={styles.billLabel}>Item Total</Text>
-            <Text style={styles.billValue}>₹{order.subtotal}</Text>
+            <Text style={styles.billValue}>₹{order.subtotal || order.totalAmount}</Text>
           </View>
           <View style={styles.billRow}>
             <Text style={styles.billLabel}>Delivery Fee</Text>
-            <Text style={styles.billValue}>₹{order.deliveryFee}</Text>
+            <Text style={styles.billValue}>₹{order.deliveryFee || 0}</Text>
           </View>
           <View style={styles.billRow}>
             <Text style={[styles.billLabel, { color: COLORS.success }]}>Discount</Text>
-            <Text style={[styles.billValue, { color: COLORS.success }]}>-₹{order.discount}</Text>
+            <Text style={[styles.billValue, { color: COLORS.success }]}>-₹{order.discount || 0}</Text>
           </View>
           <View style={styles.divider} />
           <View style={styles.billRow}>
             <Text style={styles.totalLabel}>Total Amount</Text>
-            <Text style={styles.totalValue}>₹{order.total}</Text>
+            <Text style={styles.totalValue}>₹{order.totalAmount}</Text>
           </View>
         </View>
       </View>
@@ -125,14 +125,14 @@ const OrderDetailScreen = ({ route }: any) => {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>📍 Delivery Address</Text>
         <View style={styles.addressCard}>
-          <Text style={styles.addressName}>{order.deliveryAddress.name}</Text>
-          <Text style={styles.addressText}>{order.deliveryAddress.address}</Text>
+          <Text style={styles.addressName}>{order.customerName}</Text>
+          <Text style={styles.addressText}>{order.address}</Text>
           <Text style={styles.addressText}>
-            {order.deliveryAddress.city}, {order.deliveryAddress.state} - {order.deliveryAddress.pincode}
+            {order.city} - {order.zipCode}
           </Text>
           <View style={styles.phoneContainer}>
             <Icon name="phone" size={14} color={COLORS.textSecondary} />
-            <Text style={styles.phoneText}>{order.deliveryAddress.phone}</Text>
+            <Text style={styles.phoneText}>{order.customerName}</Text>
           </View>
         </View>
       </View>

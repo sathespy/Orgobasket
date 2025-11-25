@@ -149,7 +149,7 @@ const CartScreen = () => {
     }
   };
 
-  
+
 
   useFocusEffect(
     React.useCallback(() => {
@@ -204,6 +204,75 @@ const CartScreen = () => {
     await apiClient.removeFromCart(String(id));
     refreshCart(userId);
   };
+
+  const RAZORPAY_TEST_KEY = "rzp_test_RDVjVVK8kGrJzO";
+
+const startPayment = async () => {
+  try {
+    if (!userId) {
+      Alert.alert("Error", "User not logged in");
+      return;
+    }
+
+    if (cart.length === 0) {
+      Alert.alert("Error", "Cart is empty");
+      return;
+    }
+
+    const totalAmount = total; // original price in INR
+
+    console.log("🚀 Calling API: createRazorpayOrder", { amount: totalAmount });
+
+    // 1️⃣ Create order on backend
+    const order = await apiClient.createRazorpayOrder(totalAmount);
+    console.log("ORDER CREATED:", order);
+
+    const options = {
+      description: "Orgo Basket Order",
+      image: "https://razorpay.com/favicon.png",
+      currency: "INR",
+      key: RAZORPAY_TEST_KEY,
+      amount: Number(order.amount), // original amount in INR
+      name: "Orgo Basket",
+      order_id: order.id,
+      prefill: {
+        name: customerDetails.name,
+        email: customerDetails.email,
+        contact: customerDetails.phone,
+      },
+      theme: { color: "#53a20e" },
+    };
+
+    // 2️⃣ Open Razorpay Checkout
+    RazorpayCheckout.open(options)
+      .then(async (paymentData) => {
+        console.log("PAYMENT SUCCESS:", paymentData);
+        Alert.alert("Success", "Payment Successful!");
+
+        // 3️⃣ Add to wallet
+        await axiosInstance.post("/api/payment/wallet/add", {
+          userId,
+          amount: totalAmount,
+          razorpay_payment_id: paymentData.razorpay_payment_id,
+          razorpay_order_id: paymentData.razorpay_order_id,
+          razorpay_signature: paymentData.razorpay_signature,
+        });
+
+        Alert.alert("Wallet Updated", "Amount added to wallet!");
+        refreshCart(userId);
+      })
+      .catch((error: any) => {
+        console.log("PAYMENT FAILED:", error);
+        Alert.alert(
+          "Payment Failed",
+          error?.description || "Payment was not completed"
+        );
+      });
+  } catch (err) {
+    console.log("RAZORPAY ERROR:", err);
+    Alert.alert("Error", "Something went wrong starting payment");
+  }
+};
 
   const subtotal = useMemo(() => cart.reduce((sum, item) => sum + item.price * item.quantity, 0), [cart]);
   const deliveryFee = 0; // Or calculate based on logic
@@ -304,7 +373,8 @@ const CartScreen = () => {
       </ScrollView>
 
       <View style={styles.footer}>
-        <TouchableOpacity style={styles.checkoutButton} onPress={() => Alert.alert('Checkout', 'Payment logic goes here.')}>
+        <TouchableOpacity style={styles.checkoutButton} onPress={startPayment}>
+
           <Text style={styles.checkoutButtonText}>Proceed to Payment</Text>
         </TouchableOpacity>
       </View>

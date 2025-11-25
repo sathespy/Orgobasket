@@ -88,6 +88,7 @@ export interface Cart {
 // ============================================
 
 export interface Address {
+  addressLine: ReactNode;
   id: string;
   type: 'Home' | 'Work' | 'Other';
   name: string;
@@ -123,9 +124,14 @@ export interface OrderItem {
 }
 
 export interface Order {
+  customerName: ReactNode;
+  address: ReactNode;
+  city: ReactNode;
+  zipCode: ReactNode;
   paymentStatus: string;
   orderDate: string | number | Date;
-  totalAmount: ReactNode;
+  // totalAmount: ReactNode;
+   totalAmount: number;  // FIXED
   orderId: string;
   id: string;
   orderNumber: string;
@@ -172,6 +178,8 @@ export type RootStackParamList = {
   OrderDetail: { orderId: string };
   Address: undefined;
   Wishlist: undefined;
+   // ✅ ADD THIS
+  OrderSuccess: { amount: number; paymentId: string };
 };
 
 export type TabParamList = {
