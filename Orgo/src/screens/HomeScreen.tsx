@@ -15,6 +15,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, FONTS, SPACING, SIZES, SHADOWS } from '../theme';
 import apiClient from '../api/apiClient';
 import { Product, Category, Banner, User } from '../types';
+import ChatBot from '../screens/ChatBot';
 import axiosInstance, { BASE_URL } from "../api/axiosInstance";
 
 
@@ -527,8 +528,11 @@ const HomeScreen = ({ navigation }: any) => {
 
       {/* Floating Cart Button */}
       <FloatingCartButton />
-    </View>
+      <ChatBot />
+    </View>   
   );
+
+  
 };
 
 

@@ -3,6 +3,6 @@
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="true">localhost</domain>
         <domain includeSubdomains="true">10.0.2.2</domain> <!-- Emulator -->
-        <domain includeSubdomains="true">172.23.112.93</domain> <!-- Your PC's IP -->
+        <domain includeSubdomains="true">10.203.184.93</domain> <!-- Your PC's IP -->
     </domain-config>
 </network-security-config>
