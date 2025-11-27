@@ -663,7 +663,7 @@ const handleRazorpayPayment = async () => {
     const order = razorpayOrder.data;
 
     const options = {
-      key: import.meta.env.VITE_RAZORPAY_KEY_ID || "rzp_test_RDVjVVK8kGrJzO",
+      key: import.meta.env.VITE_RAZORPAY_KEY_ID || "rzp_test_RjtG746cbceziJ",
       amount: order.amount,
       currency: order.currency,
       name: "Orgo Basket",

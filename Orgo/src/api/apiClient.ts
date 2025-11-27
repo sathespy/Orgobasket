@@ -82,7 +82,7 @@ const apiClient = {
   },
 
 
-  async addWalletBonus(userId: string): Promise<any> {
+  async addWalletBonus(userId: string, p0: number): Promise<any> {
     console.log('🚀 Calling API: addWalletBonus', { userId });
     const response = await axiosInstance.put(`/api/user/${userId}/wallet?amount=100`);
     console.log('✅ API Response: addWalletBonus', response.data);

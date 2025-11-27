@@ -66,9 +66,14 @@ public class FileStorageService {
     }
 
     // Load file as Resource
+ // Load file as Resource (SAFE)
     public Resource loadFileAsResource(String fileName) {
         try {
-            // Remove /uploads/ prefix if exists
+            if (fileName == null || fileName.isEmpty()) {
+                System.out.println("⚠ Image name is null, returning default image");
+                return new FileSystemResource(Paths.get(uploadDir).resolve("no-image.png").toFile());
+            }
+
             if (fileName.startsWith("/uploads/")) {
                 fileName = fileName.replace("/uploads/", "");
             }
@@ -79,11 +84,13 @@ public class FileStorageService {
             if (resource.exists()) {
                 return resource;
             } else {
-                throw new RuntimeException("File not found " + fileName);
+                System.out.println("⚠ Missing image: " + fileName);
+                return new FileSystemResource(Paths.get(uploadDir).resolve("no-image.png").toFile());
             }
+
         } catch (Exception ex) {
-            log.error("Could not load file: {}", fileName, ex);
-            throw new RuntimeException("Could not load file: " + fileName, ex);
+            System.out.println("⚠ Error while loading file: " + fileName);
+            return new FileSystemResource(Paths.get(uploadDir).resolve("no-image.png").toFile());
         }
     }
 }
