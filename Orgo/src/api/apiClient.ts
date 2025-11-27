@@ -90,12 +90,7 @@ const apiClient = {
   },
 
 
-  // async createRazorpayOrder(amount: number): Promise<any> {
-  //   console.log('🚀 Calling API: createRazorpayOrder', { amount });
-  //   const response = await axiosInstance.post(`/api/payment/razorpay-order?amount=${amount}`);
-  //   console.log('✅ API Response: createRazorpayOrder', response.data);
-  //   return response.data;
-  // },
+
   async createRazorpayOrder(amount: number): Promise<any> {
   console.log("🚀 Calling API: createRazorpayOrder", { amount });
 
@@ -339,7 +334,8 @@ async isInWishlist(productId: string | number): Promise<boolean> {
   async clearCart(): Promise<void> {
     const user = await this.getCurrentUser();
     if (!user) throw new Error("User not authenticated");
-    await axiosInstance.delete(`/api/cart/${user.id}`);
+    await axiosInstance.delete(`/api/cart/clear/${user.id}`);
+      console.log("🛒 Cart API Response: Cleared cart ");
   },
 
  async getCart(): Promise<CartItem[]> {
@@ -379,10 +375,16 @@ async isInWishlist(productId: string | number): Promise<boolean> {
   },
 
 
-  async createOrder(orderData: any): Promise<void> {
-    console.log('🚀 Calling API: createOrder', orderData);
-    await axiosInstance.post('/api/orders', orderData);
+  async createOrder(orderData: any): Promise<any> {
+    console.log('Original order data:', orderData);
+
+    // The orderData is already correctly formatted by the calling screen (CartScreen.tsx)
+    console.log('🚀 Calling API: createOrder with payload:', orderData);
+    const response = await axiosInstance.post('/api/orders/create', orderData);
+    console.log('✅ API Response: createOrder', response.data);
+    return response.data;
   },
+  
 
 
   // --- Addresses ---

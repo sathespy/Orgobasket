@@ -352,6 +352,7 @@ const CartScreen = () => {
   const RAZORPAY_TEST_KEY = "rzp_test_RjtG746cbceziJ";
 
 const startPayment = async () => {
+  if (!selectedAddress) { Alert.alert("Address Missing", "Please select or add a delivery address."); return; }
   try {
     if (!userId) {
       Alert.alert("Error", "User not logged in");
@@ -391,31 +392,50 @@ const startPayment = async () => {
     RazorpayCheckout.open(options)
       .then(async (paymentData) => {
         console.log("PAYMENT SUCCESS:", paymentData);
-        Alert.alert("Success", "Payment Successful!");
         
-        // 3️⃣ Verify payment and place the final order on your backend
+        // 3️⃣ Construct the final order payload to match the backend DTO
         const orderPayload = {
           userId,
-          cartItems: cart,
-          totalAmount: total,
+          // Enrich items array to match backend DTO
+          items: cart.filter(item => item.variantId != null).map(item => ({
+            id: item.id, // cartItemId
+            name: item.name,
+            variantId: item.variantId,
+            price: item.price,
+            quantity: item.quantity,
+          })),
+          // Customer and Address details (flattened)
+          name: customerDetails.name,
+          email: customerDetails.email,
+          phone: customerDetails.phone,
+          address: selectedAddress?.addressLine,
+          city: selectedAddress?.city,
+          zipCode: selectedAddress?.pincode,
+          // Payment details (flattened)
+          total: total,
+          amountPaid: total, // Assuming total amount is paid
           paymentMethod: 'online',
           paymentStatus: 'PAID',
-          addressId: selectedAddress?.id, // Use the selected address ID
-          razorpayDetails: {
-            orderId: paymentData.razorpay_order_id,
-            paymentId: paymentData.razorpay_payment_id,
-            signature: paymentData.razorpay_signature,
-          },
+          orderStatus: 'PENDING', // Use 'PENDING' as it's a more standard enum value for new orders
+          paymentId: paymentData.razorpay_payment_id,
+          orderIdRazorpay: paymentData.razorpay_order_id,
         };
 
         // This new API endpoint will handle order creation after successful payment
-        await apiClient.createOrder(orderPayload); // Changed from placeOrder to createOrder
+        const res = await apiClient.createOrder(orderPayload); // Changed from placeOrder to createOrder
 
-        Alert.alert("Order Placed!", "Your order has been successfully placed.", [
- { text: 'View My Orders', onPress: () => navigation.navigate('Orders' as never) }
-        ]);
+        Alert.alert(
+          "Order Successful",
+          `Order ID: ${res.orderId}\nOrgoCoins Earned: ${res.orgoCoin}`,
+          [
+            { text: 'View My Orders', onPress: () => navigation.navigate('Orders' as never) }
+          ]
+        );
 
-        refreshCart(userId); 
+        // Clear the cart after successful order placement
+        await apiClient.clearCart();
+        
+        navigation.navigate('Orders' as never);
       })
       .catch((error: any) => {
         console.log("PAYMENT FAILED:", error);
